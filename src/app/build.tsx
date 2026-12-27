@@ -27,6 +27,7 @@ const copies = {
   "style.css": "src/core/theme/style.css",
   "design.css": "src/core/theme/design.css",
   "workspace.css": "src/app/shell/workspace.css",
+  "assistant.css": "src/features/assistant/view/assistant.css",
   "plot.css": "src/features/performance/view/plot.css",
 };
 

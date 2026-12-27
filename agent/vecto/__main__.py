@@ -53,7 +53,7 @@ def main() -> int:
     if word == "chat":
         chat(build(model(settings, thinking=settings.thinking), guides, InMemorySaver()))
         return 0
-    with server(build(model(settings, thinking=settings.thinking_web), guides), settings.port) as serving:
+    with server(build(model(settings, thinking=settings.thinking_web), guides), settings.port, settings.model) as serving:
         print(f"Vecto answers at http://127.0.0.1:{settings.port}/v1/chat/completions with {settings.model}")
         serving.serve_forever()
     return 0

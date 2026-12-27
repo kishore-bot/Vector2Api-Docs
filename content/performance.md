@@ -1,31 +1,39 @@
-﻿# Performance
+# Performance
 
-The goal for Vector2API 2.0.0 is to serve more requests per second than 1.0.0 without increasing tail latency or memory use. **2.0.0 is unmeasured in this comparison.** The charts use the December 2026 todo API benchmark.
+The same todo API on eight servers, measured on 27 December 2026. **2.0 was slower than 1.0.0 at reads in this test.** The cause was found and corrected on the same day. The full test was not repeated since, so the chart shows the numbers as they were.
 
-## How to read these results
+## How to read the chart
 
-One task reads a task with its related data. List of 20 returns a page of tasks. Statistics runs an aggregation. Mixed includes 10% writes. Change and create measure individual writes.
+One task reads a task with its related data. List of 20 gives a page of tasks. Statistics counts. Mixed has 10 % writes. Change and create are single writes.
 
-- **Throughput** counts completed requests per second. Higher is better.
-- **P99 latency** is the time by which 99% of requests completed. Lower is better.
-- **Memory** shows the server footprint under load. Lower is better.
+- **Throughput**: finished requests in one second. Higher is better.
+- **P99 latency**: 99 of 100 requests were done in this time. Lower is better.
+- **Memory** of the server under load. Lower is better.
 
-Vector2API served the task and list reads through declared Rust routes. The other applications ran handlers. The database reached its CPU limit on those four-CPU read tests. Treat these results as measurements of the whole application.
+## Reads, before and after the correction
 
-## Where the comparison changes
+2.0 sent eight statements and ran Python for a task with its parts, where 1.0.0 sent one statement. Since then a route that only hands on costs no Python, and `load` reads a row with its children in one statement: see [Database](database.md#fewer-fields-and-a-row-with-its-children).
 
-The default Vector2API application locked one project or task for writes. The other applications locked all tasks for a tenant. The matching-lock row uses the same broader lock on Vector2API. Compare that row for writes when evaluating equivalent contention.
+| 1 CPU, 32 clients | 2.0 in the chart | 2.0 corrected | 1.0.0 |
+| --- | --- | --- | --- |
+| One task, requests in a second | 5,437 | about 23,600 | 26,165 |
+| List of 20, requests in a second | 2,873 | about 12,600 | 13,433 |
 
-Spring Boot led the statistics workload at both CPU allocations. Go used less memory. With one client, Go created a task at 513 requests per second and Vector2API 1.0.0 reached 338.
+The corrected numbers come from one short run, not from three rounds. They show the size of the change, nothing finer.
 
-## Test conditions
+## Where 2.0 loses, and where it wins
 
-On 26 December 2026, the same todo API passed 142 contract checks on each server. The run used an i7-11800H laptop under WSL2, HTTP/1.1 over TLS with persistent connections and PostgreSQL 18.7. The database and load generator each had four CPUs separate from the server allocation.
+- With one CPU, Spring Boot, NestJS and Go were faster at statistics. Spring Boot was the fastest with four CPUs too.
+- With the same lock as the others, 2.0 was behind Go, NestJS and Spring Boot at every write, probably because it holds the lock longer. That was not measured.
+- With its own lock, 2.0 created more tasks in a second than 1.0.0: 1,959 against 1,540 with one CPU.
+- It used less memory than 1.0.0: at most 31 MB against 40 MB with one CPU. Go used 22 MB.
 
-Servers ran in rotating order for three rounds with a freshly seeded database. Each measurement lasted five seconds after two seconds of warm-up. A 14-second read phase preceded the first measurement. The charts show medians across three rounds. The 231 runs recorded zero errors.
+The default apps of 2.0 and 1.0.0 lock one project or task for a write. The other servers lock all tasks of a tenant. Only the rows "matching lock" can be compared with them.
 
-Source: Test 4, run `20261226T010811Z`, from `bench/results/20261226T010811Z/summary.md`. The release comparison identifies `vector2-next` as version 1.0.0, `vector2` as 0.4.0 and `vector2-lock` as 1.0.0 with the matching lock.
+## How it was measured
 
-## Measuring 2.0.0
+Every server passed the same 142 checks of the API first. 294 runs without an error, three rounds, medians. A laptop with an i7-11800H under WSL2: it compares servers with each other, and says nothing about your server.
 
-Repeat the same workloads, client counts, lock policies and contract checks with both releases on the same machine. Compare throughput, P99 latency, memory and errors together. Record the raw runs and the variation between rounds before claiming an improvement.
+2.0 was the commit `c66935f`, 1.0.0 the commit `4d4cca1`, built with the same Rust and without a trained build. 2.0 makes 20 indexes for this app by itself; for the test every server had the same eight, so writes with all its own indexes are probably slower.
+
+Source: Test 5, run `20261227T092626Z`.

@@ -5,6 +5,7 @@ import json
 import threading
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
 
 import pytest
 from langgraph.checkpoint.memory import InMemorySaver
@@ -13,7 +14,7 @@ from vecto.graph import CUT, NOTHING, build
 from vecto.guides import Guides, words
 from vecto.model import model
 from vecto.names import block, unknown
-from vecto.server import server
+from vecto.server import fault, server, stream
 from vecto.settings import Settings, SettingsError, read
 
 KEY = "nvapi-" + "t" * 60  # not a real key
@@ -192,3 +193,67 @@ def test_an_error_of_the_service_stays_inside(capsys):
     with web(Graph(wrong=True)) as ask:
         status, data = ask()
     assert status == 502 and KEY not in json.dumps(data) and KEY not in capsys.readouterr().out
+
+
+def test_a_stream_shows_each_stage_and_then_the_whole_answer():
+    made_up = GOOD.replace("import query", "import magic")
+    with nvidia(made_up, GOOD) as (llm, _):
+        told = list(stream(build(llm, GUIDES), {"question": "query route", "code": "", "history": []}))
+    stages = [one["vecto"]["stage"] for one in told if "stage" in one.get("vecto", {})]
+    assert stages == ["search", "think", "check", "again", "check"]
+    assert told[1]["vecto"]["guides"][0]["url"] == "handlers.html#reads"
+    after = told.index({"vecto": {"stage": "again"}})
+    text = "".join(one["choices"][0]["delta"]["content"] for one in told[after:] if "choices" in one)
+    assert text == GOOD and told[-1] == {"vecto": {"answer": GOOD}}
+
+
+def test_a_stream_without_a_guide_costs_no_call():
+    with nvidia() as (llm, asked):
+        told = list(stream(build(llm, GUIDES), {"question": "best pizza dough", "code": "", "history": []}))
+    assert told[-1] == {"vecto": {"answer": NOTHING}} and not asked
+
+
+def test_a_fault_in_a_stream_is_told_in_our_words(capsys):
+    told = list(stream(Graph(wrong=True), {"question": "x"}, "some/model"))
+    assert "did not answer" in told[-1]["vecto"]["error"]
+    assert KEY not in json.dumps(told) and KEY not in capsys.readouterr().out
+
+
+def test_faults_say_what_to_do():
+    assert "NVIDIA_MODEL=" in fault(Exception("[404] Not Found"), "a/b") and "a/b" in fault(Exception("[404]"), "a/b")
+    assert "NVIDIA_API_KEY" in fault(Exception("[401] Unauthorized"))
+    assert "limit" in fault(Exception("[429] Too Many Requests"))
+    assert "in time" in fault(TimeoutError())
+
+
+def test_the_stream_over_http_and_the_questions_before():
+    seen = []
+
+    class Remembers(Graph):
+        def stream(self, talk, **_):
+            seen.append(talk["history"])
+            yield "updates", {"nothing": {"answer": "hello"}}
+
+    serving = server(Remembers(), 0)
+    threading.Thread(target=serving.serve_forever, daemon=True).start()
+    try:
+        old = [{"question": str(n), "answer": "a" * 9000} for n in range(5)]
+        content = json.dumps({"question": "and now?", "history": old})
+        line = http.client.HTTPConnection("127.0.0.1", serving.server_port, timeout=5)
+        body = json.dumps({"stream": True, "messages": [{"role": "user", "content": content}]})
+        line.request("POST", "/v1/chat/completions", body, {"Content-Type": "application/json"})
+        answer = line.getresponse()
+        assert answer.getheader("Content-Type").startswith("text/event-stream")
+        lines = [one for one in answer.read().decode().split("\n\n") if one]
+    finally:
+        serving.shutdown()
+        serving.server_close()
+    assert json.loads(lines[-2][6:]) == {"vecto": {"answer": "hello"}} and lines[-1] == "data: [DONE]"
+    assert [m.content for m in seen[0][::2]] == ["2", "3", "4"], "the last three"
+    assert all(len(m.content) <= 4000 for m in seen[0])
+
+
+def test_the_example_file_holds_no_key():
+    """It is in Git. A key belongs into .env."""
+    text = (Path(__file__).parent.parent / ".env.example").read_text(encoding="utf-8")
+    assert "NVIDIA_API_KEY=\n" in text and "nvapi-" not in text

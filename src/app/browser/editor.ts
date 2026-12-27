@@ -12,6 +12,10 @@ const assistant = bindAssistant({
   },
 });
 el("#exit").onclick = () => dialog.close();
+// Escape stops a running answer first. The next one closes.
+dialog.oncancel = (e) => {
+  if (assistant.stop()) e.preventDefault();
+};
 
 /** Opened by "Edit" on an example, or by "Ask Vecto". */
 function open(button: HTMLElement) {

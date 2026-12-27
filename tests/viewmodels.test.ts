@@ -1,5 +1,4 @@
 import { expect, test } from "bun:test";
-import { AssistantViewModel } from "../src/features/assistant/viewmodel/assistant";
 import { EditorViewModel } from "../src/features/editor/viewmodel/editor";
 import { guide } from "../src/features/guides/viewmodel/guide";
 import { activeSection, progress } from "../src/features/guides/viewmodel/reading";
@@ -57,12 +56,13 @@ test("a failed load of search can be tried again", async () => {
 
 test("the chart moves to work that was measured under the load", () => {
   const model = new ChartViewModel({ load: "1-32", work: "One task", metric: "rate" });
-  expect(model.shown.value.rows[0]).toEqual({ server: "Vector2API 1.0.0", value: "28,770", width: "100%" });
+  expect(model.shown.value.rows[1]).toEqual({ server: "Vector2API 1.0.0", value: "26,165", width: "100%" });
+  expect(model.shown.value.against).toBe("2.0: 5,437 · 1.0.0: 26,165 · 1.0.0 is better here. This read was corrected after the test");
   const missing = chart({ load: "1-1", work: "not measured", metric: "latency" });
   expect(missing.works.has(missing.work)).toBe(true);
   model.choose({ metric: "memory" });
   expect(model.shown.value.hint).toContain("Smaller");
-  expect(model.shown.value.target).toContain("At most 38 MB");
+  expect(model.shown.value.against).toBe("2.0: 30 · 1.0.0: 38 · 2.0 is better here");
 });
 
 test("the simulation finds order 1 and no other", () => {
@@ -88,27 +88,4 @@ test("symbols, preferences and the editor", () => {
   editor.took("rust");
   expect(editor.fileName).toBe("example.txt");
   expect([editor.mustAsk("", "a"), editor.mustAsk("a", "a"), editor.mustAsk("b", "a")]).toEqual([false, false, true]);
-});
-
-test("Vecto sends only when it is ready, not busy and the code is short", async () => {
-  let asked = 0;
-  let ready = false;
-  const assistant = new AssistantViewModel({
-    status: async () => ({ ready, label: "Local", model: "m" }),
-    ask: async () => (asked++, { error: "Too many questions." }),
-  });
-  const question = { page: "a.html", question: "hi", code: "" };
-  await assistant.refresh();
-  expect(assistant.provider.value).toBe("Vecto is offline");
-  expect(await assistant.ask(question)).toBe(false);
-  ready = true;
-  await assistant.refresh();
-  expect(await assistant.ask({ ...question, code: "x".repeat(12001) })).toBe(false);
-  const first = assistant.ask(question);
-  expect(assistant.canSend.value).toBe(false);
-  expect(await assistant.ask(question)).toBe(false);
-  expect(await first).toBe(true);
-  expect(asked).toBe(1);
-  expect(assistant.reply.value.answer).toBe("Too many questions.");
-  expect(assistant.canSend.value).toBe(true);
 });

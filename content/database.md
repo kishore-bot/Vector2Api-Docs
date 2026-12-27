@@ -43,13 +43,122 @@ class Notes:
 ```
 
 Call them from `async def` code: `await self.titled("a")`. The words are `get`,
-`find`, `page`, `group`, `count`, `add`, `save`, `change`, `remove` and `check`.
+`find`, `page`, `load`, `group`, `count`, `add`, `save`, `change`, `remove` and `check`.
 In a `@command` the calls of one database share one transaction.
+
+## PostgreSQL on the same computer
+
+Use its Unix socket: `host` is then the folder of the socket, and nothing goes
+through the network. In our test one read and one write cost 12 % less CPU.
+
+```toml
+[db]
+kind = "postgres"
+host = "/run/postgresql"
+```
+
+In containers, share that folder with the app as a volume.
+
+## Fewer fields, and a row with its children
+
+`find`, `get` and `page` take `into=`: a dataclass with some of the model's
+fields, with the same types. Only those columns are read. For `page` it is a
+dataclass with one `list[View]` and one `str | None`, under any two names.
+
+```python
+@dataclass
+class TaskFull:
+    id: int                                                  # columns of Task
+    title: str
+    notes: Annotated[list[str], Children(Comment.task_id, only=Comment.text, limit=5)]
+    labels: Annotated[list[LabelView], Through(TaskLabel.task_id, TaskLabel.label_id, by=Label.name)]
+    comments: Annotated[int, Count(Comment.task_id)]
+
+@db
+def full(self, id: int) -> TaskFull:
+    return load(TaskFull, id)
+```
+
+A missing row is `NotFound`. The tenant, deleted rows and `only` rules hold on
+every table. A list is in the order of `by=` and then the key, and has the limit
+of `find` (`limit=` gives the first rows). A list holds no further lists.
+
+It is one `get`, then one read for each list and number. On PostgreSQL a
+function that writes and locks nothing sends them as ONE statement, without a
+transaction; `statement_timeout` then limits the whole load. MySQL, SQLite,
+MongoDB and Neo4j run the reads one after another.
+
+## Functions that write
+
+A function that writes sends the reads behind its last write together with that
+write. PostgreSQL gets them as ONE statement, after the writes and in the same
+transaction, so they see them; `statement_timeout` then limits these reads
+together, not each one. `get(..., lock=True)` is one statement on
+PostgreSQL and MySQL: after a wait for the other transaction it reads the newest
+row, and a row that was removed or left the tenant is not found. With a rule of
+`only` that looks into another table, the lock stays a statement of its own.
+
+## Optional filters
+
+`optional(cond)` is left out when its argument is `None`. The condition uses one
+argument, also on both sides of `|` or `&` (each side needs it) or inside `in_(find(...))`:
+`optional(Task.title.contains(q) | Task.notes.contains(q))`. A function may have
+12. Above 6, a combination is compiled at its first call, and at most 256 of
+those are kept for each function.
+
+## Groups
+
+```python
+@dataclass(frozen=True, slots=True)
+class ByOwner:
+    owner_id: str                          # no mark: grouped by it
+    tasks: Annotated[int, CountRows()]     # a number for each group
+
+@db
+def owners(self) -> list[ByOwner]:
+    return group(ByOwner, of=Task)
+```
+
+The marks are `CountRows`, `Sum`, `Avg`, `Min` and `Max`. A result without a
+mark gives the values alone, each once. `group` takes `of=`, `where=`,
+`order=desc("tasks")` and `limit=`.
+
+`of=` may be left out when something else names the model: a `Sum`, `Avg`, `Min`
+or `Max` of one of its columns, a column in `where=`, or being the only model in
+the file of the function that has all the grouped fields. With none or two such
+models the start is refused and says so.
+
+## Text search
+
+```python
+@db
+def matching(self, text: str) -> list[Note]:
+    return find(Note, where=[Note.title.contains(text, case=False)], order=Note.id, limit=20)
+```
+
+`contains` and `starts_with` take the text as it is: `%`, `_`, `*` and other
+signs of a database are plain characters. With `case=False` (written in the
+function, not an argument of the request) case does not count:
+
+| Database | "Without case" means | An index that helps |
+| --- | --- | --- |
+| PostgreSQL | `lower()` of both sides, by the rules of the database's locale | `pg_trgm`: `CREATE INDEX ... USING gin (lower(title) gin_trgm_ops)`; for `starts_with` also `(lower(title) text_pattern_ops)` |
+| SQLite | **ASCII letters only**: `a` finds `A`, but `ä` does not find `Ä` | none |
+| MySQL, MariaDB | `LOWER()` of both sides, all letters; accents count | none |
+| MongoDB | a regular expression with the option `i` | none that narrows it |
+| Neo4j | `toLower()` of both sides | none |
+
+The engine does not make these indexes; you make the one of PostgreSQL in the
+database yourself. Where "none" stands, every row of the tenant is compared.
 
 ## Several databases
 
 `[db]` is the first database, `[db.NAME]` is another one. `@db("NAME")` uses it.
 `kind` says which database it is. No transaction spans two databases.
+
+**SQLite: never open the same file with Python's `sqlite3` inside the app.** The
+engine has an SQLite of its own, and two of them in one process break each
+other's locks: rows can get lost. Another program may read the file.
 
 ## Rows a user may see: `only`
 
@@ -106,6 +215,11 @@ removes them.
 - Only `==` and `!=` compare bytes. No sort, `in_`, group, unique rule or index.
 - No default value, and no `bytes` inside a `list[...]` field.
 - In a request body or parameter the same rule holds: `Annotated[bytes, MaxLen(n)]`.
+
+## Personal data
+
+`Person(...)`, `Personal()` and `NotPersonal()` in `Annotated` say whose rows a
+model holds, for export and erase: see [userdata.md](userdata.md).
 
 ## Encrypted fields
 
@@ -183,7 +297,7 @@ the caller. Another tenant, or another user under `only`, never gets it.
 **What clears it.** Every write of this app to a table that the function reads:
 `add`, `change`, `save`, `remove`, `put`, `take`, the writes of modules, and the
 rows that `on_delete` changes in the database. Fixed SQL of a module that names
-such a table clears it too, even when it only reads. A call inside a
+such a table clears it too, unless every function in it is known to only read. A call inside a
 `@command` that has its own transaction neither reads the cache nor fills it.
 
 When the end of a commit is not known (the connection was lost, or the request

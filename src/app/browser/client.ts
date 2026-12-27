@@ -34,11 +34,14 @@ let workbench: Promise<void> | undefined;
 for (const button of all(".ask,[data-edit]"))
   button.onclick = async () => {
     workbench ??= loadScript("editor.js");
+    button.ariaBusy = "true";
     try {
       await workbench;
       window.dispatchEvent(new CustomEvent("workspace", { detail: button }));
     } catch {
       workbench = undefined;
       alert("The code editor could not load. Please retry.");
+    } finally {
+      button.ariaBusy = null;
     }
   };

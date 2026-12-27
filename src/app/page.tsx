@@ -31,6 +31,7 @@ export function PageView({
         <link rel="stylesheet" href="style.css" />
         <link rel="stylesheet" href="workspace.css" />
         <link rel="stylesheet" href="design.css" />
+        <link rel="stylesheet" href="assistant.css" />
         {chart && (
           <>
             <link rel="stylesheet" href="plot.css" />

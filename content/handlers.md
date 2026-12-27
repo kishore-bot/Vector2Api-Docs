@@ -93,6 +93,49 @@ GET /reports/total -> 401
   text/event-stream` it answers with server-sent events.
 - A fixed path wins over `{id}`: `/orders/watch` is the stream, not `get`.
 
+## Once: a request that may be sent again
+
+```python
+@command(once=True, allow="orders:write")
+async def place(self, new: NewOrder) -> Order:
+    return await self.create(new.item)
+```
+
+A client sends `Idempotency-Key: <1 to 255 visible ASCII characters>` (a lower
+upper end: `[limits] once_key`). The command then runs once for that key:
+
+| What comes | Answer |
+| --- | --- |
+| The first request with a key | Runs, and its answer is stored. |
+| The same key and the same request | The first answer again, byte for byte. The handler, its rules and arounds do not run, and no event is sent. Guards and providers run as for every request. |
+| The same key with another path, query or body | 422 `E_IDEMPOTENCY_KEY`. |
+| No key | Runs, as without `once`. |
+| A key that is empty, too long or not ASCII | 400. |
+
+In a JSON body, spaces and the order of names do not count.
+
+- **A key belongs to one caller (tenant and user) and one route.** The same text
+  from another user is another key. `allow=` and the guards are asked for every
+  request, also for a repeated one.
+- **The key is saved with the writes.** It is a row in the database of the
+  command, written first, in the same transaction. A second request at the same
+  time waits for the first one. A command that fails, or a client that leaves,
+  leaves no row, so the key is free. If the answer of a commit is lost, send the
+  same request again: it gives the stored answer or runs.
+- The command needs **exactly one database**: PostgreSQL, SQLite or MySQL.
+  MongoDB and Neo4j are refused at the start. A call that uses a second database,
+  and a `@command` of a contract, are refused while it runs.
+- Calls of outside systems (mail, a payment provider) are not in the
+  transaction. Send a durable event for them.
+- Rows end after `[limits] once_hours` (24). An answer larger than
+  `once_answer_bytes` is a 413, and nothing is saved.
+- The table is `vector2_idempotency_keys`: `vector2 migrate` makes it, and
+  `userdata` exports and erases its rows. A served app removes old rows of every
+  tenant in small parts, every ten minutes; one worker does it at a time.
+
+Refused at the start: `once=True` with `public=True`, on a route with a step of a
+module (such as `@paid`), or when the command reaches no database or two.
+
 ## Public and private
 
 `public=True` needs no caller. Without it, a caller must send a bearer token,
@@ -134,3 +177,31 @@ With `errors = "problem"` in `[server]` it is RFC 9457 (`application/problem+jso
 A body that breaks a type rule also gets `fields`; see [types.md](types.md).
 
 Back to [start.md](start.md).
+
+## A route that only hands on
+
+A route whose whole body (a docstring may stand before it) is `return await self.a.b(...)` costs no Python. The engine follows such layers, at most 8, to the `@db` method, and answers the route itself. Permission, rate, deadline and errors stay the same.
+
+This holds for a `@query` and for a `@command`. A command runs as that one plan in a transaction of its own, and the audit log names the caller. `caller.user_id` may be handed on:
+
+```python
+@command(allow="tasks:write")
+async def finish(self, id: int, version: int, caller: Caller) -> Task:
+    return await self.tasks.finish(id, version, caller.user_id)
+```
+
+One difference: when the database cannot finish a run now (two writers got in each other's way), a command without Python starts again, at most twice. Through Python it answers 503.
+
+Rules that belong to the write stand in the `@db` function, as `check(...)`. A check that compares a row that another request may change needs `get(..., lock=True)`: without it two requests at once can both pass, with or without Python.
+
+Python runs when anything more happens on the way:
+
+- a parameter is not handed on, is handed on twice, or a constant or an expression is passed;
+- a type or the answer's type differs between two layers, or the answer's class has `__post_init__`;
+- a decorator, a guard, a rule, `once=True` or an injected parameter;
+- anything of a `Caller` but its `user_id` is used, such as `caller.tenant` or the whole `caller`;
+- a `@query` reaches a `@db` method that writes (Python refuses it), or a write is reached behind a contract;
+- a contract in the flavor `dev`, which copies and checks each value, or a call to another service;
+- an object or method that was replaced on the instance.
+
+`vector2 explain` says for each route `without Python` or `through Python:` and the reason.

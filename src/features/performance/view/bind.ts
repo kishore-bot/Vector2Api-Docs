@@ -39,6 +39,6 @@ export function bindChart() {
       ...shown.rows.map((r) => bar(r.server, r.value, r.width)),
     );
     el("#lock").hidden = !shown.locksDiffer;
-    el("#target").textContent = shown.target;
+    el("#target").textContent = shown.against;
   });
 }

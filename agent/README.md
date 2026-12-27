@@ -14,7 +14,7 @@ graph LR
 
 ## Your key
 
-1. Copy `.env.example` to `.env` in this folder.
+1. Start the agent once: it makes the file `.env` in this folder.
 2. Put your key after `NVIDIA_API_KEY=` and save.
 
 Git ignores `.env`. The key stays in the agent's own process: it is not sent to the browser, not printed and not logged. Never put it into code, a chat or `.env.example`. If it was seen anywhere, delete it at build.nvidia.com and make a new one.

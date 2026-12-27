@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   --bg: #080a11;
   --panel: #10131e;
   --top: #090c15;
@@ -623,14 +623,6 @@ footer a {
 }
 .assistant {
   background: radial-gradient(ellipse at 10% 0, #5469ff12, transparent 58%);
-}
-#workbench .tips button {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--text);
-}
-#workbench .tips button:hover {
-  border-color: var(--purple);
 }
 #workbench .tips button:after {
   content: "↗";

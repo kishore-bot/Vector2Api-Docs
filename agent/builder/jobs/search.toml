@@ -1,0 +1,14 @@
+goal = '''
+`src/core/search.ts` is the one search of the site. A person read it and found faults. Correct them, keep the rest, make it shorter where you can.
+
+1. `words()` must take out the stop words BEFORE `_stem` (as `agent/vecto/guides.py` does). Rename `_stem` to `stem`; export only what another file uses.
+2. `find()`: each word of the query counts once (a `Set`). The formula stands twice: write one private method `weight(word, times, i)`.
+3. `typing: true`: the last word in lower case and without other signs is the start of words, at least 2 letters. It is used also when it is a stop word. Words of the section that START with it count half; the word itself is not counted a second time.
+4. `find()` gets one more option `every?: boolean`: only sections that hold every word of the query (after `words()`, so "leases" finds "lease"); with `typing` the last word may be the start of a word. This is decided before the best `most` are taken. `rank` in `src/features/search/viewmodel/search.ts` then only calls `find(query, { typing: true, every: true })`, and has the case of the empty query. Remove what it no longer needs, also unused imports.
+5. `src/features/assistant/server/context.ts`: leave out `ask_ai.html` and sections with an empty body BEFORE the search (keep that shorter list once, so that `indexOf` works). When the open page is not among the hits and there are hits, replace the last hit by the best section of the open page for THIS question: search the sections of that page only (`new Index(ownSections).find(question, { most: 1 })`). When that finds nothing, change nothing.
+
+Strict types, no `any`, no new package, `src/core` imports nothing from features. Comments only where the reason is not plain.
+'''
+writes = ["src/core/search.ts", "src/features/search/viewmodel/search.ts", "src/features/docs_mcp/model.ts", "src/features/assistant/server/context.ts"]
+check = "site"
+reads = ["agent/vecto/guides.py", "src/core/sections.ts", "src/core/search.ts", "src/features/search/viewmodel/search.ts", "src/features/docs_mcp/model.ts", "src/features/assistant/server/context.ts", "tests/search.test.ts", "tests/viewmodels.test.ts"]

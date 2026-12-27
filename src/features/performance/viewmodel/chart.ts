@@ -6,6 +6,8 @@ const units = {
   latency: "P99 latency in milliseconds",
   memory: "Server memory in MB",
 };
+/** The reads that were slow in this run and are corrected since. */
+const READS = ["One task", "List of 20"];
 export type Metric = keyof typeof units;
 export type Choice = { load: string; work: string; metric: Metric };
 
@@ -18,16 +20,16 @@ export function chart(choice: Choice) {
   const work = works.has(choice.work) ? choice.work : set[0].work;
   const rows = set.filter((r) => r.work === work);
   const max = Math.max(...rows.map((r) => r[metric]));
-  const base = rows.find((r) => r.server === "Vector2API 1.0.0")!;
+  const of = (server: string) => rows.find((r) => r.server === server)!;
+  const [now, before] = [of("Vector2API 2.0"), of("Vector2API 1.0.0")];
   const text = (n: number) =>
     n.toLocaleString("en-US", {
       minimumFractionDigits: metric === "latency" ? 2 : 0,
     });
-  const target = {
-    rate: "More than " + text(base.rate) + " requests/s",
-    memory: "At most " + text(base.memory) + " MB",
-    latency: "At most " + text(base.latency) + " ms P99",
-  }[metric];
+  const better =
+    metric === "rate" ? now.rate > before.rate : now[metric] < before[metric];
+  const same = now[metric] === before[metric];
+  const corrected = READS.includes(work) && metric !== "memory";
   return {
     work,
     works,
@@ -39,7 +41,11 @@ export function chart(choice: Choice) {
       width: (r[metric] / max) * 100 + "%",
     })),
     locksDiffer: rows.some((r) => r.server.includes("matching")),
-    target: "2.0.0 target · " + target + " · Awaiting measurement",
+    /** 2.0 against 1.0.0, also where it loses. */
+    against:
+      `2.0: ${text(now[metric])} · 1.0.0: ${text(before[metric])} · ` +
+      (same ? "the same" : better ? "2.0 is better here" : "1.0.0 is better here") +
+      (corrected ? ". This read was corrected after the test" : ""),
   };
 }
 

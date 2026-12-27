@@ -1,0 +1,107 @@
+import type { Section } from "./sections";
+
+const STOP = new Set(
+  "a an and are as at be by can do does for from how i in is it my of on or that the this to use what when which with you your".split(" "),
+);
+/** A word of the title counts like several words of the text. */
+const TITLE = 4;
+
+export type Options = {
+  /** Hits in all. */
+  most?: number;
+  /** Hits of one page. */
+  perPage?: number;
+  /** The last word may be unfinished: it is also the start of words. */
+  typing?: boolean;
+  /** Only sections that hold every word. */
+  every?: boolean;
+};
+
+/** Whole words. A name such as `module_call` counts as itself and as its parts. */
+function words(text: string): string[] {
+  const found = (text.toLowerCase().match(/[a-z0-9_.]*[a-z0-9]/g) ?? []).flatMap((word) => {
+    const parts = word.split(/[_.]/).filter(Boolean);
+    return parts.length > 1 ? [word, ...parts] : parts;
+  });
+  return found.filter((word) => !STOP.has(word)).map(stem);
+}
+
+function stem(word: string): string {
+  return word.length > 3 && word.endsWith("s") && !word.endsWith("ss") ? word.slice(0, -1) : word;
+}
+
+/** The one search of the site, by words (BM25): Ctrl+K, the MCP server and Ask Vecto. `agent/vecto/guides.py` does the same. */
+export class Index {
+  private readonly counts: Map<string, number>[];
+  private readonly sizes: number[];
+  private readonly average: number;
+  /** In how many sections a word stands. */
+  private readonly spread = new Map<string, number>();
+
+  constructor(private readonly sections: Section[]) {
+    this.counts = sections.map(({ title, section, body }) => {
+      const count = new Map<string, number>();
+      for (const word of words(body)) count.set(word, (count.get(word) ?? 0) + 1);
+      for (const word of words(`${title} ${section}`)) count.set(word, (count.get(word) ?? 0) + TITLE);
+      for (const word of count.keys()) this.spread.set(word, (this.spread.get(word) ?? 0) + 1);
+      return count;
+    });
+    this.sizes = this.counts.map((count) => [...count.values()].reduce((a, b) => a + b, 0));
+    this.average = this.sizes.reduce((a, b) => a + b, 0) / Math.max(1, sections.length);
+  }
+
+  /** Best first, only real hits. */
+  find(query: string, { most = 15, perPage = Infinity, typing = false, every = false }: Options = {}): Section[] {
+    const last = query.toLowerCase().match(/[a-z0-9_.]*[a-z0-9]$/)?.[0] ?? "";
+    const start = typing && last.length > 1 ? last : "";
+    const whole = new Set(words(start ? query.trimEnd().slice(0, -last.length) : query));
+    const scored = this.counts
+      .map((count, i) => ({ i, score: this.score(count, i, whole, start, every) }))
+      .filter(({ score }) => score > 0)
+      .sort((a, b) => b.score - a.score || a.i - b.i);
+    const pages = new Map<string, number>();
+    const chosen: Section[] = [];
+    for (const { i } of scored) {
+      if (chosen.length === most) break;
+      const page = this.sections[i].url.split("#")[0];
+      const taken = pages.get(page) ?? 0;
+      if (taken === perPage) continue;
+      pages.set(page, taken + 1);
+      chosen.push(this.sections[i]);
+    }
+    return chosen;
+  }
+
+  private score(count: Map<string, number>, i: number, whole: Set<string>, start: string, every: boolean): number {
+    let score = 0;
+    for (const word of whole) {
+      const times = count.get(word);
+      if (times) score += this.weight(word, times, i);
+      else if (every) return 0;
+    }
+    if (!start) return score;
+    // The word itself counts in full, words that only start with it count half.
+    const finished = stem(start);
+    let begun = 0;
+    for (const [word, times] of count) {
+      if (word === finished) begun += this.weight(word, times, i);
+      else if (word.startsWith(start)) begun += this.weight(word, times, i) / 2;
+    }
+    // A stop word at the end is most often a finished one: it helps, but it is not demanded.
+    return every && !begun && !STOP.has(start) ? 0 : score + begun;
+  }
+
+  private weight(word: string, times: number, i: number): number {
+    const spread = this.spread.get(word) ?? 0;
+    const rare = Math.log(1 + (this.sections.length - spread + 0.5) / (spread + 0.5));
+    return (rare * times * 2.2) / (times + 1.2 * (0.25 + (0.75 * this.sizes[i]) / this.average));
+  }
+}
+
+const indexes = new WeakMap<Section[], Index>();
+/** The index of these sections, made once. */
+export function indexOf(sections: Section[]): Index {
+  let index = indexes.get(sections);
+  if (!index) indexes.set(sections, (index = new Index(sections)));
+  return index;
+}

@@ -1,0 +1,21 @@
+goal = '''
+Change `src/features/guides/model/catalog.ts`: every guide gets a place in the menu, and a new function serves the build.
+
+1. `groups` gets exactly these groups in this order, each entry as `[file, title, Icon]`. Keep the titles and icons of entries that are there. Give each new entry a short title (1 to 3 words) and a fitting icon that exists in `lucide-react`: use only names that the file already imports, or these: `GraduationCap, Bot, Languages, Lock, Flag, MapPin, Mail, Bell, ScrollText, Copy, Rows3, UserRound, FlaskConical, Bug, Stethoscope, Gauge, Container, PencilRuler, Wrench, Globe, CircleDot, Lightbulb, Code, Cpu, AudioLines`.
+   - "Getting started": index, start, handlers, types, database, injection, settings, modules, tools, reference, performance
+   - "Web": sessions_live, static, uploads, files, openapi, asyncapi-authzen, languages, around, share, together
+   - "Data": replicas, row-security, audit, geo, state, userdata
+   - "Access & security": roles, guard, sessions
+   - "Structure": borders, circles, services
+   - "Background": flow, events, batches, sagas, brokers, mqtt, locks, flags
+   - "Integrations": http, webhooks, mail-in, notify, payments, graphql, grpc
+   - "AI": mcp_client, agent-memory, langchain, a2a, evals, sandbox, experimental-protocols
+   - "Tools": dev, check, testing, fuzz, format, doctor, profiler, dashboard, decision, container, native-extensions
+   - "Editor & help": studio, vscode, ask_ai, docs_mcp
+2. `catalog(files, tutorial = [])` gets a second parameter `tutorial: { id: string; title: string }[]`. These pages come in a group "Tutorial" right after the page `index`'s group "Getting started", with the icon `GraduationCap`. They are not files of `content/`. Do not change the exported `groups` when the function runs (today it does, for "More guides"): work on a copy.
+3. A guide without a group still goes to "More guides".
+Remove imports of icons that are no longer used. Strict types.
+'''
+writes = ["src/features/guides/model/catalog.ts"]
+check = "menu"
+reads = ["src/features/guides/model/catalog.ts", "src/features/guides/model/content.ts", "content/README.md"]

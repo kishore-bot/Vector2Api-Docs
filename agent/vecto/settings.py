@@ -35,7 +35,7 @@ def read(file: Path = FILE) -> Settings:
     try:
         return Settings(
             key=SecretStr(key),
-            model=values.get("NVIDIA_MODEL", "nvidia/nemotron-3-ultra-550b-a55b"),
+            model=values.get("NVIDIA_MODEL", "nvidia/nemotron-3.5-super-vl-120b-a12b"),
             temperature=float(values.get("TEMPERATURE", 1)),
             top_p=float(values.get("TOP_P", 0.95)),
             max_tokens=int(values.get("MAX_TOKENS", 16384)),

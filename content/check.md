@@ -15,6 +15,14 @@ It goes on after the first problem where that needs no guess: every broken borde
 and setting, every wrong handler and contract. A mistake in the wiring itself
 shows one at a time. The exit code is 1 when there is an error.
 
+## Who may enter
+
+Each way that your app opens to everybody (`public=True` on a route, a stream, a
+session or `@on_message`) is told once, as `access.public` (level `info`), so a
+forgotten `public=True` is seen. A route or work that reaches a model with a rule
+of `only` without that permission in `allow=` is the warning `access.only`
+([roles](roles.md)). The whole list is in [`vector2 explain`](tools.md).
+
 ## --json
 
 One line, the last one on standard output, for editors and coding agents:
@@ -26,4 +34,9 @@ One line, the last one on standard output, for editors and coding agents:
   "fix": {"text": "Put what orders needs into features.payments.api ...", "edits": []}}]}
 ```
 
-`at` and `fix` are `null` when there is no line or nothing to add.
+`at` and `fix` are `null` when there is no line or nothing to add. A problem may
+also have `why` and `ideas`, ways out with the best first ([circles](circles.md)).
+
+For an app that uses `userdata`, the check also names each field that is called
+like a person and has no mark: the warning `personal.unmarked`
+([userdata](userdata.md)).

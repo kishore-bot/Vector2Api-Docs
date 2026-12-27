@@ -1,28 +1,13 @@
+import { indexOf } from "../../../core/search";
 import type { Section } from "../../../core/sections";
 import { state } from "../../../core/state";
 
 const MOST = 15;
 
-/** Every word must be there. A title counts more than a heading or the text. */
+/** An empty query shows the pages. Else every word must be there; the last one may be unfinished. */
 export function rank(sections: Section[], query: string) {
-  const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  return sections
-    .map((item) => {
-      const fields = [item.title, item.section, item.body].map((s) =>
-        s.toLowerCase(),
-      );
-      const scores = words.map(
-        (w) => [10, 6, 1][fields.findIndex((f) => f.includes(w))] || 0,
-      );
-      return {
-        item,
-        score: scores.includes(0) ? 0 : scores.reduce((a, b) => a + b, 1),
-      };
-    })
-    .filter((x) => x.score && (words.length || !x.item.section))
-    .sort((a, b) => b.score - a.score)
-    .slice(0, MOST)
-    .map((x) => x.item);
+  if (!query.trim()) return sections.filter((one) => !one.section).slice(0, MOST);
+  return indexOf(sections).find(query, { typing: true, every: true, most: MOST });
 }
 
 export type Found = { hits: Section[]; message: string };

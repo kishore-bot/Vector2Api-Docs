@@ -1,23 +1,25 @@
-import { readAnswer } from "./answer";
+import { type Event, type Guide, LIMITS, type Question } from "../model/events";
 import { context } from "./context";
 import { payload } from "./payload";
-import { provider } from "./provider";
+import { DONE, messages, piece } from "./pieces";
+import { type Provider, provider } from "./provider";
 
-function reply(data: object, status = 200) {
-  return Response.json(data, {
-    status,
-    headers: { "Cache-Control": "no-store" },
-  });
-}
-function fail(error: string, status: number) {
-  return reply({ error }, status);
-}
-// An agent may ask its model twice.
-const MOST_MS = 110_000;
+/** How long the page waits: for the first word, between two words, for all of it, and between two signs of life. */
+export const TIMES = { first: 120_000, next: 60_000, all: 300_000, alive: 10_000 };
+const PER_MINUTE = 10;
+const AT_ONCE = 2;
 const recent: number[] = [];
 let active = 0;
-/** `POST /api/ask`: only for this computer, with limits. */
-export async function ask(req: Request) {
+
+function fail(error: string, status: number, after?: number) {
+  return Response.json(
+    { error, after },
+    { status, headers: { "Cache-Control": "no-store" } },
+  );
+}
+
+/** `POST /api/ask`: only for this computer, with limits. Answers with one `Event` on each line. */
+export async function ask(req: Request): Promise<Response> {
   const host = req.headers.get("host") || "";
   if (
     !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host) ||
@@ -30,67 +32,176 @@ export async function ask(req: Request) {
   )
     return fail("Send a JSON question.", 400);
   const service = provider();
-  if (!service.ready) return fail("Configure your AI provider in Start-AI.cmd.", 503);
-  const data = await req.json().catch(() => null);
-  if (
-    typeof data?.question !== "string" ||
-    !data.question.trim() ||
-    data.question.length > 1600 ||
-    typeof data.page !== "string" ||
-    !/^[\w-]+\.html$/.test(data.page) ||
-    typeof data.code !== "string" ||
-    data.code.length > 12000
-  )
-    return fail("Check the question and code length.", 400);
+  if (!service.ready)
+    return fail("Configure your AI provider in Start-AI.cmd.", 503);
+  const data = question(await req.json().catch(() => null));
+  if (!data) return fail("Check the question and code length.", 400);
+  if (active >= AT_ONCE)
+    return fail("Vecto is answering two questions already. Wait for one of them.", 429, 5);
   const now = Date.now();
-  while (recent.length && now - recent[0] > 60000) recent.shift();
-  if (recent.length >= 10 || active >= 2)
-    return fail("Too many questions. Wait a minute and try again.", 429);
+  while (recent.length && now - recent[0] > 60_000) recent.shift();
+  if (recent.length >= PER_MINUTE)
+    return fail(
+      `At most ${PER_MINUTE} questions in a minute.`,
+      429,
+      Math.ceil((60_000 - (now - recent[0])) / 1000),
+    );
   recent.push(now);
   active++;
+
+  // The reader pressed Stop, closed the page or lost the line: the provider is told to stop too.
+  const stop = new AbortController();
+  req.signal.addEventListener("abort", () => stop.abort());
+  const encoder = new TextEncoder();
+  const body = new ReadableStream<Uint8Array>({
+    start(out) {
+      const write = (text: string) => {
+        try {
+          out.enqueue(encoder.encode(text));
+        } catch {
+          stop.abort(); // nobody reads any more
+        }
+      };
+      const alive = setInterval(() => write("\n"), TIMES.alive);
+      void answer(service, data, (event) => write(JSON.stringify(event) + "\n"), stop).finally(() => {
+        clearInterval(alive);
+        active--;
+        try {
+          out.close();
+        } catch {
+          // closed by the reader
+        }
+      });
+    },
+    cancel: () => stop.abort(),
+  });
+  return new Response(body, {
+    headers: {
+      "Content-Type": "application/x-ndjson; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
+}
+
+/** The question of the page, or undefined when it is not one. */
+function question(data: any): Question | undefined {
+  const text = (value: unknown, most: number): value is string =>
+    typeof value === "string" && value.length <= most;
+  const history = data?.history ?? [];
+  if (
+    !text(data?.question, LIMITS.question) ||
+    !data.question.trim() ||
+    !text(data.page, 100) ||
+    !/^[\w-]+\.html$/.test(data.page) ||
+    !text(data.code, LIMITS.code) ||
+    !Array.isArray(history) ||
+    history.length > LIMITS.turns ||
+    !history.every((t) => text(t?.question, LIMITS.question) && text(t.answer, LIMITS.turn))
+  )
+    return undefined;
+  return {
+    page: data.page,
+    question: data.question,
+    code: data.code,
+    history: history.map((t) => ({ question: t.question, answer: t.answer })),
+  };
+}
+
+/** Asks the provider and tells `on` what happens. It ends with one `done` or one `error`, and never throws. */
+async function answer(
+  service: Provider,
+  data: Question,
+  on: (event: Event) => void,
+  stop: AbortController,
+) {
+  const compatible = service.kind === "compatible";
+  let late = false;
+  const giveUp = () => ((late = true), stop.abort());
+  const whole = setTimeout(giveUp, TIMES.all);
+  let quiet = setTimeout(giveUp, TIMES.first);
+  let text = "";
   try {
-    const guides = await context(
+    on({ type: "stage", stage: "search" });
+    const found = await context(
       data.question,
       data.page === "index.html" ? "start.html" : data.page,
     );
-    const call = payload(service, {
-      question: data.question,
-      code: data.code,
-      guides,
-    });
-    const res = await fetch(call.url, {
+    let guides: Guide[] = found.map(({ title, section, url }) => ({ title, section, url }));
+    on({ type: "stage", stage: "think", guides });
+    const call = payload(service, { ...data, guides: found });
+    const response = await fetch(call.url, {
       method: "POST",
       headers: call.headers,
       redirect: "error",
-      signal: AbortSignal.any([AbortSignal.timeout(MOST_MS), req.signal]),
+      signal: stop.signal,
       body: call.body,
     });
-    if (!res.ok)
-      return fail(
-        res.status === 429
-          ? "Provider quota exceeded. Try again later."
-          : res.status === 400 || res.status === 403
-            ? "The provider rejected the request. Check the API key and model settings."
-            : res.status === 404
-              ? "Check the endpoint and model ID."
-              : "The provider is unavailable. Retry shortly.",
-        res.status === 429 ? 429 : 502,
-      );
-    const read = readAnswer(await res.json(), service.kind === "compatible");
-    if (!read) return fail("No complete answer. Try a shorter question.", 502);
-    return reply({
-      ...read,
-      // An agent searches by itself and says what it used.
-      guides:
-        read.guides ??
-        guides.map(({ title, section, url }) => ({ title, section, url })),
-    });
-  } catch {
-    return fail(
-      "Could not get a valid AI response. Retry or shorten the question.",
-      502,
-    );
+    if (!response.ok) {
+      void response.body?.cancel().catch(() => {});
+      return on({ type: "error", ...refusal(response.status, service) });
+    }
+    let end: "complete" | "cut" | "refused" | undefined;
+    let writes = false;
+    for await (const message of messages(response)) {
+      clearTimeout(quiet);
+      quiet = setTimeout(giveUp, TIMES.next);
+      if (message === DONE) {
+        end ??= "complete";
+        break;
+      }
+      const one = piece(message, compatible);
+      if (one.error) return on({ type: "error", error: one.error });
+      if (one.guides) guides = one.guides;
+      if (one.stage) {
+        // An agent that thinks says so again and again: the page needs it once.
+        if (one.stage === "again") text = "";
+        writes = false;
+        on({ type: "stage", stage: one.stage, guides: one.guides });
+      }
+      if (one.text) {
+        if (!writes) on({ type: "stage", stage: "write" });
+        writes = true;
+        text += one.text;
+        on({ type: "text", text: one.text });
+      }
+      // The agent gives its whole answer at the end: its check may have changed it.
+      if (one.answer !== undefined) {
+        text = one.answer;
+        end = "complete";
+      }
+      end = one.end ?? end;
+    }
+    if (end === "refused")
+      return on({ type: "error", error: "The model refused this question. Ask it in another way." });
+    if (!text.trim())
+      return on({ type: "error", error: "The model gave no answer. Ask again, or ask a shorter question." });
+    // No sign of an end: the line to the provider was cut.
+    on({ type: "done", text: text.trim(), guides, cut: end !== "complete" });
+  } catch (wrong) {
+    if (stop.signal.aborted && !late) return; // nobody waits for it
+    on({ type: "error", error: late ? "The model took too long. Ask again, or ask a shorter question." : unreachable(wrong, service) });
   } finally {
-    active--;
+    clearTimeout(whole);
+    clearTimeout(quiet);
   }
+}
+
+function refusal(status: number, { model, label }: Provider): { error: string; after?: number } {
+  if (status === 429) return { error: `The limit at ${label} is reached.`, after: 30 };
+  if (status === 401 || status === 403)
+    return { error: `${label} refused the API key. Check it and start the server again.` };
+  if (status === 404) return { error: `${label} does not know the model ${model}. Check the address and the model ID.` };
+  if (status === 400 || status === 413 || status === 422)
+    return { error: `${label} refused the request. Check the model ID, or ask a shorter question.` };
+  return { error: `${label} has a problem (${status}). Ask again in a moment.`, after: 5 };
+}
+
+function unreachable(wrong: unknown, { label, endpoint }: Provider): string {
+  // A message that is not JSON, or a service that is not running.
+  if (wrong instanceof SyntaxError) return `${label} answered in a form that is not understood. Check the address.`;
+  const local = /^http:\/\/(localhost|127\.0\.0\.1|\[::1\])/.test(endpoint);
+  return local
+    ? `Nothing answers at ${label}. Start the agent or your local model, then ask again.`
+    : `${label} cannot be reached. Check your connection and ask again.`;
 }

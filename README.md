@@ -11,7 +11,7 @@ bun run build
 bun start
 ```
 
-Visit http://localhost:3000. To rebuild from the developer guides in the sibling backend, run `bun run sync` before building. From a different folder layout, use `bun sync.ts /path/to/docs`. Sync replaces matching Markdown in content and leaves retired files for manual review. Only import trusted developer docs. The renderer allows raw HTML.
+Visit http://localhost:3000. To rebuild from the developer guides in the sibling backend, run `bun run sync` before building. From a different folder layout, use `bun scripts/sync.ts /path/to/docs`. Sync replaces matching Markdown in content and leaves retired files for manual review. Only import trusted developer docs. The renderer allows raw HTML.
 
 The home page replaces the Markdown index. Add guides to `src/features/guides/model/catalog.ts` for custom grouping or leave them under More guides. The first Python block in start.md supplies the overview example.
 
@@ -31,7 +31,7 @@ The site is modular. Each feature has a folder of its own, with the parts of MVV
 ```text
 content/                 the guides (Markdown)
 src/
-  core/                  what every feature may use: state, page helpers, sections, theme
+  core/                  what every feature may use: state, page helpers, sections, search, theme
   features/
     guides/              articles, code blocks, contents, reading progress
     home/                the start page
@@ -45,6 +45,8 @@ src/
     docs_mcp/            the MCP server of these docs
   app/                   connects the features: build, server, page frame, browser entries
 agent/                   Vecto as a LangGraph agent (Python), see agent/README.md
+agent/builder/           a second LangGraph agent that writes parts of this site, checked in a sandbox
+tutorial/                the 14 steps: the app of each step, its text, what must happen and what did
 scripts/sync.ts          brings the guides over from the backend
 tests/                   view models, assistant, and the rules below
 docs/screenshots/
@@ -70,9 +72,7 @@ On Windows, double-click `Start-Docs.cmd` for the docs and editor at http://127.
 
 For Bun, set GEMINI_API_KEY in the server process environment and run bun start. For Podman, export the key inside the shell running Podman and pass it by name with `podman run --rm -e GEMINI_API_KEY -p 127.0.0.1:4174:3000 localhost/vector2-docs:dev`. Never put keys in the site content, build arguments or browser. GEMINI_MODEL overrides gemini-3.5-flash-lite.
 
-Each question is independent. The server selects up to five documentation excerpts and sends them with the question and optionally the editor contents to Google. The related links show context supplied, not verified citations. Review suggestions before use. Calls can consume paid quota. Only use this endpoint locally with trusted users. It accepts same-origin HTTP on localhost or loopback and has no public-user authentication. Run `bun test` after building for mocked API checks.
-
-
+The last three answers go along with a question. The server finds up to five parts of the guides and sends them with the question, and the editor contents if you say so, to the provider. The answer is streamed: one JSON event on each line, see `src/features/assistant/model/events.ts`. Calls can cost money. The endpoint takes only same-origin calls on localhost and has no login, so use it on your own computer.
 
 ## Ask Vecto and MCP
 
@@ -82,6 +82,6 @@ Open this folder in VS Code for .vscode/mcp.json, or use the instructions in con
 
 ## Performance explorer
 
-The site contains a historical snapshot of 77 medians from Test 4, run 20261226T010811Z. The source table pairs the CPU and client counts with workload, server, requests per second, p99 milliseconds and server memory MB. `src/features/performance/model/measurements.ts` preserves those values with release names. The 2.0 goal is calculated from the 1.0.0 row and has no measured series. Update the source note and add a separate measured series only after a comparable run.
+The chart shows the 98 medians of Test 5, run 20261227T092626Z. `src/features/performance/model/measurements.ts` is made from its `summary.md`, not typed. The page says where 2.0 loses and what was corrected after the run.
 
 The Studio demonstration uses local sample data. No application calls are made. Use Reading preferences to disable motion or transparency.

@@ -1,53 +1,74 @@
-import { ArrowUp } from "lucide-react";
+import { ArrowDown, ArrowUp, Plus, Square } from "lucide-react";
 
 export function AssistantView() {
   return (
-    <section className="assistant">
-      <div className="chat">
-        <h3>How can I help?</h3>
-        <p id="active-guide"></p>
-        <div className="tips">
-          <button>Write a public GET route</button>
-          <button>Explain a database model</button>
+    <section className="assistant" aria-label="Vecto">
+      <div className="chat" id="chat" tabIndex={0} aria-label="Conversation">
+        <div id="welcome">
+          <div className="halo" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </div>
+          <h3>How can I help?</h3>
+          <p id="active-guide" />
+          <div className="tips">
+            <button type="button">Write a public GET route</button>
+            <button type="button">Explain a database model</button>
+          </div>
         </div>
-        <p id="provider" />
-        <p>
-          <a href="ask_ai.html" target="_blank">
-            Provider setup
-          </a>
-          <a href="docs_mcp.html" target="_blank">
-            Connect MCP
-          </a>
-        </p>
         <div id="setup" hidden>
-          <strong>Connect a provider</strong>
+          <strong>Vecto is not connected</strong>
           <p>
-            Run <code>Start-AI.cmd</code> in the docs folder. Choose Gemini
-            or a compatible API, then open the printed URL.
+            Double-click <code>Start-Agent.cmd</code> (NVIDIA) or{" "}
+            <code>Start-AI.cmd</code> (Gemini and others) in the docs folder,
+            then open the address that it shows.{" "}
+            <a href="ask_ai.html" target="_blank">
+              How to set it up
+            </a>
           </p>
-        </div>{" "}
-        <div id="response" aria-live="polite"></div>
+          <button type="button" id="look">
+            Look again
+          </button>
+        </div>
+        <div id="talks" />
       </div>
+      <button type="button" id="newest" hidden>
+        <ArrowDown /> Newest
+      </button>
+      <p id="said" className="unseen" role="status" />
       <form id="prompt">
-        <label>
-          <input type="checkbox" id="include" /> Include editor code
-        </label>
-        <div>
+        <div className="entry">
           <textarea
             id="question"
             aria-label="Question for Vecto"
+            aria-describedby="privacy"
             placeholder="Ask Vecto about this guide…"
-            required
             maxLength={1600}
-            rows={3}
+            rows={1}
           />
-          <button id="send" aria-label="Send question">
-            <ArrowUp />
-          </button>
+          <div className="under">
+            <label>
+              <input type="checkbox" id="include" /> Include editor code
+            </label>
+            <span id="left" hidden />
+            <button type="button" id="fresh" hidden title="New talk">
+              <Plus /> New
+            </button>
+            <button type="submit" id="send" aria-label="Send question" disabled>
+              <ArrowUp />
+            </button>
+            <button type="button" id="stop" aria-label="Stop the answer" hidden>
+              <Square />
+            </button>
+          </div>
         </div>
-        <p>
-          Your provider receives your question, relevant guide excerpts and
-          any code you include. Leave out secrets.
+        <p id="privacy">
+          <span id="provider" data-state="looking">
+            Connecting…
+          </span>
+          Your question, parts of the guides and the code that you include go to
+          this provider. Leave out secrets.
         </p>
       </form>
     </section>

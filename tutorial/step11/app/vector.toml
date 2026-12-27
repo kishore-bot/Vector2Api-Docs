@@ -1,0 +1,26 @@
+[app]
+name = "todo"
+
+[server]
+# Also answer over TCP, for curl and browsers. The default is HTTP/3 only.
+http_tcp = true
+
+[shape]
+kind = "modular"
+
+[modules]
+use = ["db", "sqlite", "jobs", "ai", "agents"]
+
+[db]
+kind = "sqlite"
+name = "todo.db"
+
+[jobs]
+poll = "200ms"
+
+[ai]
+# This is a stand-in on this computer. A real provider needs its own address
+# and the secret ai.api_key.
+provider = "openai"
+model = "small"
+base_url = "http://127.0.0.1:9000/v1"

@@ -1,0 +1,31 @@
+[[before]]
+run = "vector2 check"
+has = ["ok"]
+
+[[call]]
+say = "Without a token"
+path = "/tasks"
+status = 401
+has = ['E_UNAUTHORIZED']
+
+[[call]]
+say = "Ann may write"
+path = "/tasks"
+method = "POST"
+body = '{"title":"Buy milk"}'
+token = "ann-token"
+
+[[call]]
+say = "Bob may read"
+path = "/tasks"
+token = "bob-token"
+has = ['Buy milk']
+
+[[call]]
+say = "but not write"
+path = "/tasks"
+method = "POST"
+body = '{"title":"Buy cake"}'
+token = "bob-token"
+status = 403
+has = ['E_FORBIDDEN']

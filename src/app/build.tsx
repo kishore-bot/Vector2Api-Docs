@@ -13,6 +13,7 @@ import { ChartView } from "../features/performance/view/ChartView";
 import { symbols } from "../features/reference/model/symbols";
 import { ReferenceView } from "../features/reference/view/ReferenceView";
 import { DemoView } from "../features/studio/view/DemoView";
+import { pages as tutorial } from "../features/tutorial/model/steps";
 import { PageView } from "./page";
 
 const OUT = "dist/";
@@ -79,12 +80,14 @@ const extras: Record<string, ReactNode> = {
 async function build() {
   await mkdir(OUT, { recursive: true });
   await assets();
-  const pages = catalog(await files());
+  const steps = await tutorial();
+  const pages = catalog(await files(), steps);
   const sections: Section[] = [];
   for (const [i, page] of pages.entries()) {
     const isHome = page.id === "index";
     const url = page.id + ".html";
-    const text = isHome ? "" : await read(page.id);
+    const step = steps.find((one) => one.id === page.id);
+    const text = isHome ? "" : (step?.text ?? (await read(page.id)));
     const made = guide({ title: page.title, url }, text, code);
     sections.push(...made.sections);
     if (page.id === "reference") sections.push(symbolSection(page, url));

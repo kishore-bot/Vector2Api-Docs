@@ -1,0 +1,9 @@
+[[before]]
+run = "vector2 check"
+has = ["ok"]
+
+[[before]]
+run = "vector2 doctor"
+has = ["ok"]
+any_code = true
+say = "Can this computer run it?"

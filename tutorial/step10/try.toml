@@ -1,0 +1,18 @@
+[[before]]
+run = "vector2 check"
+has = ["ok"]
+
+[[call]]
+say = "A task"
+path = "/tasks"
+method = "POST"
+body = '{"title":"Buy milk"}'
+token = "ann-token"
+
+[[call]]
+say = "Bob watches while Ann finishes the task"
+path = "/tasks/live"
+token = "bob-token"
+has = ['{"id":1,"title":"Buy milk"}']
+seconds = 3
+during = { path = "/tasks/1/finish", method = "POST", token = "ann-token" }

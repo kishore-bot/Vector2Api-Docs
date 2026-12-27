@@ -1,0 +1,39 @@
+[[before]]
+run = "vector2 check"
+has = ["ok"]
+
+[[call]]
+say = "Ann adds a task at home"
+path = "/tasks"
+method = "POST"
+body = '{"title":"Buy milk"}'
+token = "ann-token"
+not = ['"tenant_id":"work"']
+
+[[call]]
+say = "Bob is of the same home"
+path = "/tasks"
+token = "bob-token"
+has = ['Buy milk']
+
+[[call]]
+say = "Eve is of another tenant and sees nothing"
+path = "/tasks"
+token = "eve-token"
+has = ['"tasks":[]']
+
+[[call]]
+say = "Also not by its number"
+path = "/tasks/1"
+token = "eve-token"
+status = 404
+has = ['E_NOT_FOUND']
+
+[[call]]
+say = "and she cannot write to it"
+path = "/tasks/1/comments"
+method = "POST"
+body = '{"text":"hello"}'
+token = "eve-token"
+status = 404
+has = ['E_NOT_FOUND']

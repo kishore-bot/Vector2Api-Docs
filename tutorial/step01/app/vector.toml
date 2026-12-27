@@ -1,0 +1,13 @@
+[app]
+name = "todo"
+
+[server]
+# Also answer over TCP, for curl and browsers. The default is HTTP/3 only.
+http_tcp = true
+
+[shape]
+kind = "modular"
+
+# testing never opens in release. In dev this list stands in for [modules] use.
+[flavors.dev.modules]
+use = ["testing"]

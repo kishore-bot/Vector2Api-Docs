@@ -1,0 +1,45 @@
+[
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 0,
+  "out": "POST    /tasks -> Tasks.add\nPOST    /tasks/{id}/comments -> Tasks.comment\nGET     /tasks -> Tasks.listed\nGET     /tasks/{id} -> Tasks.one\nok"
+ },
+ {
+  "say": "Ann adds a task at home",
+  "run": "POST /tasks",
+  "status": 200,
+  "out": "{\"id\":1,\"tenant_id\":\"home\",\"title\":\"Buy milk\",\"done\":false}",
+  "body": "{\"title\":\"Buy milk\"}",
+  "token": "ann-token"
+ },
+ {
+  "say": "Bob is of the same home",
+  "run": "GET /tasks",
+  "status": 200,
+  "out": "{\"tasks\":[{\"id\":1,\"title\":\"Buy milk\",\"done\":false}],\"next\":null}",
+  "token": "bob-token"
+ },
+ {
+  "say": "Eve is of another tenant and sees nothing",
+  "run": "GET /tasks",
+  "status": 200,
+  "out": "{\"tasks\":[],\"next\":null}",
+  "token": "eve-token"
+ },
+ {
+  "say": "Also not by its number",
+  "run": "GET /tasks/1",
+  "status": 404,
+  "out": "{\"error\":{\"code\":\"E_NOT_FOUND\",\"message\":\"Task not found\"}}",
+  "token": "eve-token"
+ },
+ {
+  "say": "and she cannot write to it",
+  "run": "POST /tasks/1/comments",
+  "status": 404,
+  "out": "{\"error\":{\"code\":\"E_NOT_FOUND\",\"message\":\"task_id not found\"}}",
+  "body": "{\"text\":\"hello\"}",
+  "token": "eve-token"
+ }
+]

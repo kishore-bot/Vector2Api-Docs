@@ -1,0 +1,8 @@
+[[before]]
+run = "vector2 check"
+has = ["ok"]
+
+[[call]]
+say = "The first answer"
+path = "/greetings/status"
+has = ['{"feature":"greetings","ready":true}']

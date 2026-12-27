@@ -1,0 +1,14 @@
+[
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 0,
+  "out": "GET     /greetings/status -> Greetings.status\nok\nfeatures/greetings/unit.py:15: info: GET /greetings/status (greetings.Greetings.status) is open to everybody: public=True"
+ },
+ {
+  "say": "The first answer",
+  "run": "GET /greetings/status",
+  "status": 200,
+  "out": "{\"feature\":\"greetings\",\"ready\":true}"
+ }
+]

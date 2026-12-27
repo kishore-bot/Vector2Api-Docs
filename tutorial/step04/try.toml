@@ -1,0 +1,51 @@
+[[before]]
+run = "vector2 check"
+has = ["ok"]
+
+[[call]]
+say = "Three tasks"
+path = "/tasks"
+method = "POST"
+body = '{"title":"Buy milk"}'
+
+[[call]]
+say = ""
+path = "/tasks"
+method = "POST"
+body = '{"title":"Call Tom"}'
+
+[[call]]
+say = ""
+path = "/tasks"
+method = "POST"
+body = '{"title":"Buy bread"}'
+
+[[call]]
+say = "The first page, two tasks"
+path = "/tasks?size=2"
+has = ['"tasks":[{"id":1,"title":"Buy milk","done":false},{"id":2']
+not = ['Buy bread', '"next":null']
+keep = { name = "next", find = '"next":"([^"]+)"' }
+
+[[call]]
+say = "The next page: `after` is the text of `next`"
+path = "/tasks?size=2&after={next}"
+has = ['Buy bread', '"next":null']
+not = ['Call Tom']
+
+[[call]]
+say = "Only with this text"
+path = "/tasks?text=buy"
+has = ['Buy milk', 'Buy bread']
+not = ['Call Tom']
+
+[[call]]
+say = "Only finished ones: none yet"
+path = "/tasks?done=true"
+has = ['"tasks":[]']
+
+[[call]]
+say = "A page of nothing is refused"
+path = "/tasks?size=0"
+status = 400
+has = ['E_VALIDATION']

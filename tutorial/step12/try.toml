@@ -1,0 +1,9 @@
+[[before]]
+run = "python -m pytest -q -p no:cacheprovider"
+show = "pytest -q"
+has = ["3 passed"]
+say = "Run them"
+
+[[before]]
+run = "vector2 check"
+has = ["ok"]

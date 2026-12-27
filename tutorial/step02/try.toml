@@ -1,0 +1,42 @@
+[[before]]
+run = "vector2 check"
+has = ["ok"]
+
+[[call]]
+say = "Add a task"
+path = "/tasks"
+method = "POST"
+body = '{"title":"Buy milk"}'
+has = ['"id":1', '"title":"Buy milk"', '"done":false']
+
+[[call]]
+say = "Read it"
+path = "/tasks/1"
+has = ['"title":"Buy milk"']
+
+[[call]]
+say = "One that is not there"
+path = "/tasks/9"
+status = 404
+has = ['E_NOT_FOUND']
+
+[[call]]
+say = "An empty title is refused"
+path = "/tasks"
+method = "POST"
+body = '{"title":""}'
+status = 400
+has = ['must have at least 1 character']
+
+[[call]]
+say = "A wrong name too"
+path = "/tasks"
+method = "POST"
+body = '{"titel":"Buy milk"}'
+status = 400
+has = ['is not a known field']
+
+[[call]]
+say = "All tasks"
+path = "/tasks"
+has = ['[{"id":1,"title":"Buy milk","done":false}]']

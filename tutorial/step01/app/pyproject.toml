@@ -1,0 +1,16 @@
+[project]
+name = "todo"
+version = "0.1.0"
+requires-python = "==3.15.*"
+dependencies = [
+    "vector2api",
+]
+
+[dependency-groups]
+dev = [
+    "vector2api-testing",
+    "pytest==9.0.3",
+]
+
+[tool.pytest.ini_options]
+vector2_app = "app:app"

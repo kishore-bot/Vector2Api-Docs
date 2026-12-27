@@ -1,0 +1,39 @@
+[[before]]
+run = "vector2 check"
+has = ["ok"]
+
+[[call]]
+say = "A task"
+path = "/tasks"
+method = "POST"
+body = '{"title":"Buy milk"}'
+token = "ann-token"
+
+[[call]]
+say = "Finish it"
+path = "/tasks/1/finish"
+method = "POST"
+token = "ann-token"
+has = ['"done":true']
+
+[[call]]
+say = "Not twice"
+path = "/tasks/1/finish"
+method = "POST"
+token = "ann-token"
+status = 409
+has = ['this task is done already']
+
+[[call]]
+say = "One change is stored, not two"
+path = "/tasks/1/changes"
+token = "bob-token"
+has = ['"user_id":"ann"', '"what":"finished"']
+not = ['"id":2']
+
+[[call]]
+say = "Bob may not"
+path = "/tasks/1/finish"
+method = "POST"
+token = "bob-token"
+status = 403

@@ -1,0 +1,59 @@
+[
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 0,
+  "out": "POST    /tasks -> Tasks.add\nGET     /tasks -> Tasks.listed\nGET     /tasks/{id} -> Tasks.one\nok\nfeatures/tasks/unit.py:18: info: GET /tasks (tasks.Tasks.listed) is open to everybody: public=True\nfeatures/tasks/unit.py:22: info: GET /tasks/{id} (tasks.Tasks.one) is open to everybody: public=True\nfeatures/tasks/unit.py:14: info: POST /tasks (tasks.Tasks.add) is open to everybody: public=True"
+ },
+ {
+  "say": "Three tasks",
+  "run": "POST /tasks",
+  "status": 200,
+  "out": "{\"id\":1,\"title\":\"Buy milk\",\"done\":false}",
+  "body": "{\"title\":\"Buy milk\"}"
+ },
+ {
+  "say": "",
+  "run": "POST /tasks",
+  "status": 200,
+  "out": "{\"id\":2,\"title\":\"Call Tom\",\"done\":false}",
+  "body": "{\"title\":\"Call Tom\"}"
+ },
+ {
+  "say": "",
+  "run": "POST /tasks",
+  "status": 200,
+  "out": "{\"id\":3,\"title\":\"Buy bread\",\"done\":false}",
+  "body": "{\"title\":\"Buy bread\"}"
+ },
+ {
+  "say": "The first page, two tasks",
+  "run": "GET /tasks?size=2",
+  "status": 200,
+  "out": "{\"tasks\":[{\"id\":1,\"title\":\"Buy milk\",\"done\":false},{\"id\":2,\"title\":\"Call Tom\",\"done\":false}],\"next\":\"WzJd\"}"
+ },
+ {
+  "say": "The next page: `after` is the text of `next`",
+  "run": "GET /tasks?size=2&after=WzJd",
+  "status": 200,
+  "out": "{\"tasks\":[{\"id\":3,\"title\":\"Buy bread\",\"done\":false}],\"next\":null}"
+ },
+ {
+  "say": "Only with this text",
+  "run": "GET /tasks?text=buy",
+  "status": 200,
+  "out": "{\"tasks\":[{\"id\":1,\"title\":\"Buy milk\",\"done\":false},{\"id\":3,\"title\":\"Buy bread\",\"done\":false}],\"next\":null}"
+ },
+ {
+  "say": "Only finished ones: none yet",
+  "run": "GET /tasks?done=true",
+  "status": 200,
+  "out": "{\"tasks\":[],\"next\":null}"
+ },
+ {
+  "say": "A page of nothing is refused",
+  "run": "GET /tasks?size=0",
+  "status": 400,
+  "out": "{\"error\":{\"code\":\"E_VALIDATION\",\"message\":\"the request is not valid\",\"fields\":[{\"in\":\"query\",\"field\":\"size\",\"message\":\"must be at least 1\"}]}}"
+ }
+]

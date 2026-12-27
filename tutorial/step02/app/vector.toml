@@ -1,0 +1,9 @@
+[app]
+name = "todo"
+
+[server]
+# Also answer over TCP, for curl and browsers. The default is HTTP/3 only.
+http_tcp = true
+
+[shape]
+kind = "modular"

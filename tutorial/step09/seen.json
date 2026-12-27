@@ -1,0 +1,37 @@
+[
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 0,
+  "out": "POST    /tasks -> Tasks.add\nGET     /tasks/{id}/changes -> Tasks.changes\nPOST    /tasks/{id}/comments -> Tasks.comment\nPOST    /tasks/{id}/finish -> Tasks.finish\nGET     /tasks -> Tasks.listed\nGET     /tasks/notices -> Tasks.notices\nGET     /tasks/{id} -> Tasks.one\nok"
+ },
+ {
+  "say": "A task",
+  "run": "POST /tasks",
+  "status": 200,
+  "out": "{\"id\":1,\"tenant_id\":\"home\",\"title\":\"Buy milk\",\"done\":false}",
+  "body": "{\"title\":\"Buy milk\"}",
+  "token": "ann-token"
+ },
+ {
+  "say": "Finish it",
+  "run": "POST /tasks/1/finish",
+  "status": 200,
+  "out": "{\"id\":1,\"tenant_id\":\"home\",\"title\":\"Buy milk\",\"done\":true}",
+  "token": "ann-token"
+ },
+ {
+  "say": "A moment later the notice is there",
+  "run": "GET /tasks/notices",
+  "status": 200,
+  "out": "[{\"id\":1,\"tenant_id\":\"home\",\"text\":\"Buy milk is done\"}]",
+  "token": "ann-token"
+ },
+ {
+  "say": "Not for another tenant",
+  "run": "GET /tasks/notices",
+  "status": 200,
+  "out": "[]",
+  "token": "eve-token"
+ }
+]

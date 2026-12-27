@@ -79,6 +79,7 @@ export const groups: Record<string, Item[]> = {
     ["together", "Parallel reads", Layers],
   ],
   Data: [
+    ["cache", "Cache & limits for all", Gauge],
     ["replicas", "Replicas", Database],
     ["row-security", "Row security", Lock],
     ["audit", "Audit log", ScrollText],

@@ -13,7 +13,7 @@ try {
   $env:HOST = '127.0.0.1'
   $env:PORT = '4175'
   Write-Host 'Open http://127.0.0.1:4175/ after startup. Press Ctrl+C to stop.'
-  & $bun serve.ts
+  & $bun src/app/serve.ts
 } finally {
   $env:GEMINI_API_KEY = $oldKey
   $env:PORT = $oldPort

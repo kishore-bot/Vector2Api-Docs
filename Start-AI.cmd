@@ -18,6 +18,6 @@ exit /b
 set "AI_PROVIDER=compatible"
 set "AI_API_KEY="
 echo Open http://127.0.0.1:%PORT%/ after startup. Press Ctrl+C to stop.
-powershell.exe -NoProfile -Command "$ErrorActionPreference='Stop'; $env:AI_ENDPOINT=Read-Host 'Full Chat Completions URL'; $env:AI_MODEL=Read-Host 'Model ID'; $secret=Read-Host 'API key (hidden, leave blank for keyless servers)' -AsSecureString; $env:AI_API_KEY=[System.Net.NetworkCredential]::new('', $secret).Password; & $env:BUN_EXE serve.ts"
+powershell.exe -NoProfile -Command "$ErrorActionPreference='Stop'; $env:AI_ENDPOINT=Read-Host 'Full Chat Completions URL'; $env:AI_MODEL=Read-Host 'Model ID'; $secret=Read-Host 'API key (hidden, leave blank for keyless servers)' -AsSecureString; $env:AI_API_KEY=[System.Net.NetworkCredential]::new('', $secret).Password; & $env:BUN_EXE src/app/serve.ts"
 if errorlevel 1 pause
 endlocal

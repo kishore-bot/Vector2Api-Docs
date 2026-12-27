@@ -1,0 +1,126 @@
+import { copyFile, mkdir } from "node:fs/promises";
+import type { ReactNode } from "react";
+import { renderToStaticMarkup as html } from "react-dom/server";
+import { mark } from "../core/brand";
+import { write as sectionsFile, type Section } from "../core/sections";
+import { catalog, type Page } from "../features/guides/model/catalog";
+import { files, firstPython, read } from "../features/guides/model/content";
+import { code } from "../features/guides/view/code";
+import { GuideView } from "../features/guides/view/GuideView";
+import { guide } from "../features/guides/viewmodel/guide";
+import { HomeView } from "../features/home/view/HomeView";
+import { ChartView } from "../features/performance/view/ChartView";
+import { symbols } from "../features/reference/model/symbols";
+import { ReferenceView } from "../features/reference/view/ReferenceView";
+import { DemoView } from "../features/studio/view/DemoView";
+import { PageView } from "./page";
+
+const OUT = "dist/";
+const FONTS = "node_modules/@fontsource-variable/";
+const copies = {
+  "inter.woff2": FONTS + "inter/files/inter-latin-wght-normal.woff2",
+  "jetbrains-mono.woff2":
+    FONTS + "jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2",
+  "inter-license.txt": FONTS + "inter/LICENSE",
+  "mono-license.txt": FONTS + "jetbrains-mono/LICENSE",
+  "icons-license.txt": "node_modules/lucide-react/LICENSE",
+  "style.css": "src/core/theme/style.css",
+  "design.css": "src/core/theme/design.css",
+  "workspace.css": "src/app/shell/workspace.css",
+  "plot.css": "src/features/performance/view/plot.css",
+};
+
+async function bundle(options: Parameters<typeof Bun.build>[0]) {
+  const built = await Bun.build({ minify: true, ...options });
+  if (!built.success) throw Error(String(built.logs));
+}
+
+async function assets() {
+  for (const [name, from] of Object.entries(copies))
+    await copyFile(from, OUT + name);
+  await Bun.write(
+    OUT + "logo.svg",
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#8999ff" d="' +
+      mark +
+      '"/></svg>',
+  );
+  const browser = ["client", "editor", "graphs"];
+  await bundle({
+    entrypoints: browser.map((name) => `./src/app/browser/${name}.ts`),
+    outdir: "dist",
+    format: "iife",
+  });
+}
+
+/** The home page: the example of the first guide, the chart and the demo. */
+async function home() {
+  const snippets = [
+    code(firstPython(await read("start")), "python"),
+    code("curl -k https://127.0.0.1:8443/greetings/hello", "bash"),
+    code(JSON.stringify({ message: "hello" }, null, 2), "json"),
+  ];
+  return (
+    <HomeView snippets={snippets} chart={<ChartView home />} demo={<DemoView />} />
+  );
+}
+
+/** What other features add below the article of a guide. */
+const extras: Record<string, ReactNode> = {
+  reference: <ReferenceView />,
+  studio: (
+    <>
+      <h2>Try the Orders example</h2>
+      <DemoView />
+    </>
+  ),
+};
+
+async function build() {
+  await mkdir(OUT, { recursive: true });
+  await assets();
+  const pages = catalog(await files());
+  const sections: Section[] = [];
+  for (const [i, page] of pages.entries()) {
+    const isHome = page.id === "index";
+    const url = page.id + ".html";
+    const text = isHome ? "" : await read(page.id);
+    const made = guide({ title: page.title, url }, text, code);
+    sections.push(...made.sections);
+    if (page.id === "reference") sections.push(symbolSection(page, url));
+    const chart = page.id === "performance";
+    if (chart)
+      made.article = made.article.replace("<h2", html(<ChartView />) + "<h2");
+    const view = (
+      <PageView page={page} pages={pages} chart={isHome || chart}>
+        {isHome ? (
+          await home()
+        ) : (
+          <GuideView
+            page={page}
+            guide={made}
+            prev={pages[i - 1]}
+            next={pages[i + 1]}
+          >
+            {extras[page.id]}
+          </GuideView>
+        )}
+      </PageView>
+    );
+    await Bun.write(OUT + url, "<!doctype html>" + html(view));
+  }
+  await Bun.write(OUT + "search.js", sectionsFile(sections));
+  await bundle({
+    entrypoints: ["./src/features/docs_mcp/server.ts"],
+    outdir: "mcp",
+    naming: "server.js",
+    target: "bun",
+  });
+  console.log(pages.length, "pages,", sections.length, "search entries");
+}
+
+function symbolSection({ title }: Page, url: string): Section {
+  const body = symbols.flat().join(" ");
+  return { title, section: "Symbols", body, url };
+}
+
+await build();

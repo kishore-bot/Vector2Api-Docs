@@ -11,6 +11,6 @@ if not errorlevel 1 (
   exit /b 0
 )
 echo Keep this window open while reading the docs. Press Ctrl+C to stop.
-"%BUN_EXE%" serve.ts
+"%BUN_EXE%" src/app/serve.ts
 if errorlevel 1 pause
 endlocal

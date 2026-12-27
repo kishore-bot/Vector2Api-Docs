@@ -1,0 +1,70 @@
+/** Name, group, what it does, and the guide that explains it. */
+export const symbols = [
+  [
+    "@unit",
+    "Routing",
+    "Group related handlers under a shared URL prefix.",
+    "handlers",
+  ],
+  ["@query", "Routing", "Declare a GET handler for reads.", "handlers"],
+  [
+    "@command",
+    "Routing",
+    "Declare a write with POST, PUT, PATCH or DELETE.",
+    "handlers",
+  ],
+  [
+    "@stream",
+    "Routing",
+    "Yield response items from an async generator.",
+    "handlers",
+  ],
+  [
+    "@session",
+    "Routing",
+    "Exchange messages over a WebSocket.",
+    "sessions_live",
+  ],
+  ["@guard", "Access", "Decide whether a handler can run.", "guard"],
+  [
+    "@around",
+    "Access",
+    "Wrap a handler with before and after logic.",
+    "around",
+  ],
+  [
+    "Caller",
+    "Access",
+    "Access the identity attached to the request.",
+    "handlers",
+  ],
+  ["@provider", "Lifecycle", "Register a dependency by type.", "injection"],
+  [
+    "@on_start",
+    "Lifecycle",
+    "Run setup when the application starts.",
+    "injection",
+  ],
+  ["@on_stop", "Lifecycle", "Run cleanup at shutdown.", "injection"],
+  ["Model", "Data", "Describe a database table with typed fields.", "database"],
+  [
+    "@db",
+    "Data",
+    "Declare a database operation that becomes a plan at startup.",
+    "database",
+  ],
+  ["@state", "Data", "Maintain a live view of events.", "state"],
+  ["@event", "Data", "Declare an event in your application.", "flow"],
+  [
+    "@webhook",
+    "Integrations",
+    "Handle signed incoming webhook calls.",
+    "webhooks",
+  ],
+  [
+    "@on_message",
+    "Integrations",
+    "Handle a message from an MQTT device.",
+    "mqtt",
+  ],
+];

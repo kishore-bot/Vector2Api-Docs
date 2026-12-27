@@ -3,10 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "bun build.tsx",
-    "start": "bun serve.ts",
-    "check": "tsc --noEmit",
-    "sync": "bun sync.ts"
+    "build": "bun src/app/build.tsx",
+    "start": "bun src/app/serve.ts",
+    "check": "bun node_modules/typescript/bin/tsc --noEmit",
+    "sync": "bun scripts/sync.ts"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.2",

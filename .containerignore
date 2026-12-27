@@ -1,8 +1,9 @@
-﻿*
-!*.tsx
-!*.ts
-!*.css
-!*.json
+*
+!package.json
 !bun.lock
+!tsconfig.json
+!src
+!scripts
+!tests
 !content
 !content/*.md

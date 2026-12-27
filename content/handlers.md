@@ -18,6 +18,9 @@ in `Orders` is `/orders/recent`. A `path=` on the method replaces that part.
 Use `async def` when the method waits. A plain `def` must return quickly,
 because it holds up the other requests.
 
+The status, headers and wrapper of an answer, and the errors a route may raise,
+stand in the decorator: see [answers](answers.md).
+
 ```python
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
@@ -77,7 +80,7 @@ app = App(Orders, Reports, tokens={"dev-token": Caller("shop", "ann", ("reports.
 GET /orders/recent -> 200 [{"id":1,"item":"pen"}]
 GET /orders/1 -> 200 {"id":1,"item":"pen"}
 GET /orders/9 -> 404 {"error":{"code":"E_NOT_FOUND","message":"there is no order 9"}}
-GET /orders/abc -> 400
+GET /orders/abc -> 422
 POST /orders/add {"item":"cup"} -> 200 {"id":2,"item":"cup"}
 GET /orders/watch -> 200
 GET /reports/total -> 401
@@ -159,11 +162,13 @@ error: Vault.secret needs a known caller, but the app has no tokens. Pass tokens
 ## Errors
 
 Raise a `VectorError` subclass. Its message goes to the client, with the status:
-`Invalid` 400 `E_VALIDATION`, `Forbidden` 403, `NotFound` 404, `Conflict` 409,
+`Invalid` 422 `E_VALIDATION`, `Forbidden` 403, `NotFound` 404, `Conflict` 409,
 `Unavailable` 503. Any other exception gives 500 `E_INTERNAL` with the text
-`internal error`; the traceback goes to the log, not to the client.
+`internal error` and an `X-Request-Id`; the traceback goes to the log, not to the
+client, with the same id. A method marked `@on_error` answers an exception of
+your choice instead. See [errors.md](errors.md).
 
-The engine has its own codes: 401 `E_UNAUTHORIZED`, 404 `E_NOT_FOUND` for a path
+The engine has its own codes: 400 `E_BAD_REQUEST` (the request cannot be read), 401 `E_UNAUTHORIZED`, 404 `E_NOT_FOUND` for a path
 with no route, 405 `E_METHOD`, 413 `E_TOO_LARGE` (body over `max_body_bytes`),
 415 `E_MEDIA_TYPE` (no JSON content type).
 
@@ -174,7 +179,7 @@ The body is one shape:
 ```
 
 With `errors = "problem"` in `[server]` it is RFC 9457 (`application/problem+json`).
-A body that breaks a type rule also gets `fields`; see [types.md](types.md).
+A body that breaks a type rule is a 422 with `fields`. All codes and rules: [errors.md](errors.md).
 
 Back to [start.md](start.md).
 

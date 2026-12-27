@@ -1,0 +1,50 @@
+[[before]]
+run = "vector2 check"
+has = ["ok"]
+not = ["warning:", "error:"]
+
+[[before]]
+run = "python -m pytest -q -p no:cacheprovider"
+show = "pytest -q"
+has = ["3 passed"]
+say = "The tests still pass"
+
+[[call]]
+say = "Ann makes an account"
+path = "/auth/sign-up"
+method = "POST"
+body = '{"username":"ann@example.com","password":"a long pass phrase"}'
+has = ['access_token']
+keep = { name = "token", find = '"access_token":"([^"]+)"' }
+
+[[call]]
+say = "and uses her token"
+path = "/tasks"
+method = "POST"
+status = 201
+body = '{"title":"Buy milk"}'
+token = "{token}"
+has = ['Buy milk']
+
+[[call]]
+say = "The old fixed token is gone"
+path = "/tasks"
+token = "ann-token"
+status = 401
+
+[[after]]
+run = "mkdir -p certs && openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -keyout certs/server.key -out certs/server.pem -days 1 -subj /CN=localhost 2>/dev/null; vector2 secrets init --flavor release && openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -outform DER | base64 -w0 | vector2 secrets set login.key --flavor release"
+show = "vector2 secrets init --flavor release; vector2 secrets set login.key --flavor release"
+has = ["login.key"]
+say = "The secrets of release"
+
+[[after]]
+run = "vector2 migrate --flavor release > /tmp/m.txt 2>&1; tail -1 /tmp/m.txt; (timeout -s TERM 4 vector2 run --port 8444 > /tmp/run.txt 2>&1 &) ; sleep 2; curl -sk -o /dev/null -w 'status %{http_code}\n' https://127.0.0.1:8444/tasks; sleep 3; cat /tmp/run.txt"
+show = "vector2 migrate --flavor release; vector2 run"
+has = ["status 401", "listening on"]
+say = "The release really starts"
+
+[[after]]
+run = "vector2 new container"
+has = ["Containerfile"]
+say = "The files for the container"

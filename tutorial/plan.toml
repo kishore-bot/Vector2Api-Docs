@@ -1,0 +1,174 @@
+# The 14 steps. One app grows over all of them. `goal` and `guides` go to the builder (agent/builder), `try.toml` of a
+# step says what must really happen, and `seen.json` keeps what happened: the pages are made from these files.
+
+# `menu` is a shorter title for the menu of the site.
+all = '''
+You write one step of a tutorial for somebody who knows a little Python and has never seen Vector2API.
+The app is a todo list. Its layout, which stays in all steps:
+- `app.py`: only `app = App(tasks)` with its imports.
+- `vector.toml`: the settings.
+- `features/__init__.py` (empty) and `features/tasks/` with one file for each job: `__init__.py` (holds `tasks = Feature(Tasks)`), `unit.py` (the paths, class `Tasks`, a `@unit`), `dto.py` (dataclasses: what comes in and what goes out), and later `model.py` (the tables) and `repo.py` (class `TaskRepo`, a `@repo`, with the `@db` functions). `dto.py` never imports `model.py`, and `unit.py` never imports `model.py`: a route answers with a class of `dto.py`, never with a table.
+Rules of the code: every body and every answer is a class or a list of classes, never a dict. A `@db` function holds only the words of `vector2.db`. Import only what is used. `path="/"` on a method of `Tasks` is served at `/tasks`, `path="/{id}"` at `/tasks/{id}`; no path ends with a slash. A body needs ONE dataclass parameter. A route that adds a row says `success=Created("/tasks/{id}")` (from `vector2`) and answers 201. Wrong input is a 422. Keep names, order and style of the files that are there. No comments that only repeat the code.
+Write only the files that the task names or that must change because of it, and then whole. Add no other files, classes or methods.
+Also write `text.md` for this step, 150 to 350 words in all, with exactly these headings and nothing before the first:
+## What you build
+## How it works
+## If it does not work
+"How it works" explains only what is NEW in this step, in 3 to 6 short bullets that name the lines of the code. "If it does not work" is 2 to 4 bullets: what a reader sees, and what to do. Use only messages that stand in the guides or in try.toml. Plain words, no praise, no "simply", no emoji. Do not repeat the code or the commands: the page shows them by itself, between "What you build" and "How it works".
+'''
+
+[[step]]
+title = "Install and start"
+guides = ["start", "tools"]
+goal = '''
+The app that `vector2 new todo` makes. Its files are there already (app so far): change none of them, write only `text.md`.
+Say that nothing is published yet: the reader needs a folder `dist` with the wheels, made from the repository of Vector2API, on Linux or WSL with Python 3.15 and uv. `vector2 new todo --from dist` makes the folder `todo` with its own `.venv`; then `cd todo` and `source .venv/bin/activate`.
+Explain `app.py`, `features/greetings/unit.py` (`@unit`, `@query(public=True)`), `vector.toml` with `http_tcp = true`, and why `curl` has `-k`.
+'''
+
+[[step]]
+title = "First routes, types and checks"
+menu = "Routes & types"
+guides = ["handlers", "types", "answers", "injection"]
+goal = '''
+The feature `greetings` goes, the feature `tasks` comes. Write `gone.txt` with the one line `features/greetings`.
+`dto.py` holds two dataclasses: `NewTask` with `title: Annotated[str, MinLen(1), MaxLen(200)]`, and `TaskOut` with `id: int`, `title: str`, `done: bool`.
+Three public routes in `features/tasks/unit.py`: add a task (POST /tasks, body `NewTask`, `success=Created("/tasks/{id}")`, answers `TaskOut`), all tasks (GET /tasks, `list[TaskOut]`), one task (GET /tasks/{id}, `NotFound(f"there is no task {id}")`). The tasks are kept in memory in a class `Store` marked `@provider`, which stands in `unit.py` above `Tasks`; the unit asks for it by type (`store: Store`). There is no other file.
+Explain that `Created` gives status 201 and the header `Location`. `vector.toml` loses the table `[flavors.dev.modules]` with its comment; `pyproject.toml` stays.
+'''
+
+[[step]]
+title = "A table and @db"
+guides = ["database", "answers", "borders", "modules"]
+goal = '''
+The tasks go into SQLite. `vector.toml` gets `[modules] use = ["db", "sqlite"]` and `[db]` with `kind = "sqlite"` and `name = "todo.db"`.
+`model.py`: the table `class Task(Model)` with `id: int = key()`, `title: str`, `done: bool = False`.
+`repo.py`: `TaskRepo` marked `@repo` (from `vector2`), with the `@db` functions `create(self, title: str) -> Task` (gives `add(Task(title=title))`), `one(self, id: int) -> TaskOut` (gives `get(Task, id, into=TaskOut)`: a missing row is `NotFound` by itself) and `all(self) -> list[TaskOut]` (gives `find(Task, into=TaskOut, order=Task.id, limit=100)`). `into=TaskOut` reads only the columns that go out. The body of a `@db` function is only read once at the start.
+`unit.py`: the class `Store` goes; the unit asks for `repo: TaskRepo`; its methods are `async def`, `await` the repo and still answer with `TaskOut`: `add` hands on the `Task` that the repo gives, and only the fields of `TaskOut` leave the app. `dto.py` does not change.
+Say that `vector2 dev` makes the table by itself and writes the folder `migrations`, and that the tasks are still there after a restart.
+'''
+
+[[step]]
+title = "A list with filters and pages"
+menu = "Filters & pages"
+guides = ["database"]
+goal = '''
+GET /tasks gives pages. `dto.py` gets the dataclass `TaskPage` with `tasks: list[TaskOut]` and `next: str | None`.
+`repo.py`: `all` becomes `listed(self, text: str | None, done: bool | None, size: int, after: str | None) -> TaskPage` and gives `page(Task, into=TaskPage, where=[optional(Task.title.contains(text, case=False)), optional(Task.done == done)], order=Task.id, size=size, cursor=after)`.
+`unit.py`: GET /tasks takes `text: str | None = None`, `done: bool | None = None`, `size: Annotated[int, Range(1, 100)] = 20`, `after: str | None = None` from the query string.
+Explain `optional`, `into=` and that `next` is `null` on the last page.
+'''
+
+[[step]]
+title = "A row with its children"
+menu = "Row & children"
+guides = ["database"]
+goal = '''
+A task gets comments. `model.py`: the table `class Comment(Model)` with `id: int = key()`, `task_id: Annotated[int, Ref(Task, on_delete="cascade"), Index()]`, `text: str`. `Ref`, `Index` come from `vector2.db`.
+`dto.py`: the body `NewComment` with `text: Annotated[str, MinLen(1), MaxLen(1000)]`, and the answer `CommentOut` with `id: int`, `task_id: int`, `text: str`.
+The answer `TaskFull` names the columns of a table, so it stands in a file of its own, `views.py` (a dataclass): `id: int`, `title: str`, `done: bool`, `comments: Annotated[list[str], Children(Comment.task_id, only=Comment.text, limit=50)]` and `comment_count: Annotated[int, Count(Comment.task_id)]`; `Children`, `Count` come from `vector2.db`.
+`repo.py`: `comment(self, task_id, text) -> Comment` gives `add(Comment(...))`; `one` now gives `load(TaskFull, id)`.
+`unit.py`: POST /tasks/{id}/comments answers `CommentOut` with `success=Created("/tasks/{task_id}")`, and GET /tasks/{id} answers `TaskFull`.
+'''
+
+[[step]]
+title = "Callers and permissions"
+menu = "Permissions"
+guides = ["handlers", "types"]
+goal = '''
+Nobody without a token. In `unit.py` every `public=True` becomes `allow="tasks:read"` for the reads and `allow="tasks:write"` for the writes.
+`app.py` gets two fixed tokens for dev: `App(tasks, tokens={"ann-token": Caller("home", "ann", ("tasks:read", "tasks:write")), "bob-token": Caller("home", "bob", ("tasks:read",))})`. `Caller` holds the tenant, the user and the permissions.
+Say that fixed tokens work in `dev` only, and that the last step puts a real login in their place. Explain 401 (no valid token) and 403 (known, but not allowed), and that the engine checks this before any Python runs.
+'''
+
+[[step]]
+title = "Two tenants"
+guides = ["database", "handlers"]
+goal = '''
+Each home or company sees only its own rows. In `model.py` both tables get `tenant=True` in the class line (`class Task(Model, tenant=True):`) and the field `tenant_id: str` after the key.
+`app.py` gets a third token: `"eve-token": Caller("work", "eve", ("tasks:read", "tasks:write"))`.
+Nothing changes in `repo.py`, `unit.py` and `dto.py`: say so, it is the point of this step. No answer holds `tenant_id`, because no DTO has it. The engine adds the tenant of the caller to every statement. A row of another tenant is "not found", not "forbidden".
+In "If it does not work" say: the tables get a new required column, so delete `todo.db` and the folder `migrations` before the next start (dev data only).
+'''
+
+[[step]]
+title = "A write with rules"
+menu = "Write with rules"
+guides = ["database", "errors", "answers"]
+goal = '''
+Finish a task, once. `model.py`: the table `class Change(Model, tenant=True)` with `id: int = key()`, `tenant_id: str`, `task_id: Annotated[int, Ref(Task, on_delete="cascade"), Index()]`, `user_id: str`, `what: str`.
+`repo.py`: `finish(self, id: int, user_id: str) -> Task`: first `task = get(Task, id, lock=True)`, then `check(task.done == False, TaskDone("this task is done already"))`, then `save(Task, id, done=True)`, then `add(Change(task_id=id, user_id=user_id, what="finished"))`, then `return get(Task, id)`. `changes(self, id: int) -> list[ChangeOut]` gives `find(Change, into=ChangeOut, ...)` for one task in the order of the key, at most 100. `dto.py`: `ChangeOut` with `user_id: str` and `what: str`.
+The rule is an error class of the app: new file `errors.py` with `class TaskDone(Conflict)`, the docstring "This task is done already." and nothing else (`pass` is not needed after a docstring): it keeps the status 409 and the code of `Conflict`; the check raises `TaskDone("this task is done already")` in place of `Conflict(...)`.
+`unit.py`: POST /tasks/{id}/finish (takes `caller: Caller`, hands on `caller.user_id`, answers `TaskOut`, `errors=[TaskDone]`) and GET /tasks/{id}/changes.
+`Conflict` comes from `vector2`. Explain the own error class, the lock, `check`, and that all writes of a `@command` are one transaction: when the check says no, no `Change` is stored.
+'''
+
+[[step]]
+title = "Work in the background"
+menu = "Background work"
+guides = ["batches", "database"]
+goal = '''
+After a task is finished, a job writes a notice, without the client waiting for it. `vector.toml`: the module `"jobs"` is added to `use`, and `[jobs]` with `poll = "200ms"`.
+`model.py`: the table `class Notice(Model, tenant=True)` with `id: int = key()`, `tenant_id: str`, `text: str`.
+`repo.py`: `notice(self, text: str) -> Notice` adds one, `notices(self) -> list[NoticeOut]` gives the newest 20 (`find(Notice, into=NoticeOut, order=Notice.id.desc(), limit=20)`). `dto.py`: `NoticeOut` with `id: int` and `text: str`.
+`unit.py`: a method `@job(retries=3, deadline="30s")` `async def tell(self, id: int, title: str) -> None` which writes the notice `f"{title} is done"`; `finish` keeps the task that the repo gives, then `await self.tell.later(task.id, task.title)`, then returns it. GET /tasks/notices with `allow="tasks:read"`. `job` comes from `vector2.jobs`.
+Explain: `later` stores the job in the transaction of the command, so it is there when the data is, or not at all; a job runs at least once, after a crash maybe twice; `retries` tries again after an error.
+'''
+
+[[step]]
+title = "Live updates"
+guides = ["flow", "handlers"]
+goal = '''
+Everybody who watches sees at once when a task is finished. New file `features/tasks/events.py`: `@event` above `@dataclass` `class TaskFinished` with `id: int` and `title: str`.
+`unit.py`: the fields `finished: Send[TaskFinished]` and `feed: Flow[TaskFinished]`; `finish` sends `await self.finished(TaskFinished(task.id, task.title))` before it returns; a method `live`, `@stream(allow="tasks:read")`, a plain `def` with the answer type `Flow[TaskFinished]`, gives `self.feed`. It is served at GET /tasks/live.
+Explain: the type says who sends and who reads; the event leaves after the commit; a tenant sees only its own events; events stay in one process, and `durable=True` with the module `events` is for more.
+'''
+
+[[step]]
+title = "An AI agent with a tool and memory"
+menu = "AI agent"
+guides = ["agent-memory", "langchain", "roles"]
+goal = '''
+A signed-in user asks questions about the tasks. The agent may call only the routes that are named as its tools, with the rights of the user who asks.
+`vector.toml`: the modules `"ai"` and `"agents"` are added to `use`; `[ai]` gets `provider = "openai"`, `model = "small"`, `base_url = "http://127.0.0.1:9000/v1"` with the comment that this is a stand-in on this computer and that a real provider needs its own address and the secret `ai.api_key`.
+New feature file `features/tasks/helper.py`: a `@unit(path="/helper")` class `Helper` with
+- `@agent("Help with the todo list. Use the tools. Answer in one sentence.", memory=Memory(recall=10), tools=["Tasks.all"], allow="tasks:read")` above `async def ask(self, question: str) -> Agent:` with ONLY a docstring as its body;
+- `@command(allow="tasks:write")` `async def remember(self, new: NewNote, agents: Inject[Agents]) -> Note` which gives `await agents.remember(new.text)`, where `NewNote` is a dataclass in `dto.py` with `text: Annotated[str, MinLen(1), MaxLen(500)]`;
+- `@query(allow="tasks:read")` `async def notes(self, agents: Inject[Agents]) -> list[Note]` which gives `await agents.notes()`.
+Imports: `from vector2 import Inject, MaxLen, MinLen, command, query, unit` and `from vector2.agents import Agent, Agents, Memory, Note, agent`.
+`features/tasks/__init__.py`: `tasks = Feature(Tasks, Helper)`.
+A second file `fake_model.py` beside `app.py` is there already (a stand-in for a model): do not change it, say what it is.
+'''
+
+[[step]]
+title = "Tests"
+guides = ["testing"]
+goal = '''
+Tests that run the app without a port and without a network. `vector.toml`: the module `"testing"` is added in the flavor dev only: `[flavors.dev.modules] use = [...]` with the whole list of `[modules]` and `"testing"`; `[flavors.dev.db] name = "todo_test.db"`: the word `test` must be in the name, else the client refuses to start. Say that `vector2 dev` then uses this file too.
+New file `test_tasks.py` beside `app.py`, plain functions with the fixture `client`, and with `from vector2.testing import caller`:
+- a caller `ANN = caller("ann", tenant="home", allow=["tasks:read", "tasks:write"])`, and `EVE` of the tenant `work` with the same permissions;
+- a test: without a caller `client.get("/tasks").status == 401`;
+- a test: ann adds a task by `client.post("/tasks", ...)`, finishes it, and the second finish has status 409;
+- a test: eve does not see the task of ann (404).
+`pyproject.toml` is there already with `vector2_app = "app:app"`.
+'''
+
+[[step]]
+title = "Check, doctor and audit"
+menu = "Check & audit"
+guides = ["check", "doctor", "format"]
+goal = '''
+No new code in the app: write only `text.md`. Three commands before a release: `vector2 check` (imports the app, prints the routes, checks wiring and the settings of every flavor), `vector2 doctor` (can this computer run the app), `vector2 audit` (known faults in the packages; it sends the names and versions of public packages to api.osv.dev, nothing else, and only when you run it). Say what the exit codes are for in a pipeline.
+The page shows the real output of the first two. `audit` needs the network, so the page does not show an output: say what it prints in words.
+'''
+
+[[step]]
+title = "A real login, a container and a release"
+menu = "Login & release"
+guides = ["login", "container", "settings"]
+goal = '''
+The fixed tokens go: in `app.py` it is again `App(tasks)`. `vector.toml`: the module `"login"` is added in both lists; `[login]` with `sign_up = true`, `tenant = "home"`, `permissions = ["tasks:read", "tasks:write"]`; `[flavors.release.server]` with `cert = "certs/server.pem"` and `key = "certs/server.key"`; `[flavors.release.db] name = "todo_release.db"`.
+`test_tasks.py` stays as it is.
+Say: people sign up at POST /auth/sign-up and log in at POST /auth/login; the answer holds `access_token`, which is sent as before. In `release` the login needs its own signing key: `vector2 secrets init --flavor release`, then `vector2 secrets set login.key --flavor release` with the value that `openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -outform DER | base64 -w0` prints. A real certificate goes into `certs/`. `vector2 migrate --flavor release` makes the tables, `vector2 run` serves in the flavor `release`.
+For the container: `vector2 new container` writes `Containerfile` and `.dockerignore`, the Linux wheels go into `wheels/`, then `podman build -t todo .`. In a container the database belongs into `/data`.
+'''

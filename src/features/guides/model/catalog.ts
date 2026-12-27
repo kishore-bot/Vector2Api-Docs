@@ -57,13 +57,14 @@ export const groups: Record<string, Item[]> = {
     ["start", "Quickstart", Rocket],
     ["handlers", "Handlers", Route],
     ["types", "Types & validation", Braces],
+    ["answers", "Answers & DTOs", FileJson],
+    ["errors", "Errors", Bug],
     ["database", "Database", Database],
     ["injection", "Dependency injection", Terminal],
     ["settings", "Configuration", Settings2],
     ["modules", "Modules", Boxes],
     ["tools", "Project commands", Wrench],
     ["reference", "API reference", BookOpen],
-    ["performance", "Performance", Activity],
   ],
   Web: [
     ["sessions_live", "WebSockets", Radio],
@@ -86,6 +87,8 @@ export const groups: Record<string, Item[]> = {
     ["userdata", "Personal data", UserRound],
   ],
   "Access & security": [
+    ["login", "Login & accounts", UserRound],
+    ["oidc", "Google, Keycloak, Entra", Globe],
     ["roles", "Roles & permissions", ShieldCheck],
     ["guard", "Guards", Shield],
     ["sessions", "Browser sessions", Cookie],
@@ -137,6 +140,7 @@ export const groups: Record<string, Item[]> = {
     ["native-extensions", "Native extensions", Code],
   ],
   "Editor & help": [
+    ["performance", "Performance", Activity],
     ["studio", "Vector Studio", Terminal],
     ["vscode", "VS Code", Code],
     ["ask_ai", "Ask Vecto", BrainCircuit],

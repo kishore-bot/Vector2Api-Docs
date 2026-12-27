@@ -1,0 +1,42 @@
+[[before]]
+run = "vector2 check"
+has = ["ok"]
+not = ["warning:", "error:"]
+
+[[call]]
+say = "Add a task"
+path = "/tasks"
+method = "POST"
+status = 201
+body = '{"title":"Buy milk"}'
+has = ['"id":1', '"title":"Buy milk"', '"done":false']
+
+[[call]]
+say = "Read it"
+path = "/tasks/1"
+has = ['"title":"Buy milk"']
+
+[[call]]
+say = "One that is not there"
+path = "/tasks/9"
+status = 404
+has = ['E_NOT_FOUND']
+
+[[call]]
+say = "An empty title is refused"
+path = "/tasks"
+method = "POST"
+body = '{"title":""}'
+status = 422
+has = ['must have at least 1 character']
+
+[[call]]
+say = "All tasks"
+path = "/tasks"
+has = ['"title":"Buy milk"']
+
+[[after]]
+run = "ls"
+show = "ls"
+has = ["migrations", "todo.db"]
+say = "The table is in todo.db, and how it was made stands in migrations"

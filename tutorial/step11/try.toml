@@ -1,0 +1,44 @@
+serve = "python fake_model.py"
+
+[[before]]
+run = "vector2 check"
+has = ["ok"]
+not = ["warning:", "error:"]
+
+[[call]]
+say = "A task"
+path = "/tasks"
+method = "POST"
+status = 201
+body = '{"title":"Buy milk"}'
+token = "ann-token"
+
+[[call]]
+say = "A note about Ann"
+path = "/helper/remember"
+method = "POST"
+body = '{"text":"I like short answers"}'
+token = "ann-token"
+has = ['I like short answers']
+
+[[call]]
+say = "Bob does not see it"
+path = "/helper/notes"
+token = "bob-token"
+has = ['[]']
+
+[[call]]
+say = "The agent calls the list as a tool and answers"
+path = "/helper/ask"
+method = "POST"
+body = '{"question":"What is on my list?"}'
+token = "ann-token"
+has = ['Buy milk']
+not = ['"state":"failed"']
+
+[[call]]
+say = "Without a token there is no agent"
+path = "/helper/ask"
+method = "POST"
+body = '{"question":"What is on my list?"}'
+status = 401

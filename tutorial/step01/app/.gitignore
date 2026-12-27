@@ -1,0 +1,7 @@
+.venv/
+.vector/
+__pycache__/
+*.pem
+*.key
+.env
+*.db

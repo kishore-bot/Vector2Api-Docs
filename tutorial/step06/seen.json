@@ -1,0 +1,37 @@
+[
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 0,
+  "out": "POST    /tasks -> Tasks.add\nGET     /tasks -> Tasks.all\nPOST    /tasks/{id}/comments -> Tasks.comment\nGET     /tasks/{id} -> Tasks.get\nok"
+ },
+ {
+  "say": "Without a token",
+  "run": "GET /tasks",
+  "status": 401,
+  "out": "{\"error\":{\"code\":\"E_UNAUTHORIZED\",\"message\":\"send one valid bearer token\"}}"
+ },
+ {
+  "say": "Ann may write",
+  "run": "POST /tasks",
+  "status": 201,
+  "out": "{\"id\":1,\"title\":\"Buy milk\",\"done\":false}",
+  "body": "{\"title\":\"Buy milk\"}",
+  "token": "ann-token"
+ },
+ {
+  "say": "Bob may read",
+  "run": "GET /tasks",
+  "status": 200,
+  "out": "{\"tasks\":[{\"id\":1,\"title\":\"Buy milk\",\"done\":false}],\"next\":null}",
+  "token": "bob-token"
+ },
+ {
+  "say": "but not write",
+  "run": "POST /tasks",
+  "status": 403,
+  "out": "{\"error\":{\"code\":\"E_FORBIDDEN\",\"message\":\"request the permission required for this operation\"}}",
+  "body": "{\"title\":\"Buy cake\"}",
+  "token": "bob-token"
+ }
+]

@@ -1,0 +1,47 @@
+[
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 0,
+  "out": "POST    /tasks -> Tasks.add\nGET     /tasks -> Tasks.all\nGET     /tasks/{id} -> Tasks.get\nok\nfeatures/tasks/unit.py:34: info: GET /tasks (tasks.Tasks.all) is open to everybody: public=True\nfeatures/tasks/unit.py:38: info: GET /tasks/{id} (tasks.Tasks.get) is open to everybody: public=True\nfeatures/tasks/unit.py:30: info: POST /tasks (tasks.Tasks.add) is open to everybody: public=True"
+ },
+ {
+  "say": "Add a task",
+  "run": "POST /tasks",
+  "status": 201,
+  "out": "{\"id\":1,\"title\":\"Buy milk\",\"done\":false}",
+  "body": "{\"title\":\"Buy milk\"}"
+ },
+ {
+  "say": "Read it",
+  "run": "GET /tasks/1",
+  "status": 200,
+  "out": "{\"id\":1,\"title\":\"Buy milk\",\"done\":false}"
+ },
+ {
+  "say": "One that is not there",
+  "run": "GET /tasks/9",
+  "status": 404,
+  "out": "{\"error\":{\"code\":\"E_NOT_FOUND\",\"message\":\"there is no task 9\"}}"
+ },
+ {
+  "say": "An empty title is refused",
+  "run": "POST /tasks",
+  "status": 422,
+  "out": "{\"error\":{\"code\":\"E_VALIDATION\",\"message\":\"the request is not valid\",\"fields\":[{\"in\":\"body\",\"field\":\"title\",\"rule\":\"min_length\",\"limit\":1,\"message\":\"must have at least 1 character\"}]}}",
+  "body": "{\"title\":\"\"}"
+ },
+ {
+  "say": "A wrong name too",
+  "run": "POST /tasks",
+  "status": 422,
+  "out": "{\"error\":{\"code\":\"E_VALIDATION\",\"message\":\"the request is not valid\",\"fields\":[{\"in\":\"body\",\"field\":\"titel\",\"rule\":\"unknown\",\"message\":\"is not a known field\"},{\"in\":\"body\",\"field\":\"title\",\"rule\":\"required\",\"message\":\"is required\"}]}}",
+  "body": "{\"titel\":\"Buy milk\"}"
+ },
+ {
+  "say": "All tasks",
+  "run": "GET /tasks",
+  "status": 200,
+  "out": "[{\"id\":1,\"title\":\"Buy milk\",\"done\":false}]"
+ }
+]

@@ -1,0 +1,52 @@
+[
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 0,
+  "out": "POST    /tasks -> Tasks.add\nGET     /tasks -> Tasks.all\nGET     /tasks/{id}/changes -> Tasks.changes\nPOST    /tasks/{id}/comments -> Tasks.comment\nPOST    /tasks/{id}/finish -> Tasks.finish\nGET     /tasks/{id} -> Tasks.get\nGET     /tasks/live -> Tasks.live\nGET     /tasks/notices -> Tasks.notices\nPOST    /helper/ask -> Helper.ask\nGET     /helper/notes -> Helper.notes\nPOST    /helper/remember -> Helper.remember\nok"
+ },
+ {
+  "say": "A second program, in a terminal of its own. Leave it running",
+  "run": "python fake_model.py",
+  "status": 0,
+  "out": ""
+ },
+ {
+  "say": "A task",
+  "run": "POST /tasks",
+  "status": 201,
+  "out": "{\"id\":1,\"title\":\"Buy milk\",\"done\":false}",
+  "body": "{\"title\":\"Buy milk\"}",
+  "token": "ann-token"
+ },
+ {
+  "say": "A note about Ann",
+  "run": "POST /helper/remember",
+  "status": 200,
+  "out": "{\"id\":\"01a2b995-1a0c-73ae-8caf-7b505faa63c9\",\"text\":\"I like short answers\",\"created\":\"2026-12-27T22:18:06.219390+00:00\",\"expires\":\"2027-03-27T22:18:06.220197+00:00\"}",
+  "body": "{\"text\":\"I like short answers\"}",
+  "token": "ann-token"
+ },
+ {
+  "say": "Bob does not see it",
+  "run": "GET /helper/notes",
+  "status": 200,
+  "out": "[]",
+  "token": "bob-token"
+ },
+ {
+  "say": "The agent calls the list as a tool and answers",
+  "run": "POST /helper/ask",
+  "status": 200,
+  "out": "{\"run\":\"01a2b995-1a1f-70da-b4d2-92beddbf2aaa\",\"agent\":\"Helper.ask\",\"state\":\"done\",\"text\":\"On your list: Buy milk.\",\"steps\":[{\"tool\":\"Tasks.all\",\"status\":\"done\"}],\"usage\":{\"input\":20,\"output\":10,\"calls\":2},\"waiting\":null}",
+  "body": "{\"question\":\"What is on my list?\"}",
+  "token": "ann-token"
+ },
+ {
+  "say": "Without a token there is no agent",
+  "run": "POST /helper/ask",
+  "status": 401,
+  "out": "{\"error\":{\"code\":\"E_UNAUTHORIZED\",\"message\":\"send one valid bearer token\"}}",
+  "body": "{\"question\":\"What is on my list?\"}"
+ }
+]

@@ -1,0 +1,7 @@
+all = "x"
+[[step]]
+title = "Install and start"
+goal = "x"
+[[step]]
+title = "A table"
+goal = "x"

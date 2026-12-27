@@ -1,0 +1,42 @@
+[
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 0,
+  "out": "POST    /tasks -> Tasks.add\nGET     /tasks -> Tasks.all\nPOST    /tasks/{id}/comments -> Tasks.comment\nGET     /tasks/{id} -> Tasks.get\nok\nfeatures/tasks/unit.py:20: info: GET /tasks (tasks.Tasks.all) is open to everybody: public=True\nfeatures/tasks/unit.py:30: info: GET /tasks/{id} (tasks.Tasks.get) is open to everybody: public=True\nfeatures/tasks/unit.py:15: info: POST /tasks (tasks.Tasks.add) is open to everybody: public=True\nfeatures/tasks/unit.py:34: info: POST /tasks/{id}/comments (tasks.Tasks.comment) is open to everybody: public=True"
+ },
+ {
+  "say": "A task",
+  "run": "POST /tasks",
+  "status": 201,
+  "out": "{\"id\":1,\"title\":\"Buy milk\",\"done\":false}",
+  "body": "{\"title\":\"Buy milk\"}"
+ },
+ {
+  "say": "A comment",
+  "run": "POST /tasks/1/comments",
+  "status": 201,
+  "out": "{\"id\":1,\"task_id\":1,\"text\":\"The red one\"}",
+  "body": "{\"text\":\"The red one\"}"
+ },
+ {
+  "say": "And one more",
+  "run": "POST /tasks/1/comments",
+  "status": 201,
+  "out": "{\"id\":2,\"task_id\":1,\"text\":\"Two bottles\"}",
+  "body": "{\"text\":\"Two bottles\"}"
+ },
+ {
+  "say": "The task with its comments, in one answer",
+  "run": "GET /tasks/1",
+  "status": 200,
+  "out": "{\"id\":1,\"title\":\"Buy milk\",\"done\":false,\"comments\":[\"The red one\",\"Two bottles\"],\"comment_count\":2}"
+ },
+ {
+  "say": "No task, no comment",
+  "run": "POST /tasks/9/comments",
+  "status": 404,
+  "out": "{\"error\":{\"code\":\"E_NOT_FOUND\",\"message\":\"task_id not found\"}}",
+  "body": "{\"text\":\"x\"}"
+ }
+]

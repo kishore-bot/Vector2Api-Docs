@@ -73,6 +73,46 @@ currency = "USD"
 page = 50
 ```
 
+## Where a setting comes from: `vector2 config`
+
+Run these in the folder of `vector.toml`. The app is not started, nothing is asked
+over the network, and no secret is printed.
+
+| Command | What it says |
+| --- | --- |
+| `vector2 config show [--flavor F]` | Every setting of a flavor and where its value comes from |
+| `vector2 config explain SECTION.KEY [--flavor F]` | One setting in every layer |
+| `vector2 config diff F1 F2` | The settings that differ between two flavors |
+| `vector2 config check [--flavor F] [--json]` | The rules of the engine for each flavor; exit code 1 on a broken one |
+
+Without `--flavor` it is `dev`; `check` without it looks at `dev` and at every
+flavor that the files name.
+
+The sources are the default, `vector.toml` with its line, `[flavors.F...]`, the
+environment variable (`VECTOR_LOOP` wins over `server.loop`) and the vault.
+
+```text
+server.port = 9100  (from flavor, vector.toml line 14, flavor uat)
+  default:  8443
+  file:     9000  (vector.toml line 2)
+  flavor:   9100  (vector.toml line 14)
+  env:      no environment variable changes this setting now
+  vault:    not set
+```
+
+- The engine knows the defaults of its own sections. For a section of your app or
+  of a module it shows what the files say, and says so. `vector2 check` imports the
+  app and checks those.
+- `limits` that the code sets with `App(limits=...)` are not seen.
+- Printed as `<REDACTED>`: every value of the vault; a value of the files whose
+  name says secret (`password`, `token`, `key`, `secret`, `dsn`, `authorization` and
+  the like); and an address or text that carries a password under any name. A
+  secret under an ordinary name, with no such form, cannot be recognised: put
+  secrets into the vault.
+- `diff` does not compare two vault values: it says that each flavor has its own.
+- `check` opens the vault of each flavor to judge the strength of its secrets, so
+  a flavor whose key is not on this computer is an error. No value is printed.
+
 ## The engine's sections
 
 Keys that are not in the file keep their default.
@@ -130,6 +170,7 @@ hsts_seconds = 31536000      # 0 in dev, one year otherwise
 hsts_subdomains = false
 referrer_policy = "no-referrer"
 frame_options = "DENY"       # or "SAMEORIGIN"
+# fresh = ["money:send=5m"]  # these permissions need a recent login (login.md)
 # content_security_policy = "default-src 'self'"   # one line, ASCII
 ```
 
@@ -169,6 +210,22 @@ class MailSettings:
 has its own key in `.vector/keys/`, which must not be committed. A server reads
 its key from the file named by `VECTOR_KEY_FILE`.
 
+In a new app, make the key of a flavor once, before its first secret:
+
+```bash
+vector2 secrets init --flavor dev
+```
+
+```text
+made the key for dev: /home/you/shop/.vector/keys/dev.key
+Keep a copy in a safe place: without it the secrets of dev are lost. Never commit it
+```
+
+`.vector/` gets its own `.gitignore`, so Git does not see the key. `init` never
+writes over a key, and it makes none when `secrets.toml` already holds values of
+that flavor: a new key could not open them, so copy the key from a colleague or
+the server.
+
 Store a value with this command. It asks for the value and does not show it:
 
 ```bash
@@ -180,7 +237,7 @@ stored mail.password for dev in secrets.toml
 ```
 
 `vector2 secrets list` shows the names, never the values. `vector2 secrets
-remove mail.password` takes one out. Without `--flavor` all three use `dev`.
+remove mail.password` takes one out. Without `--flavor` each of them uses `dev`.
 
 A missing secret stops the app before it serves, with the command to run:
 

@@ -5,6 +5,8 @@ because its fields have no names and no types for the engine to check.
 
 ## Bodies and answers
 
+Only the fields of the return type leave the app: see [answers](answers.md).
+
 ```python
 from dataclasses import dataclass, field
 from typing import Annotated
@@ -39,10 +41,10 @@ app = App(Users)
 
 ```http
 POST /users/create {"name":"ann","age":30,"email":"ann@example.com"} -> 200 {"id":1,"name":"ann"}
-POST /users/create {"name":"","age":30,"email":"ann@example.com"} -> 400
-POST /users/create {"name":"ann","age":200,"email":"ann@example.com"} -> 400
-POST /users/create {"name":"ann","age":30,"email":"nope"} -> 400
-POST /users/create {"name":"ann","age":30,"email":"ann@example.com","role":"x"} -> 400
+POST /users/create {"name":"","age":30,"email":"ann@example.com"} -> 422
+POST /users/create {"name":"ann","age":200,"email":"ann@example.com"} -> 422
+POST /users/create {"name":"ann","age":30,"email":"nope"} -> 422
+POST /users/create {"name":"ann","age":30,"email":"ann@example.com","role":"x"} -> 422
 ```
 
 - A field with a default may be left out. `tags` is `[]` when the body has none.
@@ -69,14 +71,44 @@ every request.
 
 `Email` and `Url` are ready-made types: `email: Email`, `site: Url | None = None`.
 
+## A check over several fields
+
+Write it in `__post_init__` of the class. Raise `ValueError` or `Invalid`:
+
+```python
+from dataclasses import dataclass
+
+
+@dataclass
+class Span:
+    low: int
+    high: int
+
+    def __post_init__(self) -> None:
+        if self.low > self.high:
+            raise ValueError("low is above high")
+```
+
+The client gets 422, with one entry of `fields` for each object that refused:
+`field` is the place of the object (`span`, `more[1]`, empty for the whole
+body), `rule` is `check`, and `message` is the text of the error. So write no
+value of the request into it that must not come back.
+
+It runs when every field fits its type and rules. A class is not built when a
+class inside it refused. Another `VectorError` raised there, such as `Forbidden`,
+keeps its own status. Every other exception is a 500, and the traceback is in the
+log. It is for the body of a route; a session message and the arguments of a
+job are not answered this way. A route with such a class always runs in Python.
+
 ## What a wrong body gives back
 
-A body that breaks a rule gets 400 and `E_VALIDATION`. Each problem is one entry
-in `fields`, with the place (`body`, `path` or `query`), the field and the
-message:
+A body that breaks a rule gets 422 and `E_VALIDATION`. Each problem is one entry
+in `fields`, with the place (`body`, `path` or `query`), the field, the name of
+the rule, its number when it has one, and the message. A body that is not JSON
+gets 400 and `E_BAD_REQUEST`. See [errors.md](errors.md).
 
 ```json
-{"error":{"code":"E_VALIDATION","message":"the request is not valid","fields":[{"in":"body","field":"name","message":"must have at least 1 character"}]}}
+{"error":{"code":"E_VALIDATION","message":"the request is not valid","fields":[{"in":"body","field":"name","rule":"min_length","limit":1,"message":"must have at least 1 character"}]}}
 ```
 
 Other cases the engine reports the same way:

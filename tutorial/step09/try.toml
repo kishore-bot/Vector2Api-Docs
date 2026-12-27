@@ -1,0 +1,32 @@
+[[before]]
+run = "vector2 check"
+has = ["ok"]
+not = ["warning:", "error:"]
+
+[[call]]
+say = "A task"
+path = "/tasks"
+method = "POST"
+status = 201
+body = '{"title":"Buy milk"}'
+token = "ann-token"
+
+[[call]]
+say = "Finish it"
+path = "/tasks/1/finish"
+method = "POST"
+token = "ann-token"
+has = ['"done":true']
+
+[[call]]
+say = "A moment later the notice is there"
+path = "/tasks/notices"
+token = "ann-token"
+has = ['Buy milk is done']
+wait = 1.5
+
+[[call]]
+say = "Not for another tenant"
+path = "/tasks/notices"
+token = "eve-token"
+has = ['[]']

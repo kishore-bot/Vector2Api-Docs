@@ -44,7 +44,7 @@ def main() -> int:
     if not names:
         print(__doc__)
         return 2
-    graph = build(model(settings, thinking=True), tries=TRIES)
+    graph = build(model(settings, thinking=os.environ.get("BUILDER_THINKING") != "false"), tries=TRIES)
     failed = 0
     for name in names:
         # Made here and not before: a step needs the files of the step before it.

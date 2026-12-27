@@ -1,0 +1,39 @@
+[[before]]
+run = "vector2 check"
+has = ["ok"]
+not = ["warning:", "error:"]
+
+[[call]]
+say = "A task"
+path = "/tasks"
+method = "POST"
+status = 201
+body = '{"title":"Buy milk"}'
+
+[[call]]
+say = "A comment"
+path = "/tasks/1/comments"
+method = "POST"
+status = 201
+body = '{"text":"The red one"}'
+has = ['"task_id":1', 'The red one']
+
+[[call]]
+say = "And one more"
+path = "/tasks/1/comments"
+method = "POST"
+status = 201
+body = '{"text":"Two bottles"}'
+
+[[call]]
+say = "The task with its comments, in one answer"
+path = "/tasks/1"
+has = ['"comments":["The red one","Two bottles"]', '"comment_count":2']
+
+[[call]]
+say = "No task, no comment"
+path = "/tasks/9/comments"
+method = "POST"
+body = '{"text":"x"}'
+status = 404
+has = ['E_NOT_FOUND']

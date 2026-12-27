@@ -1,7 +1,7 @@
 import type { Section } from "./sections";
 
 const STOP = new Set(
-  "a an and are as at be by can do does for from how i in is it my of on or that the this to use what when which with you your".split(" "),
+  "a about am an and any anyone are as at be been being but by can could did do does for from has have how i if in into is it its me my of on or our should so somebody some than that the their them then there these they this those to us use was way we were what when where which while who why will with would you your".split(" "),
 );
 /** A word of the title counts like several words of the text. */
 const TITLE = 4;

@@ -11,7 +11,7 @@ FILE = Path(__file__).parent.parent.parent / "dist" / "search.js"
 MOST, MOST_OF_ONE_PAGE, MOST_LETTERS = 6, 2, 3500
 # Its example questions would win against the guides that answer them.
 ABOUT_VECTO = "ask_ai.html"
-STOP = set("a an and are as at be by can do does for from how i in is it my of on or that the this to use what when which with you your".split())
+STOP = set("a about am an and any anyone are as at be been being but by can could did do does for from has have how i if in into is it its me my of on or our should so somebody some than that the their them then there these they this those to us use was way we were what when where which while who why will with would you your".split())
 
 
 class Guide(TypedDict):

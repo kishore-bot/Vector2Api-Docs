@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "vector2-docs": {
+      "type": "stdio",
+      "command": "${workspaceFolder}/.tools/bun.exe",
+      "args": ["${workspaceFolder}/mcp/server.js"]
+    }
+  }
+}

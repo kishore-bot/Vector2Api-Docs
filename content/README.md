@@ -1,0 +1,32 @@
+# Vector2API docs
+
+- [start.md](start.md): install, a first app, the commands and flavors.
+- [handlers.md](handlers.md): units, queries, commands, streams, paths, errors.
+- [types.md](types.md): typed bodies and answers, field rules, wrong bodies.
+- [database.md](database.md): models, `@db`, migrations, bytes and encrypted fields.
+- [injection.md](injection.md): providers, scopes, cleanup, start and stop, tests.
+- [modules.md](modules.md): add and remove features.
+- [settings.md](settings.md): `vector.toml` sections, your own settings, secrets, workers, certificates.
+- [borders.md](borders.md): what one feature may import of another.
+- [check.md](check.md): `vector2 check` and its JSON.
+- [sessions_live.md](sessions_live.md): `@session`, live talk with a client over a WebSocket.
+- [sessions.md](sessions.md): the login of a browser in cookies, and when it ends.
+- [guard.md](guard.md): `@guard`, may this call go on.
+- [around.md](around.md): `@around`, before and after a handler.
+- [share.md](share.md): `@query(share=True)`.
+- [together.md](together.md): several reads at the same time.
+- [flow.md](flow.md): `Send`, `Flow` and `@event`, events inside the app.
+- [events.md](events.md): stored events, listeners and live readers across workers.
+- [state.md](state.md): `@state`, live data that follows events.
+- [batches.md](batches.md): many jobs at once, and one job when all have ended.
+- [sagas.md](sagas.md): work in steps that can be taken back.
+- [roles.md](roles.md): permissions, roles, `allow`, and `only`: which rows a user sees.
+- [brokers.md](brokers.md): messages from and to Kafka, NATS, RabbitMQ and others.
+- [mqtt.md](mqtt.md): `@on_message` for messages of devices, and events out over MQTT 5.
+- [services.md](services.md): one code base as several services, calls between them, certificates.
+- [static.md](static.md), [uploads.md](uploads.md), [files.md](files.md): files to and from clients.
+- [openapi.md](openapi.md): the description of your API.
+- [grpc.md](grpc.md): your routes over gRPC.
+- [mcp_client.md](mcp_client.md), [langchain.md](langchain.md): tools of other servers, and LangChain.
+- [webhooks.md](webhooks.md): `@webhook` for signed calls of Stripe, GitHub and others, and calls to your tenants.
+- [payments.md](payments.md): agents pay for a call (x402 and AP2).

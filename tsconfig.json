@@ -1,0 +1,12 @@
+﻿{
+  "compilerOptions": {
+    "strict": true,
+    "module": "Preserve",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "target": "ES2023",
+    "types": ["bun"],
+    "skipLibCheck": true,
+    "noEmit": true
+  }
+}

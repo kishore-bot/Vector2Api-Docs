@@ -1,0 +1,8 @@
+﻿*
+!*.tsx
+!*.ts
+!*.css
+!*.json
+!bun.lock
+!content
+!content/*.md

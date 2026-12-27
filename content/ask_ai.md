@@ -18,6 +18,10 @@ For a local Bun server, set these variables in the server environment before sta
 
 For example, if an existing local service exposes Chat Completions on port 1234, use `http://127.0.0.1:1234/v1/chat/completions`. Remote endpoints require HTTPS. Use a trusted endpoint. A service with a different API format needs another adapter.
 
+## Use the LangGraph agent
+
+The folder `agent` holds Vecto as a LangGraph agent with an NVIDIA model. It searches the guides by itself, checks the names in its code and asks the model once more when a name is not in the guides. Double-click `Start-Agent.cmd`: it opens `agent/.env` for your key at the first start. Git ignores that file.
+
 ## Ask a question
 
 Try “How do I declare a typed GET route?” The server selects guide excerpts for each question. Select **Include editor code** only if you want to send that text as well. Check the provider shown before sending. Never paste keys in the editor or question.

@@ -1,3 +1,19 @@
+type Used = { title: string; section: string; url: string };
+/** The guides that an agent says it used. Only links to our own pages. */
+function guidesOf(given: unknown): Used[] | undefined {
+  if (!Array.isArray(given)) return undefined;
+  return given
+    .filter(
+      (one) =>
+        typeof one?.title === "string" &&
+        typeof one.section === "string" &&
+        typeof one.url === "string" &&
+        /^[\w-]+\.html(#[\w-]+)?$/.test(one.url),
+    )
+    .slice(0, 8)
+    .map(({ title, section, url }) => ({ title, section, url }));
+}
+
 /**
  * Reads the text of the provider. `undefined`: the answer was cut off.
  * Throws when it is not an answer at all.
@@ -41,5 +57,5 @@ export function readAnswer(result: any, compatible: boolean) {
     typeof language !== "string"
   )
     throw Error();
-  return { answer, language, code };
+  return { answer, language, code, guides: guidesOf(parsed.guides) };
 }

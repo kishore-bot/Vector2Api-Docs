@@ -12,6 +12,8 @@ function reply(data: object, status = 200) {
 function fail(error: string, status: number) {
   return reply({ error }, status);
 }
+// An agent may ask its model twice.
+const MOST_MS = 110_000;
 const recent: number[] = [];
 let active = 0;
 /** `POST /api/ask`: only for this computer, with limits. */
@@ -60,7 +62,7 @@ export async function ask(req: Request) {
       method: "POST",
       headers: call.headers,
       redirect: "error",
-      signal: AbortSignal.any([AbortSignal.timeout(45000), req.signal]),
+      signal: AbortSignal.any([AbortSignal.timeout(MOST_MS), req.signal]),
       body: call.body,
     });
     if (!res.ok)
@@ -78,11 +80,10 @@ export async function ask(req: Request) {
     if (!read) return fail("No complete answer. Try a shorter question.", 502);
     return reply({
       ...read,
-      guides: guides.map(({ title, section, url }) => ({
-        title,
-        section,
-        url,
-      })),
+      // An agent searches by itself and says what it used.
+      guides:
+        read.guides ??
+        guides.map(({ title, section, url }) => ({ title, section, url })),
     });
   } catch {
     return fail(

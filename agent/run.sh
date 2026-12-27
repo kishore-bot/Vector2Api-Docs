@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# run.sh            the server for the website
+# run.sh chat       talk with Vecto in this terminal
+# run.sh test       the tests (no key, no network)
+set -euo pipefail
+cd "$(dirname "$0")"
+export PATH="$HOME/.local/bin:$PATH"
+command -v uv >/dev/null || { echo "Install uv first: https://docs.astral.sh/uv/"; exit 1; }
+# Outside the Windows folder: much faster in WSL.
+export UV_PROJECT_ENVIRONMENT="$HOME/.cache/vecto-agent/venv" PYTHONDONTWRITEBYTECODE=1
+[ -d "$UV_PROJECT_ENVIRONMENT" ] || echo "First start: downloading the packages. This can take a few minutes."
+case "${1:-serve}" in
+# For Start-Agent.cmd: the window stays open, so that a message can be read.
+window) uv run -q --frozen --no-dev python -m vecto serve || read -rp "Press Enter to close. " ;;
+test) exec uv run -q --frozen python -m pytest -q -p no:cacheprovider ;;
+*) exec uv run -q --frozen --no-dev python -m vecto "${1:-serve}" ;;
+esac

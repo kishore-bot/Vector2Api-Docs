@@ -3,7 +3,7 @@ import { ask } from "../features/assistant/server/ask";
 import { join } from "node:path";
 const server = Bun.serve({
   maxRequestBodySize: 65536,
-  idleTimeout: 60,
+  idleTimeout: 120,
   port: Number(process.env.PORT || 3000),
   hostname: process.env.HOST || "127.0.0.1",
   fetch(req) {

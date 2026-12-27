@@ -1,0 +1,17 @@
+[project]
+name = "vecto-agent"
+version = "0.1.0"
+description = "Vecto as a LangGraph agent: searches the guides, answers, checks the names"
+requires-python = ">=3.12"
+dependencies = ["langgraph", "langchain-nvidia-ai-endpoints"]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+filterwarnings = ["error"]

@@ -1,3 +1,4 @@
+import { readAnswer } from "../src/features/assistant/server/answer";
 import {test,expect} from 'bun:test'
 import {ask} from '../src/features/assistant/server/ask'
 test('Local Gemini request, guide selection and rejection cases',async()=>{
@@ -49,3 +50,16 @@ test("Compatible endpoint uses separate credentials and parses suggested code", 
  }
  }
 })
+
+test("The guides of an agent are shown, and only links to our own pages", () => {
+  const used = [
+    { title: "Database", section: "Children", url: "database.html#children", body: "x" },
+    { title: "Bad", section: "", url: "https://evil.example/a.html" },
+    { title: "Bad", section: "", url: "javascript:alert(1)" },
+    null,
+  ];
+  const answer = (guides: unknown) =>
+    readAnswer({ choices: [{ message: { content: JSON.stringify({ answer: "a", language: "text", code: "", guides }) } }] }, true)?.guides;
+  expect(answer(used)).toEqual([{ title: "Database", section: "Children", url: "database.html#children" }]);
+  expect(answer(undefined)).toBeUndefined();
+});

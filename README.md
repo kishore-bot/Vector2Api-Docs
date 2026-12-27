@@ -44,6 +44,7 @@ src/
     assistant/           Vecto in the browser, and its server side in server/
     docs_mcp/            the MCP server of these docs
   app/                   connects the features: build, server, page frame, browser entries
+agent/                   Vecto as a LangGraph agent (Python), see agent/README.md
 scripts/sync.ts          brings the guides over from the backend
 tests/                   view models, assistant, and the rules below
 docs/screenshots/

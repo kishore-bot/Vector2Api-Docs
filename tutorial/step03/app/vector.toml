@@ -5,12 +5,12 @@ name = "todo"
 # Also answer over TCP, for curl and browsers. The default is HTTP/3 only.
 http_tcp = true
 
-[shape]
-kind = "modular"
-
 [modules]
 use = ["db", "sqlite"]
 
 [db]
 kind = "sqlite"
 name = "todo.db"
+
+[shape]
+kind = "modular"

@@ -1,7 +1,8 @@
 from vector2 import repo
 from vector2.db import add, db, find, get
 
-from features.tasks.models import Task
+from features.tasks.dto import TaskOut
+from features.tasks.model import Task
 
 
 @repo
@@ -11,9 +12,9 @@ class TaskRepo:
         return add(Task(title=title))
 
     @db
-    def one(self, id: int) -> Task:
-        return get(Task, id)
+    def one(self, id: int) -> TaskOut:
+        return get(Task, id, into=TaskOut)
 
     @db
-    def all(self) -> list[Task]:
-        return find(Task, order=Task.id, limit=100)
+    def all(self) -> list[TaskOut]:
+        return find(Task, into=TaskOut, order=Task.id, limit=100)

@@ -3,13 +3,13 @@
   "say": "",
   "run": "vector2 check",
   "status": 0,
-  "out": "POST    /tasks -> Tasks.add\nPOST    /tasks/{id}/comments -> Tasks.comment\nGET     /tasks -> Tasks.listed\nGET     /tasks/{id} -> Tasks.one\nok"
+  "out": "POST    /tasks -> Tasks.add\nGET     /tasks -> Tasks.all\nPOST    /tasks/{id}/comments -> Tasks.comment\nGET     /tasks/{id} -> Tasks.get\nok"
  },
  {
   "say": "Ann adds a task at home",
   "run": "POST /tasks",
-  "status": 200,
-  "out": "{\"id\":1,\"tenant_id\":\"home\",\"title\":\"Buy milk\",\"done\":false}",
+  "status": 201,
+  "out": "{\"id\":1,\"title\":\"Buy milk\",\"done\":false}",
   "body": "{\"title\":\"Buy milk\"}",
   "token": "ann-token"
  },

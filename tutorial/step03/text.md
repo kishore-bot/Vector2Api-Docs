@@ -1,17 +1,16 @@
 ## What you build
 
-The tasks now live in a SQLite table. The app still answers `/tasks` with POST and GET, and `/tasks/{id}` with GET, but the unit no longer holds tasks in memory. A new `models.py` defines the table and the request body, and a new `repo.py` holds the database calls behind `@db`. `vector.toml` turns on the `db` and `sqlite` modules and points the database at `todo.db`.
+The tasks now live in a SQLite table instead of memory. The routes stay the same: add a task, list tasks, and read one task by id. `vector2 dev` makes the table and writes the `migrations` folder, and the tasks remain after a restart.
 
 ## How it works
 
-- `vector.toml` names `db` and `sqlite` in `[modules] use`, and sets `[db]` to `kind = "sqlite"` with `name = "todo.db"`.
-- `models.py` defines `Task(Model)` with `id`, `title` and `done`, and moves `NewTask` here as a dataclass.
-- `repo.py` marks `TaskRepo` with `@repo`; `create`, `one` and `all` are `@db` functions whose bodies are read once at the start and then run as plans.
-- `unit.py` removes `Store`, asks for `repo: TaskRepo`, and makes `add`, `all` and `one` async methods that `await` the repo.
-- `vector2 dev` creates the table itself and writes the folder `migrations`; the tasks stay in `todo.db` after a restart.
+- `model.py` declares `class Task(Model)` with `id`, `title` and `done`; `id` is filled by the database.
+- `repo.py` holds `TaskRepo` with `@db` functions: `create` adds a row, `one` reads one row with `into=TaskOut`, and `all` reads up to 100 rows ordered by id.
+- `unit.py` asks for `repo: TaskRepo`, its methods are `async def` and `await` the repo, and a route answers with `TaskOut` so only its fields leave the app.
+- `vector.toml` turns on the `db` and `sqlite` modules and points the database at `todo.db`.
 
 ## If it does not work
 
-- A GET for a missing id answers `404` with `E_NOT_FOUND`; use an id that exists.
-- A POST with an empty title answers `400` with `must have at least 1 character`; send a title with at least one character.
-- When the app does not start, run `vector2 check`: it names the wrong line or key.
+- `vector2 check` names a module that is not installed: `db` and `sqlite` must be in the folder `dist` from which `vector2 new` took its wheels.
+- Reading a task that is missing gives `E_NOT_FOUND` with status 404: check the id.
+- A title with no characters gives status 422 and says it must have at least 1 character: send a longer title.

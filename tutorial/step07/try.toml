@@ -1,11 +1,13 @@
 [[before]]
 run = "vector2 check"
 has = ["ok"]
+not = ["warning:", "error:"]
 
 [[call]]
 say = "Ann adds a task at home"
 path = "/tasks"
 method = "POST"
+status = 201
 body = '{"title":"Buy milk"}'
 token = "ann-token"
 not = ['"tenant_id":"work"']

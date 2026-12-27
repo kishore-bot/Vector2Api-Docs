@@ -7,3 +7,4 @@ say = "Run them"
 [[before]]
 run = "vector2 check"
 has = ["ok"]
+not = ["warning:", "error:"]

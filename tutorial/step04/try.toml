@@ -1,23 +1,27 @@
 [[before]]
 run = "vector2 check"
 has = ["ok"]
+not = ["warning:", "error:"]
 
 [[call]]
 say = "Three tasks"
 path = "/tasks"
 method = "POST"
+status = 201
 body = '{"title":"Buy milk"}'
 
 [[call]]
 say = ""
 path = "/tasks"
 method = "POST"
+status = 201
 body = '{"title":"Call Tom"}'
 
 [[call]]
 say = ""
 path = "/tasks"
 method = "POST"
+status = 201
 body = '{"title":"Buy bread"}'
 
 [[call]]
@@ -47,5 +51,5 @@ has = ['"tasks":[]']
 [[call]]
 say = "A page of nothing is refused"
 path = "/tasks?size=0"
-status = 400
+status = 422
 has = ['E_VALIDATION']

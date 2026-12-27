@@ -1,11 +1,13 @@
 [[before]]
 run = "vector2 check"
 has = ["ok"]
+not = ["warning:", "error:"]
 
 [[call]]
 say = "Add a task"
 path = "/tasks"
 method = "POST"
+status = 201
 body = '{"title":"Buy milk"}'
 has = ['"id":1', '"title":"Buy milk"', '"done":false']
 
@@ -25,7 +27,7 @@ say = "An empty title is refused"
 path = "/tasks"
 method = "POST"
 body = '{"title":""}'
-status = 400
+status = 422
 has = ['must have at least 1 character']
 
 [[call]]
@@ -33,7 +35,7 @@ say = "A wrong name too"
 path = "/tasks"
 method = "POST"
 body = '{"titel":"Buy milk"}'
-status = 400
+status = 422
 has = ['is not a known field']
 
 [[call]]

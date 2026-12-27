@@ -1,6 +1,7 @@
 [[before]]
 run = "vector2 check"
 has = ["ok"]
+not = ["warning:", "error:"]
 
 [[call]]
 say = "Without a token"
@@ -12,6 +13,7 @@ has = ['E_UNAUTHORIZED']
 say = "Ann may write"
 path = "/tasks"
 method = "POST"
+status = 201
 body = '{"title":"Buy milk"}'
 token = "ann-token"
 

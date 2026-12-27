@@ -3,26 +3,26 @@
   "say": "",
   "run": "vector2 check",
   "status": 0,
-  "out": "POST    /tasks -> Tasks.add\nPOST    /tasks/{id}/comments -> Tasks.comment\nGET     /tasks -> Tasks.listed\nGET     /tasks/{id} -> Tasks.one\nok\nfeatures/tasks/unit.py:22: info: GET /tasks (tasks.Tasks.listed) is open to everybody: public=True\nfeatures/tasks/unit.py:26: info: GET /tasks/{id} (tasks.Tasks.one) is open to everybody: public=True\nfeatures/tasks/unit.py:14: info: POST /tasks (tasks.Tasks.add) is open to everybody: public=True\nfeatures/tasks/unit.py:18: info: POST /tasks/{id}/comments (tasks.Tasks.comment) is open to everybody: public=True"
+  "out": "POST    /tasks -> Tasks.add\nGET     /tasks -> Tasks.all\nPOST    /tasks/{id}/comments -> Tasks.comment\nGET     /tasks/{id} -> Tasks.get\nok\nfeatures/tasks/unit.py:20: info: GET /tasks (tasks.Tasks.all) is open to everybody: public=True\nfeatures/tasks/unit.py:30: info: GET /tasks/{id} (tasks.Tasks.get) is open to everybody: public=True\nfeatures/tasks/unit.py:15: info: POST /tasks (tasks.Tasks.add) is open to everybody: public=True\nfeatures/tasks/unit.py:34: info: POST /tasks/{id}/comments (tasks.Tasks.comment) is open to everybody: public=True"
  },
  {
   "say": "A task",
   "run": "POST /tasks",
-  "status": 200,
+  "status": 201,
   "out": "{\"id\":1,\"title\":\"Buy milk\",\"done\":false}",
   "body": "{\"title\":\"Buy milk\"}"
  },
  {
   "say": "A comment",
   "run": "POST /tasks/1/comments",
-  "status": 200,
+  "status": 201,
   "out": "{\"id\":1,\"task_id\":1,\"text\":\"The red one\"}",
   "body": "{\"text\":\"The red one\"}"
  },
  {
   "say": "And one more",
   "run": "POST /tasks/1/comments",
-  "status": 200,
+  "status": 201,
   "out": "{\"id\":2,\"task_id\":1,\"text\":\"Two bottles\"}",
   "body": "{\"text\":\"Two bottles\"}"
  },

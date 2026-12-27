@@ -3,12 +3,12 @@
   "say": "",
   "run": "vector2 check",
   "status": 0,
-  "out": "POST    /tasks -> Tasks.add\nGET     /tasks -> Tasks.all\nGET     /tasks/{id} -> Tasks.one\nok\nfeatures/tasks/unit.py:16: info: GET /tasks (tasks.Tasks.all) is open to everybody: public=True\nfeatures/tasks/unit.py:20: info: GET /tasks/{id} (tasks.Tasks.one) is open to everybody: public=True\nfeatures/tasks/unit.py:12: info: POST /tasks (tasks.Tasks.add) is open to everybody: public=True"
+  "out": "POST    /tasks -> Tasks.add\nGET     /tasks -> Tasks.all\nGET     /tasks/{id} -> Tasks.get\nok\nfeatures/tasks/unit.py:17: info: GET /tasks (tasks.Tasks.all) is open to everybody: public=True\nfeatures/tasks/unit.py:21: info: GET /tasks/{id} (tasks.Tasks.get) is open to everybody: public=True\nfeatures/tasks/unit.py:12: info: POST /tasks (tasks.Tasks.add) is open to everybody: public=True"
  },
  {
   "say": "Add a task",
   "run": "POST /tasks",
-  "status": 200,
+  "status": 201,
   "out": "{\"id\":1,\"title\":\"Buy milk\",\"done\":false}",
   "body": "{\"title\":\"Buy milk\"}"
  },
@@ -27,8 +27,8 @@
  {
   "say": "An empty title is refused",
   "run": "POST /tasks",
-  "status": 400,
-  "out": "{\"error\":{\"code\":\"E_VALIDATION\",\"message\":\"the request is not valid\",\"fields\":[{\"in\":\"body\",\"field\":\"title\",\"message\":\"must have at least 1 character\"}]}}",
+  "status": 422,
+  "out": "{\"error\":{\"code\":\"E_VALIDATION\",\"message\":\"the request is not valid\",\"fields\":[{\"in\":\"body\",\"field\":\"title\",\"rule\":\"min_length\",\"limit\":1,\"message\":\"must have at least 1 character\"}]}}",
   "body": "{\"title\":\"\"}"
  },
  {

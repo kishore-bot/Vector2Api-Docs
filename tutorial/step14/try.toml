@@ -1,6 +1,7 @@
 [[before]]
 run = "vector2 check"
 has = ["ok"]
+not = ["warning:", "error:"]
 
 [[before]]
 run = "python -m pytest -q -p no:cacheprovider"
@@ -20,6 +21,7 @@ keep = { name = "token", find = '"access_token":"([^"]+)"' }
 say = "and uses her token"
 path = "/tasks"
 method = "POST"
+status = 201
 body = '{"title":"Buy milk"}'
 token = "{token}"
 has = ['Buy milk']

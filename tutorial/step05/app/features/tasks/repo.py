@@ -1,7 +1,9 @@
 from vector2 import repo
 from vector2.db import add, db, load, optional, page
 
-from features.tasks.models import Comment, Task, TaskFull, TaskPage
+from features.tasks.dto import TaskPage
+from features.tasks.model import Comment, Task
+from features.tasks.views import TaskFull
 
 
 @repo
@@ -19,5 +21,21 @@ class TaskRepo:
         return load(TaskFull, id)
 
     @db
-    def listed(self, text: str | None, done: bool | None, size: int, after: str | None) -> TaskPage:
-        return page(Task, into=TaskPage, where=[optional(Task.title.contains(text, case=False)), optional(Task.done == done)], order=Task.id, size=size, cursor=after)
+    def listed(
+        self,
+        text: str | None,
+        done: bool | None,
+        size: int,
+        after: str | None,
+    ) -> TaskPage:
+        return page(
+            Task,
+            into=TaskPage,
+            where=[
+                optional(Task.title.contains(text, case=False)),
+                optional(Task.done == done),
+            ],
+            order=Task.id,
+            size=size,
+            cursor=after,
+        )

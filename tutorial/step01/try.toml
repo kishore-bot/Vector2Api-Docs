@@ -1,6 +1,7 @@
 [[before]]
 run = "vector2 check"
 has = ["ok"]
+not = ["warning:", "error:"]
 
 [[call]]
 say = "The first answer"

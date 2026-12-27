@@ -1,7 +1,8 @@
 // The pages of the site: none forgotten, none without a place, no dead link. Needs a build.
 import { expect, test } from "bun:test";
+import { symbols } from "../src/features/reference/model/symbols";
 import { catalog, groups } from "../src/features/guides/model/catalog";
-import { files } from "../src/features/guides/model/content";
+import { files, read } from "../src/features/guides/model/content";
 
 test("every guide has a place in a named group", async () => {
   const pages = catalog(await files());
@@ -31,4 +32,12 @@ test("no page links to a page or a heading that is not there", async () => {
       if (!there || (id && !there.includes(`id="${id}"`))) dead.push(name + " -> " + target);
     }
   expect([...new Set(dead)]).toEqual([]);
+});
+
+test("every name of the API reference stands in its guide", async () => {
+  const missing: string[] = [];
+  for (const [name, , , guide] of symbols)
+    if (!new RegExp(`(^|[^\\w])${name}\\b`).test(await read(guide))) missing.push(name + " -> " + guide);
+  expect(missing).toEqual([]);
+  expect(new Set(symbols.map(([name]) => name)).size).toBe(symbols.length);
 });

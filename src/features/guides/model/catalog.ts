@@ -67,9 +67,11 @@ export const groups: Record<string, Item[]> = {
     ["reference", "API reference", BookOpen],
   ],
   Web: [
+    ["forms", "Forms & file uploads", FileJson],
+    ["files_out", "HTML, files, redirects", Folder],
     ["sessions_live", "WebSockets", Radio],
     ["static", "Static files", Folder],
-    ["uploads", "Uploads", Upload],
+    ["uploads", "Large uploads", Upload],
     ["files", "File sharing", HardDrive],
     ["openapi", "OpenAPI", FileJson],
     ["asyncapi-authzen", "AsyncAPI", Languages],

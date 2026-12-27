@@ -1,0 +1,19 @@
+[app]
+name = "todo"
+
+[server]
+# Also answer over TCP, for curl and browsers. The default is HTTP/3 only.
+http_tcp = true
+
+[modules]
+use = ["db", "sqlite", "jobs"]
+
+[db]
+kind = "sqlite"
+name = "todo.db"
+
+[jobs]
+poll = "200ms"
+
+[shape]
+kind = "modular"

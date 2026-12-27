@@ -8,9 +8,10 @@ function slugOf(name: string, taken: Heading[]) {
   const slug =
     name
       .toLowerCase()
-      .replace(/[^a-z0-9 ]/g, "")
       .trim()
-      .replace(/ +/g, "-") || "section";
+      // As GitHub does it: the guides link to each other there too.
+      .replace(/[^a-z0-9 _-]/g, "")
+      .replace(/ /g, "-") || "section";
   return slug + (taken.some((t) => t.slug === slug) ? "-" + taken.length : "");
 }
 

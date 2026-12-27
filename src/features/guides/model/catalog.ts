@@ -87,6 +87,8 @@ export const groups: Record<string, Item[]> = {
     ["userdata", "Personal data", UserRound],
   ],
   "Access & security": [
+    ["login", "Login & accounts", UserRound],
+    ["oidc", "Google, Keycloak, Entra", Globe],
     ["roles", "Roles & permissions", ShieldCheck],
     ["guard", "Guards", Shield],
     ["sessions", "Browser sessions", Cookie],

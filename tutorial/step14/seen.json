@@ -1,0 +1,54 @@
+[
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 0,
+  "out": "POST    /tasks -> Tasks.add\nGET     /tasks -> Tasks.all\nGET     /tasks/{id}/changes -> Tasks.changes\nPOST    /tasks/{id}/comments -> Tasks.comment\nPOST    /tasks/{id}/finish -> Tasks.finish\nGET     /tasks/{id} -> Tasks.get\nGET     /tasks/live -> Tasks.live\nGET     /tasks/notices -> Tasks.notices\nPOST    /helper/ask -> Helper.ask\nGET     /helper/notes -> Helper.notes\nPOST    /helper/remember -> Helper.remember\nok"
+ },
+ {
+  "say": "The tests still pass",
+  "run": "pytest -q",
+  "status": 0,
+  "out": "...                                                                      [100%]\n3 passed in 1.63s"
+ },
+ {
+  "say": "Ann makes an account",
+  "run": "POST /auth/sign-up",
+  "status": 200,
+  "out": "{\"expires_in\":900,\"access_token\":\"eyJhbGciOiJFUzI1NiIs...\",\"refresh_token\":\"266e79f96516379105fa9b862305f684.US7M3lSORW9fWYEqPjZsXISOXZr2twf8Lf5kF05kORw\"}",
+  "body": "{\"username\":\"ann@example.com\",\"password\":\"a long pass phrase\"}"
+ },
+ {
+  "say": "and uses her token",
+  "run": "POST /tasks",
+  "status": 201,
+  "out": "{\"id\":2,\"title\":\"Buy milk\",\"done\":false}",
+  "body": "{\"title\":\"Buy milk\"}",
+  "token": "eyJhbGciOiJFUzI1NiIs..."
+ },
+ {
+  "say": "The old fixed token is gone",
+  "run": "GET /tasks",
+  "status": 401,
+  "out": "{\"error\":{\"code\":\"E_UNAUTHORIZED\",\"message\":\"send one valid bearer token\"}}",
+  "token": "ann-token"
+ },
+ {
+  "say": "The secrets of release",
+  "run": "vector2 secrets init --flavor release; vector2 secrets set login.key --flavor release",
+  "status": 0,
+  "out": "made the key for release: /app/.vector/keys/release.key\nKeep a copy in a safe place: without it the secrets of release are lost. Never commit it\nstored login.key for release in secrets.toml"
+ },
+ {
+  "say": "The release really starts",
+  "run": "vector2 migrate --flavor release; vector2 run",
+  "status": 0,
+  "out": "Applied 1 migration(s)\nstatus 401\nlistening on https://127.0.0.1:8444\nstopped, 0 requests cut off"
+ },
+ {
+  "say": "The files for the container",
+  "run": "vector2 new container",
+  "status": 0,
+  "out": "made the container file:\nleft to do: Containerfile is already there and was left as it is\nleft to do: .dockerignore is already there and was left as it is: see that it holds back keys, .env files, databases and .venv\ncontainer:\n  podman build -t todo .\n  podman run --rm --read-only --tmpfs /tmp --stop-timeout 30 --userns=keep-id:uid=10001,gid=10001 -p 8443:8443/udp -p 8443:8443/tcp -v ./certs/server.pem:/app/certs/server.pem:ro -v ./certs/server.key:/app/certs/server.key:ro -v ./.vector/keys/release.key:/run/secrets/vector.key:ro -v todo-data:/data todo"
+ }
+]

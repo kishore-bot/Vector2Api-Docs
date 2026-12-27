@@ -59,6 +59,8 @@ def record(number: int) -> str:
         prepare(work, number, {})
         if not (wrong := run(work, 100, "python", "try_step.py")):
             seen = (work / "seen.json").read_text(encoding="utf-8").replace(str(work), "")
+            # Tokens of a run that is over, but Git and a reader do not need them.
+            seen = re.sub(r'([A-Za-z0-9_.-]{20})[A-Za-z0-9_.-]{100,}', r"\1...", seen)
             (SITE / f"tutorial/step{number:02}/seen.json").write_text(seen, encoding="utf-8", newline="\n")
         return wrong
     finally:

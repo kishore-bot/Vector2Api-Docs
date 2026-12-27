@@ -41,7 +41,7 @@ say = "The secrets of release"
 [[after]]
 run = "vector2 migrate --flavor release > /tmp/m.txt 2>&1; tail -1 /tmp/m.txt; (timeout -s TERM 4 vector2 run --port 8444 > /tmp/run.txt 2>&1 &) ; sleep 2; curl -sk -o /dev/null -w 'status %{http_code}\n' https://127.0.0.1:8444/tasks; sleep 3; cat /tmp/run.txt"
 show = "vector2 migrate --flavor release; vector2 run"
-has = ["status 401", "ready"]
+has = ["status 401", "listening on"]
 say = "The release really starts"
 
 [[after]]

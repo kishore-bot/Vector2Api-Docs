@@ -1,0 +1,14 @@
+[
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 0,
+  "out": "POST    /tasks -> Tasks.add\nGET     /tasks -> Tasks.all\nGET     /tasks/{id}/changes -> Tasks.changes\nPOST    /tasks/{id}/comments -> Tasks.comment\nPOST    /tasks/{id}/finish -> Tasks.finish\nGET     /tasks/{id} -> Tasks.get\nGET     /tasks/live -> Tasks.live\nGET     /tasks/notices -> Tasks.notices\nPOST    /helper/ask -> Helper.ask\nGET     /helper/notes -> Helper.notes\nPOST    /helper/remember -> Helper.remember\nok"
+ },
+ {
+  "say": "Can this computer run it?",
+  "run": "vector2 doctor",
+  "status": 0,
+  "out": "ok       python: 3.15\nok       engine: loaded, version 2.0.0-dev\nok       disk: 28117 MiB free in the folder of the app\nok       open files: the limit is 10240\nok       vector.toml: readable; `vector2 check` looks at every setting\nok       uvloop: can be imported\nok       modules: 62 load with the contract of this engine\nok       port 8443 UDP: free on 127.0.0.1\nok       port 8443 TCP: free on 127.0.0.1\nok       certificate: dev makes its own at the first start\nok       database db: the file todo_test.db is not there yet; the start makes it"
+ }
+]

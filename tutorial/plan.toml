@@ -1,6 +1,7 @@
 # The 14 steps. One app grows over all of them. `goal` and `guides` go to the builder (agent/builder), `try.toml` of a
 # step says what must really happen, and `seen.json` keeps what happened: the pages are made from these files.
 
+# `menu` is a shorter title for the menu of the site.
 all = '''
 You write one step of a tutorial for somebody who knows a little Python and has never seen Vector2API.
 The app is a todo list. Its layout, which stays in all steps:
@@ -27,6 +28,7 @@ Explain `app.py`, `features/greetings/unit.py` (`@unit`, `@query(public=True)`),
 
 [[step]]
 title = "First routes, types and checks"
+menu = "Routes & types"
 guides = ["handlers", "types", "answers", "injection"]
 goal = '''
 The feature `greetings` goes, the feature `tasks` comes. Write `gone.txt` with the one line `features/greetings`.
@@ -48,6 +50,7 @@ Say that `vector2 dev` makes the table by itself and writes the folder `migratio
 
 [[step]]
 title = "A list with filters and pages"
+menu = "Filters & pages"
 guides = ["database"]
 goal = '''
 GET /tasks gives pages. `dto.py` gets the dataclass `TaskPage` with `tasks: list[TaskOut]` and `next: str | None`.
@@ -58,6 +61,7 @@ Explain `optional`, `into=` and that `next` is `null` on the last page.
 
 [[step]]
 title = "A row with its children"
+menu = "Row & children"
 guides = ["database"]
 goal = '''
 A task gets comments. `model.py`: the table `class Comment(Model)` with `id: int = key()`, `task_id: Annotated[int, Ref(Task, on_delete="cascade"), Index()]`, `text: str`. `Ref`, `Index` come from `vector2.db`.
@@ -69,6 +73,7 @@ The answer `TaskFull` names the columns of a table, so it stands in a file of it
 
 [[step]]
 title = "Callers and permissions"
+menu = "Permissions"
 guides = ["handlers", "types"]
 goal = '''
 Nobody without a token. In `unit.py` every `public=True` becomes `allow="tasks:read"` for the reads and `allow="tasks:write"` for the writes.
@@ -88,6 +93,7 @@ In "If it does not work" say: the tables get a new required column, so delete `t
 
 [[step]]
 title = "A write with rules"
+menu = "Write with rules"
 guides = ["database", "errors", "answers"]
 goal = '''
 Finish a task, once. `model.py`: the table `class Change(Model, tenant=True)` with `id: int = key()`, `tenant_id: str`, `task_id: Annotated[int, Ref(Task, on_delete="cascade"), Index()]`, `user_id: str`, `what: str`.
@@ -99,6 +105,7 @@ The rule is an error class of the app: new file `errors.py` with `class TaskDone
 
 [[step]]
 title = "Work in the background"
+menu = "Background work"
 guides = ["batches", "database"]
 goal = '''
 After a task is finished, a job writes a notice, without the client waiting for it. `vector.toml`: the module `"jobs"` is added to `use`, and `[jobs]` with `poll = "200ms"`.
@@ -119,6 +126,7 @@ Explain: the type says who sends and who reads; the event leaves after the commi
 
 [[step]]
 title = "An AI agent with a tool and memory"
+menu = "AI agent"
 guides = ["agent-memory", "langchain", "roles"]
 goal = '''
 A signed-in user asks questions about the tasks. The agent may call only the routes that are named as its tools, with the rights of the user who asks.
@@ -147,6 +155,7 @@ New file `test_tasks.py` beside `app.py`, plain functions with the fixture `clie
 
 [[step]]
 title = "Check, doctor and audit"
+menu = "Check & audit"
 guides = ["check", "doctor", "format"]
 goal = '''
 No new code in the app: write only `text.md`. Three commands before a release: `vector2 check` (imports the app, prints the routes, checks wiring and the settings of every flavor), `vector2 doctor` (can this computer run the app), `vector2 audit` (known faults in the packages; it sends the names and versions of public packages to api.osv.dev, nothing else, and only when you run it). Say what the exit codes are for in a pipeline.
@@ -155,7 +164,8 @@ The page shows the real output of the first two. `audit` needs the network, so t
 
 [[step]]
 title = "A real login, a container and a release"
-guides = ["container", "settings", "sessions"]
+menu = "Login & release"
+guides = ["login", "container", "settings"]
 goal = '''
 The fixed tokens go: in `app.py` it is again `App(tasks)`. `vector.toml`: the module `"login"` is added in both lists; `[login]` with `sign_up = true`, `tenant = "home"`, `permissions = ["tasks:read", "tasks:write"]`; `[flavors.release.server]` with `cert = "certs/server.pem"` and `key = "certs/server.key"`; `[flavors.release.db] name = "todo_release.db"`.
 `test_tasks.py` stays as it is.

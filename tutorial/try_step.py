@@ -13,6 +13,7 @@ from pathlib import Path
 HERE = Path(__file__).parent
 APP = HERE / "app"
 URL = "https://127.0.0.1:8443"
+READY = re.compile(r"^\S*ready ", re.M)  # not the "already" of another line
 COLOURS = re.compile(r"\x1b\[[0-9;]*m")
 
 
@@ -65,10 +66,10 @@ def main() -> int:
         try:
             for _ in range(150):
                 text = (HERE / "server.log").read_text()
-                if "ready" in text or server.poll() is not None:
+                if READY.search(text) or server.poll() is not None:
                     break
                 time.sleep(0.1)
-            if "ready" not in text:
+            if not READY.search(text):
                 print(f"`vector2 dev` did not start:\n{COLOURS.sub('', text)[-4000:]}")
                 return 1
             kept: dict[str, str] = {}

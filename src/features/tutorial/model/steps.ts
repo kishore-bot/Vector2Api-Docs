@@ -103,7 +103,7 @@ function runOf(seen: Seen[]) {
 }
 
 export async function pages(folder = "tutorial/"): Promise<Step[]> {
-  const plan = Bun.TOML.parse(await read(folder + "plan.toml")) as { step: { title: string }[] };
+  const plan = Bun.TOML.parse(await read(folder + "plan.toml")) as { step: { title: string; menu?: string }[] };
   const titles = plan.step.map((one) => one.title);
   return Promise.all(
     titles.map(async (title, i) => {
@@ -122,7 +122,7 @@ export async function pages(folder = "tutorial/"): Promise<Step[]> {
           ? `Next: [Step ${i + 2}: ${next}](tutorial-${two(i + 2)}.md)`
           : "This was the last step. All guides are in the menu.",
       ];
-      return { id: "tutorial-" + two(i + 1), title: `${i + 1}. ${title}`, text: made.join("\n\n") + "\n" };
+      return { id: "tutorial-" + two(i + 1), title: `${i + 1}. ${plan.step[i].menu ?? title}`, text: made.join("\n\n") + "\n" };
     }),
   );
 }

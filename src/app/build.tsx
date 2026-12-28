@@ -32,6 +32,10 @@ const copies = {
   "assistant.css": "src/features/assistant/view/assistant.css",
   "plot.css": "src/features/performance/view/plot.css",
   "studio.png": "src/features/studio/view/studio.png",
+  "studio-app.png": "src/features/studio/view/studio-app.png",
+  "studio-logs.png": "src/features/studio/view/studio-logs.png",
+  "studio-inspect.png": "src/features/studio/view/studio-inspect.png",
+  "studio-database.png": "src/features/studio/view/studio-database.png",
 };
 
 async function bundle(options: Parameters<typeof Bun.build>[0]) {

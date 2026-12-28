@@ -1,6 +1,10 @@
 import { Marked, Renderer } from "marked";
 import type { Section } from "../../../core/sections";
 
+/** Where the code of the guides stands. */
+const SOURCE =
+  "https://github.com/kishore-bot/Vector2Api/blob/pre-release/";
+
 export type Heading = { slug: string; name: string };
 export type Guide = { article: string; toc: Heading[]; sections: Section[] };
 
@@ -25,7 +29,10 @@ export function guide(
   code: (text: string, lang?: string) => string,
 ): Guide {
   const toc: Heading[] = [];
-  const text = markdown.replace(/\]\(([\w-]+)\.md/g, "]($1.html");
+  const text = markdown
+    .replace(/\]\(([\w-]+)\.md/g, "]($1.html")
+    // Files of the code, as the guides link to them inside the repo.
+    .replace(/\]\(\.\.\//g, "](" + SOURCE);
   const renderer = new Renderer();
   renderer.code = ({ text, lang }) => code(text, lang);
   renderer.heading = function ({ depth, tokens, text }) {

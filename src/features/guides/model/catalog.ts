@@ -97,6 +97,7 @@ export const groups: Record<string, Item[]> = {
     ["sessions", "Browser sessions", Cookie],
   ],
   Structure: [
+    ["architecture", "How it is built", Boxes],
     ["borders", "Feature borders", Globe],
     ["circles", "Circles", Copy],
     ["services", "Services", Layers],

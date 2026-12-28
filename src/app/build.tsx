@@ -6,6 +6,7 @@ import { write as sectionsFile, type Section } from "../core/sections";
 import { catalog, type Page } from "../features/guides/model/catalog";
 import { files, firstPython, read } from "../features/guides/model/content";
 import { code } from "../features/guides/view/code";
+import { block } from "../features/guides/view/diagram";
 import { GuideView } from "../features/guides/view/GuideView";
 import { guide } from "../features/guides/viewmodel/guide";
 import { HomeView } from "../features/home/view/HomeView";
@@ -88,7 +89,7 @@ async function build() {
     const url = page.id + ".html";
     const step = steps.find((one) => one.id === page.id);
     const text = isHome ? "" : (step?.text ?? (await read(page.id)));
-    const made = guide({ title: page.title, url }, text, code);
+    const made = guide({ title: page.title, url }, text, block);
     sections.push(...made.sections);
     if (page.id === "reference") sections.push(symbolSection(page, url));
     const chart = page.id === "performance";

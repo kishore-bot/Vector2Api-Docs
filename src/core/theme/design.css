@@ -1043,3 +1043,17 @@ article .chart h2 {
     }
   }
 }
+
+/* Drawn once with dark lines, so it stands on white in both designs. */
+.diagram {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  overflow-x: auto;
+  border-radius: 12px;
+  background: #fff;
+  text-align: center;
+}
+.diagram > svg {
+  width: 100% !important; /* not the size of an icon; its own max-width holds */
+  height: auto !important;
+}

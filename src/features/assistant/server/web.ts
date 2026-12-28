@@ -27,7 +27,8 @@ function wait(reader: string): number {
 }
 
 const web: Place = {
-  most: 2048,
+  // Gemini counts its thinking too, so a smaller number would cut answers.
+  most: 4096,
   onlyGuides: true,
   refuse(req) {
     if (!askAi()) return { error: "Vecto is not here at the moment.", status: 404 };

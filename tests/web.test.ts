@@ -14,7 +14,7 @@ let calls: { url: string; body: any; headers: Record<string, string> }[] = [];
 
 beforeEach(() => {
   for (const name of NAMES) delete process.env[name];
-  Object.assign(process.env, { ASK_AI: "on", NVIDIA_API_KEY: KEY, VERCEL_PROJECT_PRODUCTION_URL: "docs.example.com" });
+  Object.assign(process.env, { NVIDIA_API_KEY: KEY, VERCEL_PROJECT_PRODUCTION_URL: "docs.example.com" });
   calls = [];
   clock += 120_000;
   Date.now = () => clock;
@@ -49,7 +49,25 @@ test("one key is enough: Nemotron answers in pieces, without thinking and with a
   expect(calls).toHaveLength(1);
   expect(calls[0]!.url).toBe("https://integrate.api.nvidia.com/v1/chat/completions");
   expect(calls[0]!.headers.Authorization).toBe("Bearer " + KEY);
-  expect(calls[0]!.body).toMatchObject({ max_tokens: 2048, stream: true, chat_template_kwargs: { enable_thinking: false } });
+  expect(calls[0]!.body).toMatchObject({ max_tokens: 4096, stream: true, chat_template_kwargs: { enable_thinking: false } });
+});
+
+test("a Gemini key is enough too, and it goes only to Google", async () => {
+  delete process.env.NVIDIA_API_KEY;
+  process.env.GEMINI_API_KEY = "gemini-not-a-real-key";
+  const other = globalThis.fetch;
+  globalThis.fetch = (async (url: unknown, options: any) => {
+    if (!String(url).startsWith("https://generativelanguage.googleapis.com/")) return other(url as string, options);
+    calls.push({ url: String(url), body: JSON.parse(options.body), headers: options.headers });
+    return new Response(`data: ${JSON.stringify({ candidates: [{ content: { parts: [{ text: "Use `@query`." }] }, finishReason: "STOP" }] })}\n\n`, { headers: { "content-type": "text/event-stream" } });
+  }) as typeof fetch;
+  const all = await events(await POST(question()));
+  expect(all.at(-1)).toMatchObject({ type: "done", text: "Use `@query`.", cut: false });
+  expect(calls.map((call) => new URL(call.url).host)).toEqual(["generativelanguage.googleapis.com"]);
+  expect(calls[0]!.url).not.toContain("not-a-real-key");
+  expect(calls[0]!.headers["x-goog-api-key"]).toBe("gemini-not-a-real-key");
+  expect(calls[0]!.body.generationConfig.maxOutputTokens).toBe(4096);
+  expect(JSON.stringify(all) + (await GET().text())).not.toContain("not-a-real-key");
 });
 
 test("the key never goes to the page", async () => {
@@ -81,7 +99,7 @@ test("a question about something else costs nothing", async () => {
 });
 
 test("hidden, it answers nobody and asks nobody, even with a key", async () => {
-  delete process.env.ASK_AI;
+  process.env.ASK_AI = "off";
   expect(await GET().json()).toEqual({ ready: false, label: "", model: "" });
   expect((await POST(question())).status).toBe(404);
   expect(calls).toHaveLength(0);

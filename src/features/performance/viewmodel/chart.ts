@@ -21,14 +21,14 @@ export function chart(choice: Choice) {
   const rows = set.filter((r) => r.work === work);
   const max = Math.max(...rows.map((r) => r[metric]));
   const of = (server: string) => rows.find((r) => r.server === server)!;
-  const [now, before] = [of("Vector2API 2.0"), of("Vector2API 1.0.0")];
+  const [now, go] = [of("Vector2API 2.0"), of("Go")];
   const text = (n: number) =>
     n.toLocaleString("en-US", {
       minimumFractionDigits: metric === "latency" ? 2 : 0,
     });
   const better =
-    metric === "rate" ? now.rate > before.rate : now[metric] < before[metric];
-  const same = now[metric] === before[metric];
+    metric === "rate" ? now.rate > go.rate : now[metric] < go[metric];
+  const same = now[metric] === go[metric];
   const corrected = READS.includes(work) && metric !== "memory";
   return {
     work,
@@ -41,10 +41,10 @@ export function chart(choice: Choice) {
       width: (r[metric] / max) * 100 + "%",
     })),
     locksDiffer: rows.some((r) => r.server.includes("matching")),
-    /** 2.0 against 1.0.0, also where it loses. */
+    /** 2.0 against Go, also where it loses. */
     against:
-      `2.0: ${text(now[metric])} · 1.0.0: ${text(before[metric])} · ` +
-      (same ? "the same" : better ? "2.0 is better here" : "1.0.0 is better here") +
+      `2.0: ${text(now[metric])} · Go: ${text(go[metric])} · ` +
+      (same ? "the same" : better ? "2.0 is better here" : "Go is better here") +
       (corrected ? ". This read was corrected after the test" : ""),
   };
 }

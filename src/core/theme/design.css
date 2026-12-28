@@ -1062,3 +1062,11 @@ article .chart h2 {
 #workbench .split.alone {
   grid-template-columns: minmax(0, 1fr);
 }
+
+/* A picture in a guide. */
+article img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--line, #8883);
+  border-radius: 12px;
+}

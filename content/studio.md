@@ -2,6 +2,8 @@
 
 Use Vector Studio inside VS Code to send a request to your running Vector2API app. The left pane lists routes by feature, the middle pane builds a form from your Python types, and the right pane shows the response.
 
+![Vector Studio: the routes of a shop on the left, the form of POST /orders in the middle, the answer 200 with the order on the right](studio.png)
+
 ## Open Studio
 
 1. Install the Vector2API 2.0 VS Code extension and open a trusted project containing `vector.toml`. The extension uses the project's own `.venv`. Install the development wheel there first. For a project in WSL, open the folder in a WSL window.

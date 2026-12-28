@@ -12,7 +12,7 @@ export function ChartView({ home = false }: { home?: boolean }) {
         <ChartNoAxesColumn /> Benchmark explorer
       </div>
       <h2>Todo API performance</h2>
-      <p>Vector2API 2.0 and 1.0.0 beside four other servers</p>
+      <p>Vector2API 2.0 beside four other servers</p>
       <div className="plot">
         <div className="options">
           <label>

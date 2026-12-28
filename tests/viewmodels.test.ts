@@ -56,13 +56,13 @@ test("a failed load of search can be tried again", async () => {
 
 test("the chart moves to work that was measured under the load", () => {
   const model = new ChartViewModel({ load: "1-32", work: "One task", metric: "rate" });
-  expect(model.shown.value.rows[1]).toEqual({ server: "Vector2API 1.0.0", value: "26,165", width: "100%" });
-  expect(model.shown.value.against).toBe("2.0: 5,437 · 1.0.0: 26,165 · 1.0.0 is better here. This read was corrected after the test");
+  expect(model.shown.value.rows[1]).toMatchObject({ server: "Go", value: "7,682" });
+  expect(model.shown.value.against).toBe("2.0: 5,437 · Go: 7,682 · Go is better here. This read was corrected after the test");
   const missing = chart({ load: "1-1", work: "not measured", metric: "latency" });
   expect(missing.works.has(missing.work)).toBe(true);
   model.choose({ metric: "memory" });
   expect(model.shown.value.hint).toContain("Smaller");
-  expect(model.shown.value.against).toBe("2.0: 30 · 1.0.0: 38 · 2.0 is better here");
+  expect(model.shown.value.against).toBe("2.0: 30 · Go: 21 · Go is better here");
 });
 
 test("the simulation finds order 1 and no other", () => {

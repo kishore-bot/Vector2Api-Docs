@@ -102,6 +102,7 @@ export const groups: Record<string, Item[]> = {
     ["services", "Services", Layers],
   ],
   Background: [
+    ["jobs", "Jobs & schedules", Workflow],
     ["flow", "Send & Flow", Workflow],
     ["events", "Stored events", Zap],
     ["batches", "Batches", Boxes],

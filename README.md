@@ -17,7 +17,7 @@ The home page replaces the Markdown index. Add guides to `src/features/guides/mo
 
 ## Put it online
 
-Start `Publish-Docs.cmd`. It checks, tests and builds the site and gives `dist/` to Cloudflare as static files (`wrangler.jsonc`). The first time the browser asks for the login. The assistant needs a server and is not part of it.
+Vercel builds the branch `main` after each push, with the settings of `vercel.json`, and serves `dist/` as static files. The assistant needs a server and is not part of it.
 
 ## Podman
 

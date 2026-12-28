@@ -5,7 +5,7 @@ import { type Event, lines } from "../src/features/assistant/model/events";
 const { POST } = (await import("../api/ask.js" as string)) as { POST(req: Request): Promise<Response> };
 const { GET } = (await import("../api/status.js" as string)) as { GET(): Response };
 const KEY = "nvapi-not-a-real-key";
-const NAMES = ["AI_PROVIDER", "NVIDIA_API_KEY", "NVIDIA_MODEL", "GEMINI_API_KEY", "SITE_HOST", "VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL"];
+const NAMES = ["ASK_AI", "AI_PROVIDER", "NVIDIA_API_KEY", "NVIDIA_MODEL", "GEMINI_API_KEY", "SITE_HOST", "VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL"];
 const saved = Object.fromEntries(NAMES.map((name) => [name, process.env[name]]));
 const real = globalThis.fetch;
 const now = Date.now;
@@ -14,7 +14,7 @@ let calls: { url: string; body: any; headers: Record<string, string> }[] = [];
 
 beforeEach(() => {
   for (const name of NAMES) delete process.env[name];
-  Object.assign(process.env, { NVIDIA_API_KEY: KEY, VERCEL_PROJECT_PRODUCTION_URL: "docs.example.com" });
+  Object.assign(process.env, { ASK_AI: "on", NVIDIA_API_KEY: KEY, VERCEL_PROJECT_PRODUCTION_URL: "docs.example.com" });
   calls = [];
   clock += 120_000;
   Date.now = () => clock;
@@ -77,6 +77,13 @@ test("one reader asks five times in a minute, another one still may", async () =
 test("a question about something else costs nothing", async () => {
   const all = await events(await POST(question({}, { question: "qzxv wwkkj" })));
   expect(all.at(-1)).toMatchObject({ type: "done", guides: [] });
+  expect(calls).toHaveLength(0);
+});
+
+test("hidden, it answers nobody and asks nobody, even with a key", async () => {
+  delete process.env.ASK_AI;
+  expect(await GET().json()).toEqual({ ready: false, label: "", model: "" });
+  expect((await POST(question())).status).toBe(404);
   expect(calls).toHaveLength(0);
 });
 

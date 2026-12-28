@@ -1,20 +1,23 @@
 import { el } from "../../core/dom";
+import { askAi } from "../../core/features";
 import { bindAssistant } from "../../features/assistant/view/bind";
 import { bindEditor } from "../../features/editor/view/bind";
 
 const dialog = el<HTMLDialogElement>("#workbench");
 const editor = bindEditor();
-const assistant = bindAssistant({
-  value: editor.value,
-  use(code, language) {
-    editor.insert(code, language);
-    editor.show();
-  },
-});
+const assistant = askAi()
+  ? bindAssistant({
+      value: editor.value,
+      use(code, language) {
+        editor.insert(code, language);
+        editor.show();
+      },
+    })
+  : undefined;
 el("#exit").onclick = () => dialog.close();
 // Escape stops a running answer first. The next one closes.
 dialog.oncancel = (e) => {
-  if (assistant.stop()) e.preventDefault();
+  if (assistant?.stop()) e.preventDefault();
 };
 
 /** Opened by "Edit" on an example, or by "Ask Vecto". */
@@ -26,11 +29,11 @@ function open(button: HTMLElement) {
     if (!editor.offer(text, language)) return;
   }
   dialog.showModal();
-  void assistant.refresh();
+  void assistant?.refresh();
   editor.measure();
   if (block) editor.show();
   else {
-    assistant.focus();
+    assistant?.focus();
     dialog.scrollTop = 0;
   }
 }

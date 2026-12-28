@@ -1057,3 +1057,8 @@ article .chart h2 {
   width: 100% !important; /* not the size of an icon; its own max-width holds */
   height: auto !important;
 }
+
+/* The editor without Vecto beside it. */
+#workbench .split.alone {
+  grid-template-columns: minmax(0, 1fr);
+}

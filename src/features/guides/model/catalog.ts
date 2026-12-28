@@ -1,3 +1,4 @@
+import { askAi } from "../../../core/features";
 import {
   House,
   Rocket,
@@ -184,6 +185,8 @@ export function catalog(
     others.map((id): Item => [id, id.replace(/[_-]/g, " "), BookOpen]),
   ]);
   return menu.flatMap(([group, items]) =>
-    items.map(([id, title, Icon]) => ({ id, title, Icon, group })),
+    items
+      .filter(([id]) => id !== "ask_ai" || askAi())
+      .map(([id, title, Icon]) => ({ id, title, Icon, group })),
   );
 }

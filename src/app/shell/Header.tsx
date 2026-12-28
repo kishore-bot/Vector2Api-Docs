@@ -1,3 +1,4 @@
+import { askAi } from "../../core/features";
 import { Menu, Moon, Search, SlidersHorizontal, Sparkles, Sun } from "lucide-react";
 import { mark } from "../../core/brand";
 
@@ -55,14 +56,16 @@ export function Header({ id }: { id: string }) {
           <span>Search docs…</span>
           <kbd>⌘ K</kbd>
         </button>
-        <button
-          className="ask"
-          aria-label="Ask Vecto and open code editor"
-          title="Ask Vecto"
-        >
-          <Sparkles />
-          <span>Ask Vecto</span>
-        </button>
+        {askAi() && (
+          <button
+            className="ask"
+            aria-label="Ask Vecto and open code editor"
+            title="Ask Vecto"
+          >
+            <Sparkles />
+            <span>Ask Vecto</span>
+          </button>
+        )}
         <button
           className="theme"
           aria-label="Toggle light or dark theme"

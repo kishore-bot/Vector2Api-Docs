@@ -1,3 +1,4 @@
+import { askAi } from "../../../core/features";
 import type { ReactNode } from "react";
 import {
   ArrowRight,
@@ -121,9 +122,11 @@ export function HomeView({
         <a href="docs_mcp.html">
           Connect MCP <ArrowRight />
         </a>
-        <a href="ask_ai.html">
-          Set up Vecto <ArrowRight />
-        </a>
+        {askAi() && (
+          <a href="ask_ai.html">
+            Set up Vecto <ArrowRight />
+          </a>
+        )}
       </div>
     </>
   );

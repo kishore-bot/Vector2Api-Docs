@@ -19,7 +19,9 @@ The home page replaces the Markdown index. Add guides to `src/features/guides/mo
 
 Vercel builds the branch `main` after each push, with the settings of `vercel.json`, and serves `dist/` as static files.
 
-Ask Vecto runs there as two functions, `api/ask.js` and `api/status.js`. The build makes them from `src/app/api/`; commit them when they change. They stay off until the project at Vercel has a key (Settings, Environment Variables):
+**Ask Vecto is hidden** (button, guide and functions). `ASK_AI=on` brings it back: set it before a build on your computer, or as an environment variable at Vercel, then deploy again.
+
+When it is on, it runs there as two functions, `api/ask.js` and `api/status.js`. The build makes them from `src/app/api/`; commit them when they change. They stay off until the project at Vercel has a key (Settings, Environment Variables):
 
 | Name | Meaning |
 | --- | --- |

@@ -52,6 +52,8 @@ async function assets() {
     entrypoints: browser.map((name) => `./src/app/browser/${name}.ts`),
     outdir: "dist",
     format: "iife",
+    // The browser has no environment: the switch is written into the files.
+    define: { "process.env.ASK_AI": JSON.stringify(process.env.ASK_AI ?? "") },
   });
 }
 

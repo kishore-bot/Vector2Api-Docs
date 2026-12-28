@@ -1,3 +1,4 @@
+import { askAi } from "../../../core/features";
 import { ask, type Place, TIMES } from "./ask";
 import { status } from "./provider";
 
@@ -29,6 +30,7 @@ const web: Place = {
   most: 2048,
   onlyGuides: true,
   refuse(req) {
+    if (!askAi()) return { error: "Vecto is not here at the moment.", status: 404 };
     if (!hostOf(req)) return { error: "Ask on the page of the docs.", status: 403 };
     if (Number(req.headers.get("content-length") ?? 0) > 65_536) return { error: "The question is too long.", status: 413 };
     const after = wait(req.headers.get("x-real-ip") ?? "");
@@ -49,5 +51,5 @@ export function POST(req: Request): Promise<Response> {
 }
 
 export function GET(): Response {
-  return Response.json(status(), { headers: { "Cache-Control": "no-store" } });
+  return Response.json(askAi() ? status() : { ready: false, label: "", model: "" }, { headers: { "Cache-Control": "no-store" } });
 }

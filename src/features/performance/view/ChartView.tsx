@@ -12,7 +12,7 @@ export function ChartView({ home = false }: { home?: boolean }) {
         <ChartNoAxesColumn /> Benchmark explorer
       </div>
       <h2>Todo API performance</h2>
-      <p>Vector2API 2.0 beside four other servers</p>
+      <p>Vector2API 2.0 beside Go, Spring Boot and FastAPI</p>
       <div className="plot">
         <div className="options">
           <label>
@@ -63,7 +63,7 @@ export function ChartView({ home = false }: { home?: boolean }) {
         </div>
       </div>
       <div className="plotnote">
-        WSL2 · Median of three rounds · 27 Dec 2026{" "}
+        WSL2 · Median of three rounds · 29 Dec 2026{" "}
         {home && (
           <a href="performance.html">
             Test conditions <ArrowUpRight />

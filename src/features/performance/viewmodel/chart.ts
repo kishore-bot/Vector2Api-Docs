@@ -6,8 +6,6 @@ const units = {
   latency: "P99 latency in milliseconds",
   memory: "Server memory in MB",
 };
-/** The reads that were slow in this run and are corrected since. */
-const READS = ["One task", "List of 20"];
 export type Metric = keyof typeof units;
 export type Choice = { load: string; work: string; metric: Metric };
 
@@ -29,7 +27,6 @@ export function chart(choice: Choice) {
   const better =
     metric === "rate" ? now.rate > go.rate : now[metric] < go[metric];
   const same = now[metric] === go[metric];
-  const corrected = READS.includes(work) && metric !== "memory";
   return {
     work,
     works,
@@ -44,8 +41,7 @@ export function chart(choice: Choice) {
     /** 2.0 against Go, also where it loses. */
     against:
       `2.0: ${text(now[metric])} · Go: ${text(go[metric])} · ` +
-      (same ? "the same" : better ? "2.0 is better here" : "Go is better here") +
-      (corrected ? ". This read was corrected after the test" : ""),
+      (same ? "the same" : better ? "2.0 is better here" : "Go is better here"),
   };
 }
 

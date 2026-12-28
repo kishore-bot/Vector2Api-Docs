@@ -157,6 +157,8 @@ export const groups: Record<string, Item[]> = {
     ["performance", "Performance", Activity],
     ["studio", "Vector Studio", Terminal],
     ["vscode", "VS Code", Code],
+    ["windows", "Windows", Terminal],
+    ["advisor", "AI advisor", Lightbulb],
     ["ask_ai", "Ask Vecto", BrainCircuit],
     ["docs_mcp", "Docs MCP server", Plug],
   ],

@@ -7,9 +7,11 @@ One page for each feature. New here? Read [start.md](start.md), then [handlers.m
 ## 🚀 Start here
 
 - [start.md](start.md): install, a first app, the commands and flavors.
+- [architecture.md](architecture.md): how the engine, the modules and one request work, for readers of the code.
 - [handlers.md](handlers.md): units, queries, commands, streams, paths, errors.
 - [answers.md](answers.md): what a route answers: success, only the promised fields, errors, a wrapper.
 - [forms.md](forms.md): forms and files that come in.
+- [raw.md](raw.md): `@raw`, the request as it came and bytes out.
 - [files_out.md](files_out.md): answers that are not JSON: HTML, text, bytes, files, redirects, headers and cookies.
 - [types.md](types.md): typed bodies and answers, field rules, wrong bodies.
 - [errors.md](errors.md): all error codes, 400 against 422, `fields`.
@@ -32,6 +34,7 @@ One page for each feature. New here? Read [start.md](start.md), then [handlers.m
 
 ## 🗄️ Data
 
+- [storage.md](storage.md): keep files on this computer or with a cloud provider.
 - [replicas.md](replicas.md): reads from a copy of PostgreSQL.
 - [row-security.md](row-security.md): the database itself keeps tenants apart.
 - [audit.md](audit.md): `audit=True`, the hash chain, `vector2 db audit`.
@@ -43,6 +46,7 @@ One page for each feature. New here? Read [start.md](start.md), then [handlers.m
 - [login.md](login.md): your own accounts, tokens, API keys, with a whole app.
 - [oidc.md](oidc.md): accounts of another server, also of another 2.0 app.
 - [sessions.md](sessions.md): the login of a browser in cookies, and when it ends.
+- [cookie_sessions.md](cookie_sessions.md): `CookieSession[T]`, a cart or a look in a sealed cookie.
 - [guard.md](guard.md): `@guard`, may this call go on.
 - [around.md](around.md): `@around`, before and after a handler.
 - [roles.md](roles.md): permissions, roles, `allow`, and `only`: which rows a user sees.
@@ -61,9 +65,12 @@ One page for each feature. New here? Read [start.md](start.md), then [handlers.m
 
 ## 🤖 AI
 
+- [ai.md](ai.md): ask a model, and `@agent`: agents that use your routes, with approvals and limits.
 - [agent-memory.md](agent-memory.md): agents that remember notes about their user.
 - [sandbox.md](sandbox.md): run Python that nobody has checked, isolated (also as a tool of an agent).
 - [evals.md](evals.md): `vector2 eval`, cases that an agent must pass, for CI.
+- [rag.md](rag.md): answers from your own documents, with their sources.
+- [mcp.md](mcp.md): your routes as tools of the AI agents of others (MCP).
 - [a2a.md](a2a.md): your agents for other agents (A2A), and asking theirs.
 - [mcp_client.md](mcp_client.md), [langchain.md](langchain.md): tools of other servers, and LangChain.
 - [experimental-protocols.md](experimental-protocols.md): AG-UI, A2UI, UTCP, OASF and NLWeb, small and off by default.
@@ -73,6 +80,7 @@ One page for each feature. New here? Read [start.md](start.md), then [handlers.m
 - [http.md](http.md): calls to other services, with typed answers.
 - [webhooks.md](webhooks.md): `@webhook` for signed calls of Stripe, GitHub and others, and calls to your tenants.
 - [notify.md](notify.md): tell a user by site, mail, webhook, SMS or push.
+- [mail.md](mail.md): send mail over SMTP.
 - [mail-in.md](mail-in.md): receive mail as a typed class.
 - [payments.md](payments.md): agents pay for a call (x402 and AP2).
 - [brokers.md](brokers.md): messages from and to Kafka, NATS, RabbitMQ and others.

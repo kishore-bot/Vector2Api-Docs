@@ -81,6 +81,7 @@ export const groups: Record<string, Item[]> = {
     ["together", "Parallel reads", Layers],
   ],
   Data: [
+    ["storage", "Stored files", HardDrive],
     ["cache", "Cache & limits for all", Gauge],
     ["replicas", "Replicas", Database],
     ["row-security", "Row security", Lock],
@@ -95,6 +96,7 @@ export const groups: Record<string, Item[]> = {
     ["roles", "Roles & permissions", ShieldCheck],
     ["guard", "Guards", Shield],
     ["sessions", "Browser sessions", Cookie],
+    ["cookie_sessions", "Sessions in a cookie", Cookie],
   ],
   Structure: [
     ["architecture", "How it is built", Boxes],
@@ -117,6 +119,7 @@ export const groups: Record<string, Item[]> = {
     ["asyncapi-authzen", "AsyncAPI", Languages],
     ["http", "HTTP calls", Globe],
     ["webhooks", "Webhooks", Plug],
+    ["mail", "Send mail", Mail],
     ["mail-in", "Incoming mail", Mail],
     ["notify", "Notifications", Bell],
     ["payments", "Payments", Gauge],
@@ -124,6 +127,9 @@ export const groups: Record<string, Item[]> = {
     ["grpc", "gRPC", Plug],
   ],
   AI: [
+    ["ai", "AI & agents", BrainCircuit],
+    ["rag", "RAG: your documents", BookOpen],
+    ["mcp", "Your routes as MCP tools", Plug],
     ["mcp_client", "App MCP client", Plug],
     ["agent-memory", "Agent memory", BrainCircuit],
     ["langchain", "LangChain", BrainCircuit],

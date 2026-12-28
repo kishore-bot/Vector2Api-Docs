@@ -15,6 +15,10 @@ Visit http://localhost:3000. To rebuild from the developer guides in the sibling
 
 The home page replaces the Markdown index. Add guides to `src/features/guides/model/catalog.ts` for custom grouping or leave them under More guides. The first Python block in start.md supplies the overview example.
 
+## Put it online
+
+Start `Publish-Docs.cmd`. It checks, tests and builds the site and gives `dist/` to Cloudflare as static files (`wrangler.jsonc`). The first time the browser asks for the login. The assistant needs a server and is not part of it.
+
 ## Podman
 
 ```sh

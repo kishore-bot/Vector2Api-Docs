@@ -1,6 +1,25 @@
 # Performance
 
-The same todo API on eight servers, measured on 27 December 2026. **2.0 was slower than 1.0.0 at reads in this test.** The cause was found and corrected on the same day. The full test was not repeated since, so the chart shows the numbers as they were.
+The same todo API on eight servers, measured on 27 December 2026. **2.0 was slower than 1.0.0 at reads in this test.** The cause was found and corrected on the same day. The chart keeps the numbers of that day for all eight servers. Against Go the test was repeated on 28 December: see the next part.
+
+## 28 December: 2.0 against Go
+
+How many times as many requests in a second as the Go server; above 1 means that 2.0 is faster. 32 clients.
+
+| Work | 1 CPU | 4 CPUs | Same lock for each write as Go, 1 CPU | Same lock, 4 CPUs |
+| --- | --- | --- | --- | --- |
+| One task | 3.31 | 1.50 | | |
+| List of 20 | 1.92 | 1.19 | | |
+| Statistics | 2.41 | 1.23 | | |
+| Mixed, 10 % writes | 2.66 | 2.62 | 1.45 | 1.34 |
+| Change a task | 5.11 | 7.46 | 1.84 | 1.68 |
+| Create a task | 4.74 | 5.89 | 1.61 | 1.55 |
+
+- **For writes, the two columns on the right are the fair comparison.** The normal app of 2.0 locks less than the Go app does.
+- The lock is `lock="tasks"`: it lets go before the disk has the data, and answers only after it. The same can be built in Go; this Go app does not have it.
+- **One place behind:** under the same lock with 4 CPUs, the slowest 1 % of "Mixed" took 66 ms, Go 49 ms.
+- 2.0 was a trained build (PGO) of the commit `b7bbef1`. Three rounds, medians, the same laptop. The same program can differ from itself by up to 14 % there, so take small differences for equal.
+- Features added after that commit are not in these numbers.
 
 ## How to read the chart
 

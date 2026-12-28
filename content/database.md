@@ -59,6 +59,31 @@ host = "/run/postgresql"
 
 In containers, share that folder with the app as a volume.
 
+## Settings of PostgreSQL: what we measured
+
+Tried one at a time with a small app (PostgreSQL 18, all rows in memory, one laptop,
+short runs), against the defaults of PostgreSQL. Below 3 % is noise.
+
+| Setting | Reads | Writes |
+| --- | --- | --- |
+| Unix socket instead of TCP, 4 workers | 1 to 12 % faster | 10 % faster |
+| `shared_buffers = 1GB` | no difference | no difference |
+| `max_wal_size = 8GB`, `checkpoint_timeout = 15min` | no difference | no difference |
+| `wal_compression = lz4` | no difference | no difference |
+| `commit_delay = 200` | no difference | no difference |
+| `wal_sync_method = open_datasync` | no difference | no difference |
+| `io_method = sync` | no difference | no difference |
+| `jit = off` | no difference | no difference |
+| `plan_cache_mode = force_generic_plan` | no difference | no difference |
+| `synchronous_commit = off` | no difference | 15 % faster with 1 worker, 38 % with 4 |
+
+- **Leave `synchronous_commit` on.** Without it a power cut can take the last
+  writes, also those that a client was told are stored.
+- `shared_buffers` and the size of the log matter when the data is larger than
+  the memory, or when many writes run for a long time. This test shows neither.
+- A write waits for the disk. A slow or shared disk costs more than any setting
+  here gives: look at the time of a commit first.
+
 ## Fewer fields, and a row with its children
 
 `find`, `get` and `page` take `into=`: a dataclass with some of the model's
@@ -136,6 +161,200 @@ field, so only a column that may be `None` takes one.
 It runs as a locked read that counts the rows, then one `UPDATE` (on SQLite one
 prepared `UPDATE` run for each row, in the same transaction). With `audit=True`
 each row gets one entry.
+
+## One at a time: `lock=`
+
+Some writes must not run side by side for one tenant: the next number of a
+list, a limit of a plan, a total kept in a row. `lock=` on the command says so:
+
+```toml
+[modules]
+use = ["db", "sqlite"]
+
+[db]
+kind = "sqlite"
+name = ":memory:"
+```
+
+```python
+from vector2 import App, command, unit
+from vector2.db import Model, add, count, db, key
+
+
+class Ticket(Model):
+    id: int = key()
+    number: int
+
+
+@unit
+class Tickets:
+    @db
+    def taken(self) -> int:
+        return count(Ticket)
+
+    @db
+    def put(self, number: int) -> Ticket:
+        return add(Ticket(number=number))
+
+    @command(path="/", public=True, lock="tickets")
+    async def take(self) -> Ticket:
+        return await self.put(await self.taken() + 1)
+
+
+app = App(Tickets)
+```
+
+```http
+POST /tickets -> 200 {"id": 1, "number": 1}
+POST /tickets -> 200 {"id": 2, "number": 2}
+```
+
+- Of all commands with the same lock name and the same tenant, one runs at a
+  time, over all workers and machines. Other tenants do not wait. A public
+  route has no tenant: then the name alone counts.
+- All commands with the same name wait for each other, also those of other
+  units. Give each thing that they protect its own name.
+- The lock is held from the first database call of the command to its commit or
+  rollback. What the command does before that first call is not locked.
+- `@unit(lock="tickets")` is for every command of the unit; `lock=None` on a
+  command takes it off. Queries, streams and sessions never take it.
+- A command with `lock=` uses exactly one database, `[db]` or one `[db.NAME]`.
+- PostgreSQL takes an advisory lock that goes in the same trip as `BEGIN`, and
+  frees it before the disk has written the commit (see below). SQLite runs one writing transaction at a time anyway. The other databases have
+  no such lock: the start and `vector2 check` refuse `lock=`.
+- One process uses at most two connections for a lock, so a busy tenant does not
+  use up the pool. The others wait without a connection, first come, first
+  served. A wait in the process or in the database ends after
+  `statement_timeout` of the entry with 503 and `Retry-After`.
+- A command that calls a command of another feature (a contract) takes the lock
+  for its own transaction only: the other command has its own and takes none.
+- A `@raw` route that writes takes the lock of its unit too; `lock=None` turns
+  it off.
+- A client that leaves while its command waits keeps its place in the line until
+  its turn; then it ends without a statement.
+
+### When the lock is free: `lock_commit`
+
+A commit waits until the disk has written it, about a millisecond. On PostgreSQL
+a command with `lock=` does not hold its lock during that wait
+(`lock_commit = "early"`, the default): it commits, the next command gets the
+lock, and then it waits for the disk before it answers. One write to the disk
+serves all commands of a process that wait, so many more run each second.
+
+- **"Done" is told only when it is on the disk** (and on the synchronous replicas,
+  if `synchronous_commit` asks for them). The answer, `@on_success`, the cache and
+  an error or refusal of the command all wait for that.
+- **The one difference:** another reader, a query or a command without this lock,
+  may see a new row about a millisecond before it is on the disk. If the server
+  loses power in that moment, the row is gone, although nobody was told "done".
+  For payments and the like set `lock_commit = "disk"`.
+- When the disk write cannot be confirmed (the connection is lost), the outcome is
+  unknown, as with a lost `COMMIT`: the client gets an error, and nothing is run a
+  second time.
+
+```toml
+[db]
+lock_commit = "disk"   # the lock is held until the commit is on the disk
+```
+
+The setting is for each database entry. It does not change commands without
+`lock=`, and SQLite has no such setting. Each process has one more connection
+than `pool`, which only writes to the disk. Behind a pooler that shares one
+server connection by transaction (PgBouncer), or an address that can move to
+another server while the old one still answers, set `lock_commit = "disk"`: there
+a connection does not show that the server is still the same one. The disk way is also taken, with a line
+in the log at the first command with `lock=`, when the connections have
+`synchronous_commit = off` by your own setting (then nothing waits for the disk)
+or when the database role may not call `pg_logical_emit_message`, which writes
+the disk here.
+
+Use `get(..., lock=True)` when only the callers of one row must wait, and a
+`version()` field when two writes of one row are rare: then nobody waits.
+
+## Numbers for a dashboard
+
+The answer of a function may hold made objects and lists of them. All the
+`count(...)` of the answer are one statement, and a route that hands the answer
+on is answered without Python.
+
+```toml
+[modules]
+use = ["db", "sqlite"]
+[db]
+kind = "sqlite"
+name = "dashboard.db"
+```
+
+```python
+from dataclasses import dataclass
+
+from vector2 import App, command, query, repo, unit
+from vector2.db import Model, add, count, db, key
+
+
+class Task(Model):
+    id: int = key()
+    priority: int
+    done: bool
+
+
+@dataclass
+class Priority:
+    priority: int
+    open: int
+
+
+@dataclass
+class Dashboard:
+    total: int
+    done: int
+    by_priority: list[Priority]
+
+
+@repo
+class Tasks:
+    @db
+    def create(self, priority: int) -> Task:
+        return add(Task(priority=priority, done=False))
+
+    @db
+    def numbers(self) -> Dashboard:
+        still = Task.done == False  # noqa: E712
+        return Dashboard(
+            total=count(Task),
+            done=count(Task, where=[Task.done == True]),  # noqa: E712
+            by_priority=[Priority(priority=p, open=count(Task, where=[still, Task.priority == p])) for p in (1, 2)],
+        )
+
+
+@unit(path="/")
+class Board:
+    tasks: Tasks
+
+    @command(path="/tasks", public=True)
+    async def create(self, priority: int) -> Task:
+        return await self.tasks.create(priority)
+
+    @query(path="/dashboard", public=True)
+    async def dashboard(self) -> Dashboard:
+        return await self.tasks.numbers()
+
+
+app = App(Board)
+```
+
+```http
+POST /tasks?priority=1 -> 200
+POST /tasks?priority=2 -> 200
+GET /dashboard -> 200 {"total": 2, "done": 0, "by_priority": [{"priority": 1, "open": 1}, {"priority": 2, "open": 1}]}
+```
+
+- A field is another result class, or a written list `[X(...), X(...)]` of them:
+  at most 100 objects, and objects at most 5 deep in the answer.
+- `[X(...) for p in (1, 2, 3)]` is written out at the start. It takes one name,
+  constants written in the brackets, and no `if`. Every other loop is refused.
+- The classes are checked at the start against what each field gets. The message
+  names the line and the field.
 
 ## Optional filters
 

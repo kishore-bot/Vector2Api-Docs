@@ -16,8 +16,9 @@ export type Question = {
 
 /** The call to the provider: address, headers and body. The answer comes as a stream. */
 export function payload(
-  { kind, endpoint, model, key }: Provider,
+  { kind, endpoint, model, key, thinks }: Provider,
   { question, code, guides, history }: Question,
+  most?: number,
 ) {
   const compatible = kind === "compatible";
   const user = JSON.stringify({ question, editor: code, guides, history });
@@ -36,6 +37,9 @@ export function payload(
     ? {
         model,
         stream: true,
+        ...(most && { max_tokens: most }),
+        // Nemotron thinks first unless it is told not to; a visitor waits.
+        ...(thinks && { chat_template_kwargs: { enable_thinking: false } }),
         messages: [
           { role: "system", content: instructions },
           { role: "user", content: user },
@@ -44,7 +48,7 @@ export function payload(
     : {
         systemInstruction: { parts: [{ text: instructions }] },
         contents: [{ role: "user", parts: [{ text: user }] }],
-        generationConfig: { maxOutputTokens: 4096 },
+        generationConfig: { maxOutputTokens: most ?? 4096 },
       };
   return { url, headers, body: JSON.stringify(body) };
 }

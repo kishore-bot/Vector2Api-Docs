@@ -120,6 +120,12 @@ async function build() {
     naming: "server.js",
     target: "bun",
   });
+  // The functions of Vercel. They are in Git, because Vercel looks for them before it builds.
+  await bundle({
+    entrypoints: ["./src/app/api/ask.ts", "./src/app/api/status.ts"],
+    outdir: "api",
+    target: "node",
+  });
   console.log(pages.length, "pages,", sections.length, "search entries");
 }
 

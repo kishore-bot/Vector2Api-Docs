@@ -17,7 +17,17 @@ The home page replaces the Markdown index. Add guides to `src/features/guides/mo
 
 ## Put it online
 
-Vercel builds the branch `main` after each push, with the settings of `vercel.json`, and serves `dist/` as static files. The assistant needs a server and is not part of it.
+Vercel builds the branch `main` after each push, with the settings of `vercel.json`, and serves `dist/` as static files.
+
+Ask Vecto runs there as two functions, `api/ask.js` and `api/status.js`. The build makes them from `src/app/api/`; commit them when they change. They stay off until the project at Vercel has a key (Settings, Environment Variables):
+
+| Name | Meaning |
+| --- | --- |
+| `NVIDIA_API_KEY` | Enough for Nemotron. `NVIDIA_MODEL` chooses another model |
+| `AI_PROVIDER=compatible`, `AI_ENDPOINT`, `AI_MODEL`, `AI_API_KEY` | Any other service with the OpenAI form |
+| `SITE_HOST` | Only when Vercel does not know the name of the site itself |
+
+Never put a key into a file or into Git. Limits: only pages of this site may ask, 5 questions a minute for each reader, 2 at once in each instance, 2,048 tokens for an answer, and no call for a question that the guides do not cover. The memory of an instance is not shared, so also set a limit for `/api/ask` in the firewall of Vercel and a spending limit at the provider. The free NVIDIA key is for trials: read its terms before you use it for a public site.
 
 ## Podman
 

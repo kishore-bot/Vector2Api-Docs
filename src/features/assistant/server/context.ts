@@ -6,9 +6,9 @@ const pageOf = (section: Section) => section.url.split("#")[0];
 let guides: Section[] | undefined;
 
 /** The sections of the guides that go to the provider with a question. */
-export async function context(question: string, page: string) {
+export async function context(question: string, page: string, read = () => Bun.file("dist/search.js").text()) {
   // The example questions of Ask Vecto would win against the guides that answer them.
-  guides ??= parse(await Bun.file("dist/search.js").text()).filter(
+  guides ??= parse(await read()).filter(
     (one) => one.body && pageOf(one) !== "ask_ai.html",
   );
   const found = indexOf(guides).find(question, { most: 5, perPage: 2 });

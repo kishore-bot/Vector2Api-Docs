@@ -3,5 +3,6 @@
   "framework": null,
   "installCommand": "bun install --frozen-lockfile",
   "buildCommand": "bun run check && bun run build",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "functions": { "api/*.js": { "maxDuration": 60 } }
 }

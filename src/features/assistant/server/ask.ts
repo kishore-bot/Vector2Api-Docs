@@ -6,6 +6,28 @@ import { type Provider, provider } from "./provider";
 
 /** How long the page waits: for the first word, between two words, for all of it, and between two signs of life. */
 export const TIMES = { first: 120_000, next: 60_000, all: 300_000, alive: 10_000 };
+/** Where the server runs decides who may ask, where the guides are, and how much one answer may cost. */
+export type Place = {
+  /** The refusal, or undefined when this request may ask. */
+  refuse(req: Request): { error: string; status: number; after?: number } | undefined;
+  /** The text of `search.js`. */
+  read(req: Request): Promise<string>;
+  /** The most tokens of an answer. Undefined: the provider decides. */
+  most?: number;
+  /** Without a guide about the question the provider is not asked. */
+  onlyGuides?: boolean;
+};
+
+/** The docs server on the own computer: nobody else may ask. */
+const here: Place = {
+  refuse(req) {
+    const host = req.headers.get("host") || "";
+    const own = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host) && req.headers.get("origin") === "http://" + host;
+    return own ? undefined : { error: "Use the local docs server.", status: 403 };
+  },
+  read: () => Bun.file("dist/search.js").text(),
+};
+const NOTHING = "The guides do not say anything about that. Ask about Vector2API, for example about routes, the database or login.";
 const PER_MINUTE = 10;
 const AT_ONCE = 2;
 const recent: number[] = [];
@@ -18,14 +40,10 @@ function fail(error: string, status: number, after?: number) {
   );
 }
 
-/** `POST /api/ask`: only for this computer, with limits. Answers with one `Event` on each line. */
-export async function ask(req: Request): Promise<Response> {
-  const host = req.headers.get("host") || "";
-  if (
-    !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host) ||
-    req.headers.get("origin") !== "http://" + host
-  )
-    return fail("Use the local docs server.", 403);
+/** `POST /api/ask`, with limits. Answers with one `Event` on each line. */
+export async function ask(req: Request, place: Place = here): Promise<Response> {
+  const no = place.refuse(req);
+  if (no) return fail(no.error, no.status, no.after);
   if (
     req.method !== "POST" ||
     req.headers.get("content-type") !== "application/json"
@@ -63,7 +81,7 @@ export async function ask(req: Request): Promise<Response> {
         }
       };
       const alive = setInterval(() => write("\n"), TIMES.alive);
-      void answer(service, data, (event) => write(JSON.stringify(event) + "\n"), stop).finally(() => {
+      void answer(service, data, place, req, (event) => write(JSON.stringify(event) + "\n"), stop).finally(() => {
         clearInterval(alive);
         active--;
         try {
@@ -112,6 +130,8 @@ function question(data: any): Question | undefined {
 async function answer(
   service: Provider,
   data: Question,
+  place: Place,
+  req: Request,
   on: (event: Event) => void,
   stop: AbortController,
 ) {
@@ -126,10 +146,12 @@ async function answer(
     const found = await context(
       data.question,
       data.page === "index.html" ? "start.html" : data.page,
+      () => place.read(req),
     );
+    if (place.onlyGuides && !found.length) return on({ type: "done", text: NOTHING, guides: [], cut: false });
     let guides: Guide[] = found.map(({ title, section, url }) => ({ title, section, url }));
     on({ type: "stage", stage: "think", guides });
-    const call = payload(service, { ...data, guides: found });
+    const call = payload(service, { ...data, guides: found }, place.most);
     const response = await fetch(call.url, {
       method: "POST",
       headers: call.headers,

@@ -69,12 +69,12 @@ export const groups: Record<string, Item[]> = {
   Web: [
     ["forms", "Forms & file uploads", FileJson],
     ["files_out", "HTML, files, redirects", Folder],
+    ["raw", "Raw routes", Terminal],
     ["sessions_live", "WebSockets", Radio],
     ["static", "Static files", Folder],
     ["uploads", "Large uploads", Upload],
     ["files", "File sharing", HardDrive],
     ["openapi", "OpenAPI", FileJson],
-    ["asyncapi-authzen", "AsyncAPI", Languages],
     ["languages", "Languages", Languages],
     ["around", "Middleware", SquareStack],
     ["share", "Shared queries", Split],
@@ -113,6 +113,7 @@ export const groups: Record<string, Item[]> = {
     ["flags", "Flags", Flag],
   ],
   Integrations: [
+    ["asyncapi-authzen", "AsyncAPI", Languages],
     ["http", "HTTP calls", Globe],
     ["webhooks", "Webhooks", Plug],
     ["mail-in", "Incoming mail", Mail],

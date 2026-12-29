@@ -1,5 +1,6 @@
 import { type Event, type Guide, LIMITS, type Question } from "../model/events";
-import { context } from "./context";
+import { unknown } from "../../../core/names";
+import { allGuides, basics, context } from "./context";
 import { payload } from "./payload";
 import { DONE, messages, piece } from "./pieces";
 import { type Provider, provider } from "./provider";
@@ -135,71 +136,43 @@ async function answer(
   on: (event: Event) => void,
   stop: AbortController,
 ) {
-  const compatible = service.kind === "compatible";
+  const began = Date.now();
   let late = false;
   const giveUp = () => ((late = true), stop.abort());
   const whole = setTimeout(giveUp, TIMES.all);
   let quiet = setTimeout(giveUp, TIMES.first);
-  let text = "";
+  const wait = (time: number) => {
+    clearTimeout(quiet);
+    quiet = setTimeout(giveUp, time);
+  };
   try {
     on({ type: "stage", stage: "search" });
     const found = await context(
       data.question,
       data.page === "index.html" ? "start.html" : data.page,
       () => place.read(req),
+      data.history.at(-1)?.question,
     );
     if (place.onlyGuides && !found.length) return on({ type: "done", text: NOTHING, guides: [], cut: false });
-    let guides: Guide[] = found.map(({ title, section, url }) => ({ title, section, url }));
+    const guides: Guide[] = found.map(({ title, section, url }) => ({ title, section, url }));
     on({ type: "stage", stage: "think", guides });
-    const call = payload(service, { ...data, guides: found }, place.most);
-    const response = await fetch(call.url, {
-      method: "POST",
-      headers: call.headers,
-      redirect: "error",
-      signal: stop.signal,
-      body: call.body,
-    });
-    if (!response.ok) {
-      void response.body?.cancel().catch(() => {});
-      return on({ type: "error", ...refusal(response.status, service) });
+    const asked = { ...data, guides: found, basics: basics(found) };
+    let said = await round(service, payload(service, asked, place.most), guides, on, stop, wait);
+    let made = said ? invented(said) : [];
+    // Once more, only when the answer uses a name that does not exist and there is time.
+    if (said && made.length && Date.now() - began < TIMES.all / 2) {
+      on({ type: "stage", stage: "again", guides });
+      wait(TIMES.first);
+      const again = { answer: said.text, unknown: made };
+      said = await round(service, payload(service, { ...asked, again }, place.most), guides, on, stop, wait);
+      made = said ? invented(said) : [];
     }
-    let end: "complete" | "cut" | "refused" | undefined;
-    let writes = false;
-    for await (const message of messages(response)) {
-      clearTimeout(quiet);
-      quiet = setTimeout(giveUp, TIMES.next);
-      if (message === DONE) {
-        end ??= "complete";
-        break;
-      }
-      const one = piece(message, compatible);
-      if (one.error) return on({ type: "error", error: one.error });
-      if (one.guides) guides = one.guides;
-      if (one.stage) {
-        // An agent that thinks says so again and again: the page needs it once.
-        if (one.stage === "again") text = "";
-        writes = false;
-        on({ type: "stage", stage: one.stage, guides: one.guides });
-      }
-      if (one.text) {
-        if (!writes) on({ type: "stage", stage: "write" });
-        writes = true;
-        text += one.text;
-        on({ type: "text", text: one.text });
-      }
-      // The agent gives its whole answer at the end: its check may have changed it.
-      if (one.answer !== undefined) {
-        text = one.answer;
-        end = "complete";
-      }
-      end = one.end ?? end;
-    }
-    if (end === "refused")
-      return on({ type: "error", error: "The model refused this question. Ask it in another way." });
-    if (!text.trim())
-      return on({ type: "error", error: "The model gave no answer. Ask again, or ask a shorter question." });
+    if (!said) return;
+    const note = made.length
+      ? `\n\nPlease check: ${made.map((name) => "`" + name + "`").join(", ")} is not in the guides of 2.0.`
+      : "";
     // No sign of an end: the line to the provider was cut.
-    on({ type: "done", text: text.trim(), guides, cut: end !== "complete" });
+    on({ type: "done", text: said.text + note, guides: said.guides, cut: said.end !== "complete" });
   } catch (wrong) {
     if (stop.signal.aborted && !late) return; // nobody waits for it
     on({ type: "error", error: late ? "The model took too long. Ask again, or ask a shorter question." : unreachable(wrong, service) });
@@ -207,6 +180,70 @@ async function answer(
     clearTimeout(whole);
     clearTimeout(quiet);
   }
+}
+
+type Said = { text: string; end?: "complete" | "cut" | "refused"; guides: Guide[]; checked: boolean };
+
+/** The agent has checked its own answer; a cut one has half names. */
+const invented = (said: Said) => (said.checked || said.end !== "complete" ? [] : unknown(said.text, allGuides()));
+
+/** One call to the provider. Undefined: `on` was told the error. */
+async function round(
+  service: Provider,
+  call: ReturnType<typeof payload>,
+  guides: Guide[],
+  on: (event: Event) => void,
+  stop: AbortController,
+  wait: (time: number) => void,
+): Promise<Said | undefined> {
+  const response = await fetch(call.url, {
+    method: "POST",
+    headers: call.headers,
+    redirect: "error",
+    signal: stop.signal,
+    body: call.body,
+  });
+  if (!response.ok) {
+    void response.body?.cancel().catch(() => {});
+    return void on({ type: "error", ...refusal(response.status, service) });
+  }
+  const said: Said = { text: "", guides, checked: false };
+  let writes = false;
+  for await (const message of messages(response)) {
+    wait(TIMES.next);
+    if (message === DONE) {
+      said.end ??= "complete";
+      break;
+    }
+    const one = piece(message, service.kind === "compatible");
+    if (one.error) return void on({ type: "error", error: one.error });
+    if (one.guides) said.guides = one.guides;
+    if (one.stage) {
+      // An agent that thinks says so again and again: the page needs it once.
+      if (one.stage === "again") said.text = "";
+      writes = false;
+      on({ type: "stage", stage: one.stage, guides: one.guides });
+    }
+    if (one.text) {
+      if (!writes) on({ type: "stage", stage: "write" });
+      writes = true;
+      said.text += one.text;
+      on({ type: "text", text: one.text });
+    }
+    // The agent gives its whole answer at the end: its check may have changed it.
+    if (one.answer !== undefined) {
+      said.text = one.answer;
+      said.end = "complete";
+      said.checked = true;
+    }
+    said.end = one.end ?? said.end;
+  }
+  said.text = said.text.trim();
+  if (said.end === "refused")
+    return void on({ type: "error", error: "The model refused this question. Ask it in another way." });
+  if (!said.text)
+    return void on({ type: "error", error: "The model gave no answer. Ask again, or ask a shorter question." });
+  return said;
 }
 
 function refusal(status: number, { model, label }: Provider): { error: string; after?: number } {

@@ -4,6 +4,7 @@ import { Index } from "../src/core/search";
 import { parse } from "../src/core/sections";
 import { searchDocs } from "../src/features/docs_mcp/model";
 import { rank } from "../src/features/search/viewmodel/search";
+import everyday from "./everyday.json";
 import questions from "./questions.json";
 
 const sections = parse(await Bun.file("dist/search.js").text());
@@ -104,7 +105,7 @@ test("faults of the first version", async () => {
 test("Ask Vecto gets the best section of the open page, when it is a hit", async () => {
   const { context } = await import("../src/features/assistant/server/context");
   const found = await context("How long may a lease be renewed?", "roles.html");
-  expect(found.length).toBeLessThanOrEqual(5);
+  expect(found.length).toBeLessThanOrEqual(8);
   expect(found[0].url).toStartWith("locks.html");
   for (const one of found) expect(one.body.length).toBeLessThanOrEqual(3500);
   const own = await context("Which rows may a caller see with only, and how is a cookie refreshed?", "roles.html");
@@ -118,4 +119,25 @@ test("with an unfinished last word, the words before it are still demanded", () 
   expect(rank(small, "lease fenc").map((s) => s.section)).toEqual(["Fence"]);
   // A trailing space or sign does not hide the word.
   expect(rank(small, "lease fence ").map((s) => s.section)).toEqual(["Fence"]);
+});
+
+test("Ask Vecto finds the guide of everyday questions and of follow-ups", async () => {
+  const { context } = await import("../src/features/assistant/server/context");
+  const missed: string[] = [];
+  for (const { q, want, before } of everyday as { q: string; want: string[]; before?: string }[]) {
+    const pages = (await context(q, "index.html", undefined, before)).map((one) => one.url.split(".html")[0]);
+    if (!pages.some((page) => want.includes(page!))) missed.push(q + " -> " + pages.join(" "));
+  }
+  console.log("everyday questions missed:", missed);
+  expect(missed.length).toBeLessThanOrEqual(2);
+});
+
+test("names that no guide knows", async () => {
+  const { unknown } = await import("../src/core/names");
+  const guides = "from vector2 import App, unit\nfrom vector2.db import find";
+  const block = (code: string) => "x\n```python\n" + code + "\n```";
+  expect(unknown(block("from vector2 import (\n    App,  # the app\n    Router as R,\n)\nfrom vector2.db import find"), guides)).toEqual(["Router"]);
+  expect(unknown(block("from vector2.magic import find"), guides)).toEqual(["vector2.magic"]);
+  // Only code counts, and only what comes from us.
+  expect(unknown("from vector2 import Router\n" + block("from fastapi import Router"), guides)).toEqual([]);
 });

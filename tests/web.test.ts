@@ -110,3 +110,38 @@ test("without a key the chat says that it is not connected", async () => {
   expect(await GET().json()).toMatchObject({ ready: false });
   expect((await POST(question())).status).toBe(503);
 });
+
+/** The provider gives these answers one after the other. */
+function says(...answers: string[]) {
+  const other = globalThis.fetch;
+  globalThis.fetch = (async (url: unknown, options: any) => {
+    if (String(url).endsWith("search.js")) return other(url as string, options);
+    calls.push({ url: String(url), body: JSON.parse(options.body), headers: options.headers });
+    const content = answers.shift() ?? "nothing left";
+    return new Response(`data: ${JSON.stringify({ choices: [{ delta: { content }, finish_reason: "stop" }] })}\n\ndata: [DONE]\n\n`, { headers: { "content-type": "text/event-stream" } });
+  }) as typeof fetch;
+}
+const code = (names: string) => "Do this:\n```python\nfrom vector2 import " + names + "\n```";
+const sent = (at: number) => JSON.parse(calls[at]!.body.messages[1].content);
+
+test("a made-up name is corrected once, and never a third time", async () => {
+  says(code("App, FastRouter"), code("App, unit"));
+  const all = await events(await POST(question()));
+  expect(all.at(-1)).toMatchObject({ type: "done", text: code("App, unit"), cut: false });
+  expect(all.some((one) => one.type === "stage" && one.stage === "again")).toBe(true);
+  expect(sent(1).correct_it).toContain("FastRouter");
+  expect(sent(1).correct_it).not.toContain("App");
+  says(code("FastRouter"), code("SlowRouter"), "never asked");
+  clock += 120_000;
+  const twice = await events(await POST(question()));
+  expect(calls).toHaveLength(4);
+  expect((twice.at(-1) as { text: string }).text).toEndWith("`SlowRouter` is not in the guides of 2.0.");
+});
+
+test("every question brings the basics, and a follow-up finds what the talk is about", async () => {
+  await events(await POST(question({}, { question: "And with a filter?", history: [{ question: "How do I read all orders from the database?", answer: "With find." }] })));
+  const { basics, guides } = sent(0);
+  expect(guides.some((one: { url: string }) => one.url.startsWith("database.html"))).toBe(true);
+  expect([...basics, ...guides].map((one: { url: string }) => one.url)).toContain("handlers.html#units-and-paths");
+  expect(JSON.stringify(basics).length + JSON.stringify(guides).length).toBeLessThan(30_000);
+});

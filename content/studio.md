@@ -2,13 +2,19 @@
 
 Use Vector Studio inside VS Code to send a request to your running Vector2API app. The left pane lists routes by feature, the middle pane builds a form from your Python types, and the right pane shows the response.
 
-![Vector Studio: the routes of a shop on the left, the form of POST /orders in the middle, the answer 200 with the order on the right](studio.png)
+![Vector Studio: the routes of a shop on the left, the form of POST /orders in the middle, the answer 200 on the right](studio.png)
 
 ## Open Studio
 
 1. Install the Vector2API 2.0 VS Code extension and open a trusted project containing `vector.toml`. The extension uses the project's own `.venv`. Install the development wheel there first. For a project in WSL, open the folder in a WSL window.
-2. Start your app from the Vector2API view in the dev flavor.
-3. Open the Command Palette and choose **Vector2API: Open Vector Studio**. You can also select **Call** above a route.
+2. Press the **V** in the bar at the left of VS Code. The side panel opens.
+3. Press **Run app**, then **Open Vector Studio**.
+
+![The side panel: the running shop, the button Open Vector Studio, four shortcuts, the routes and the suggestions](studio-side.png)
+
+The four shortcuts open Studio on that tab. A press on a route opens its code. Point at a route to call it, to explain it or to copy it as curl. Below stand the suggestions of `vector2 check`, with **Show**, and **Fix** or **Ignore** where they fit.
+
+The Command Palette (**Vector2API: Open Vector Studio**) and **Call** above a route in your code open Studio too.
 
 ## Make your first call
 
@@ -38,6 +44,12 @@ A new project shows this at once. An older one needs the module `pulse`: [VS Cod
 
 **Ask the assistant** fills in a question about the error. You send it yourself, with [your own AI](advisor.md).
 
+## Ask the assistant
+
+**Advisor** lists what to make better, says why and how. The assistant beside it answers questions about your app, with an AI that you choose: [The advisor](advisor.md) says how to connect one.
+
+![The tab Advisor: three suggestions, the chosen one with its ideas, and the answer of the assistant with a table](studio-advisor.png)
+
 ## Inspect
 
 Inspect works only in the flavor `dev`. It has four parts.
@@ -49,11 +61,13 @@ Inspect works only in the flavor `dev`. It has four parts.
 | Jobs | Waiting, running and failed [jobs](jobs.md). A failed one can run again or be removed |
 | Slow code | The functions that used the most CPU in 10 seconds. A press opens the line |
 
-![Inspect, Requests: a failed order is open, with the time of each part and its two log lines](studio-inspect.png)
+![Inspect, Requests: one order is open, with its status, its id and the time of each part](studio-inspect.png)
+
+In Database, choose a table at the left. A press on the name of a column sorts the rows, the box finds a word in the rows shown, and a press on a row opens all its values beside the table. **Next 50** reads older rows.
 
 The database itself refuses every write from here. Columns that are encrypted or have a name such as `password` stay hidden, a table with tenants shows one tenant at a time, and personal data shows only after a press.
 
-![Inspect, Database: the columns of the table orders and its newest rows](studio-database.png)
+![Inspect, Database: the tables at the left, the rows of orders, and one row with all its values](studio-database.png)
 
 ## Troubleshooting
 
@@ -63,4 +77,4 @@ The database itself refuses every write from here. Columns that are encrypted or
 | Wrong app | Set `vector2api.target` to the entry file. The default is `app.py`. |
 | Connection refused | Start the backend or update `vector2api.url` if you started it separately. Its default is `https://localhost:8443`. |
 
-The editor on this documentation site changes snippets locally. Vector Studio sends real calls through `vector2 call --json`. Studio has no saved requests, no view into live streams and no custom request headers. It does not show the database time of a request, and Slow code is not proven on Windows.
+The editor on this documentation site changes snippets locally. Vector Studio sends real calls through `vector2 call --json`. Studio has no saved requests, no view into live streams and no custom request headers. It does not show the database time of a request.

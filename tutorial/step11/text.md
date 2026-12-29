@@ -4,7 +4,7 @@ A signed-in user can ask the agent about the todo list. The agent may call only 
 
 ## How it works
 
-- `vector.toml` adds `"ai"` and `"agents"` to `[modules] use` and sets `[ai]` to the stand-in model on port 9000.
+- `vector2 install ai agents` brings the two modules. `vector.toml` adds `"ai"` and `"agents"` to `[modules] use` and sets `[ai]` to the stand-in model on port 9000.
 - `features/tasks/dto.py` adds `NewNote` with `text` of 1 to 500 characters.
 - `features/tasks/helper.py` defines `Helper` at `/helper`: `ask` is an agent with `memory=Memory(recall=10)` and `tools=["Tasks.all"]`, `remember` stores a note, and `notes` lists them.
 - `features/tasks/__init__.py` passes `Helper` to `Feature(Tasks, Helper)` so the engine serves its routes.

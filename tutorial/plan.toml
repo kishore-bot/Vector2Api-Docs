@@ -22,7 +22,7 @@ title = "Install and start"
 guides = ["start", "tools"]
 goal = '''
 The app that `vector2 new todo` makes. Its files are there already (app so far): change none of them, write only `text.md`.
-Say that nothing is published yet: the reader needs a folder `dist` with the wheels, made from the repository of Vector2API, on Linux or WSL with Python 3.15 and uv. `vector2 new todo --from dist` makes the folder `todo` with its own `.venv`; then `cd todo` and `source .venv/bin/activate`.
+The reader installs `vector2api==2.0.0b1` from PyPI into a `.venv`, on Linux or WSL with Python 3.15 and uv. `vector2 new todo` makes the folder `todo` with its own `.venv`; then `cd todo` and `source .venv/bin/activate`.
 Explain `app.py`, `features/greetings/unit.py` (`@unit`, `@query(public=True)`), `vector.toml` with `http_tcp = true`, and why `curl` has `-k`.
 '''
 
@@ -170,5 +170,5 @@ goal = '''
 The fixed tokens go: in `app.py` it is again `App(tasks)`. `vector.toml`: the module `"login"` is added in both lists; `[login]` with `sign_up = true`, `tenant = "home"`, `permissions = ["tasks:read", "tasks:write"]`; `[flavors.release.server]` with `cert = "certs/server.pem"` and `key = "certs/server.key"`; `[flavors.release.db] name = "todo_release.db"`.
 `test_tasks.py` stays as it is.
 Say: people sign up at POST /auth/sign-up and log in at POST /auth/login; the answer holds `access_token`, which is sent as before. In `release` the login needs its own signing key: `vector2 secrets init --flavor release`, then `vector2 secrets set login.key --flavor release` with the value that `openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -outform DER | base64 -w0` prints. A real certificate goes into `certs/`. `vector2 migrate --flavor release` makes the tables, `vector2 run` serves in the flavor `release`.
-For the container: `vector2 new container` writes `Containerfile` and `.dockerignore`, the Linux wheels go into `wheels/`, then `podman build -t todo .`. In a container the database belongs into `/data`.
+For the container: `vector2 new container` writes `Containerfile` and `.dockerignore`, then `podman build -t todo .`. In a container the database belongs into `/data`.
 '''

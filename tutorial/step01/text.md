@@ -4,8 +4,9 @@ A todo app that answers one question: is the feature ready? The first step only 
 
 ## How it works
 
-- `vector2 new todo --from dist` makes the folder `todo` with its own `.venv`; nothing is published yet, so the wheels come from `dist`.
-- `cd todo` and `source .venv/bin/activate` put the engine on the path.
+- Install the engine first: `uv venv --python 3.15`, then `uv pip install "vector2api==2.0.0b1"` and `source .venv/bin/activate`. The tutorial runs on Linux or WSL.
+- `vector2 new todo` makes the folder `todo` with its own `.venv` and puts the engine into it.
+- `cd todo` and `source .venv/bin/activate` put the engine of the app on the path.
 - `vector2 check` imports `app.py`, prints the routes and checks every flavor.
 - `app.py` holds only `app = App(tasks)` and its imports.
 - `features/greetings/unit.py` marks `Tasks` with `@unit` and `status` with `@query(public=True)`, so anyone may call `/greetings/status`.

@@ -17,12 +17,12 @@ openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -outform DER | ba
 
 ## How it works
 
-- `app.py` has no `tokens=` any more. The module `login` says who calls, so no route and no `allow=` changes.
+- `app.py` has no `tokens=` any more. The module `login` (`vector2 install login`) says who calls, so no route and no `allow=` changes.
 - `[login] sign_up = true` lets anybody make an account in the tenant `home`, with the two permissions. The answer holds an `access_token`, which is sent as before, and a `refresh_token` for a new one.
 - `[flavors.release.…]` changes single settings for `release` only: the certificate and the database.
 - `vector2 secrets init` makes the key that seals the secrets of `release`. Keep a copy of `.vector/keys/release.key` in a safe place, and never commit it. `secrets.toml` holds only sealed values.
 - `vector2 migrate --flavor release` makes the tables. `vector2 run` serves in `release`; it does not start when the database is behind.
-- `vector2 new container` writes a `Containerfile`. Put the Linux wheels into `wheels/`, then run `podman build -t todo .`. In a container the database belongs into `/data`: see [the container guide](container.md).
+- `vector2 new container` writes a `Containerfile`. Then run `podman build -t todo .`: the engine comes from PyPI, and each module from its release. In a container the database belongs into `/data`: see [the container guide](container.md).
 
 ## If it does not work
 

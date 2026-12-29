@@ -4,7 +4,7 @@ After a task is finished, a background job writes a notice. The client does not 
 
 ## How it works
 
-- `vector.toml` adds `"jobs"` to `use` and sets `[jobs] poll = "200ms"`.
+- `vector2 install jobs` brings the module. `vector.toml` adds `"jobs"` to `use` and sets `[jobs] poll = "200ms"`.
 - `model.py` adds `class Notice(Model, tenant=True)` with `id`, `tenant_id` and `text`.
 - `dto.py` adds `NoticeOut` with `id` and `text`.
 - `repo.py` adds `notice` to write one notice and `notices` to read the newest 20 with `order=Notice.id.desc(), limit=20`.

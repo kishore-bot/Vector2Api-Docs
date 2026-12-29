@@ -1,6 +1,6 @@
 import { type Event, type Guide, LIMITS, type Question } from "../model/events";
 import { unknown } from "../../../core/names";
-import { allGuides, basics, context } from "./context";
+import { basics, context } from "./context";
 import { payload } from "./payload";
 import { DONE, messages, piece } from "./pieces";
 import { type Provider, provider } from "./provider";
@@ -169,7 +169,7 @@ async function answer(
     }
     if (!said) return;
     const note = made.length
-      ? `\n\nPlease check: ${made.map((name) => "`" + name + "`").join(", ")} is not in the guides of 2.0.`
+      ? `\n\nPlease check: ${made.map((name) => "`" + name + "`").join(", ")} is not part of 2.0.`
       : "";
     // No sign of an end: the line to the provider was cut.
     on({ type: "done", text: said.text + note, guides: said.guides, cut: said.end !== "complete" });
@@ -185,7 +185,7 @@ async function answer(
 type Said = { text: string; end?: "complete" | "cut" | "refused"; guides: Guide[]; checked: boolean };
 
 /** The agent has checked its own answer; a cut one has half names. */
-const invented = (said: Said) => (said.checked || said.end !== "complete" ? [] : unknown(said.text, allGuides()));
+const invented = (said: Said) => (said.checked || said.end !== "complete" ? [] : unknown(said.text));
 
 /** One call to the provider. Undefined: `on` was told the error. */
 async function round(

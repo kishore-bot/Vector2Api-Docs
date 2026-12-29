@@ -9,14 +9,10 @@ const pageOf = (section: Section) => section.url.split("#")[0];
 /** Every answer gets these: how an app, a route, a table and a database function look. */
 const BASICS = ["start.html#a-first-app-by-hand", "handlers.html#units-and-paths", "database.html#a-model", "database.html#functions"];
 let guides: Section[] | undefined;
-let text = "";
 
 /** The basics that `found` does not hold already. */
 export const basics = (found: Section[]): Section[] =>
   (guides ?? []).filter((one) => BASICS.includes(one.url) && !found.some((other) => other.url === one.url));
-
-/** All guides as one text, to look a name up. */
-export const allGuides = () => (text ||= (guides ?? []).map((one) => one.body).join("\n"));
 
 /** The sections of the guides that go to the provider with a question. */
 export async function context(

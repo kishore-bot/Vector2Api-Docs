@@ -135,7 +135,7 @@ test("a made-up name is corrected once, and never a third time", async () => {
   clock += 120_000;
   const twice = await events(await POST(question()));
   expect(calls).toHaveLength(4);
-  expect((twice.at(-1) as { text: string }).text).toEndWith("`SlowRouter` is not in the guides of 2.0.");
+  expect((twice.at(-1) as { text: string }).text).toEndWith("`SlowRouter` is not part of 2.0.");
 });
 
 test("every question brings the basics, and a follow-up finds what the talk is about", async () => {

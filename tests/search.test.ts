@@ -134,10 +134,12 @@ test("Ask Vecto finds the guide of everyday questions and of follow-ups", async 
 
 test("names that no guide knows", async () => {
   const { unknown } = await import("../src/core/names");
-  const guides = "from vector2 import App, unit\nfrom vector2.db import find";
   const block = (code: string) => "x\n```python\n" + code + "\n```";
-  expect(unknown(block("from vector2 import (\n    App,  # the app\n    Router as R,\n)\nfrom vector2.db import find"), guides)).toEqual(["Router"]);
-  expect(unknown(block("from vector2.magic import find"), guides)).toEqual(["vector2.magic"]);
+  expect(unknown(block("from vector2 import (\n    App,  # the app\n    Router as R,\n)\nfrom vector2.db import find\nfrom vector2 import db"))).toEqual(["Router"]);
+  expect(unknown(block("from vector2 import Unit, find"))).toEqual(["Unit", "find from vector2 (import it from vector2.db)"]);
+  expect(unknown(block("from vector2.magic import find"))).toEqual(["vector2.magic"]);
   // Only code counts, and only what comes from us.
-  expect(unknown("from vector2 import Router\n" + block("from fastapi import Router"), guides)).toEqual([]);
+  expect(unknown("from vector2 import Router\n" + block("from fastapi import Router"))).toEqual([]);
+  // The guides themselves are the proof that the list is whole.
+  for (const one of sections) expect([one.url, unknown(one.body)]).toEqual([one.url, []]);
 });

@@ -8,6 +8,11 @@ http_tcp = true
 [shape]
 kind = "modular"
 
-# testing never opens in release. In dev this list stands in for [modules] use.
+# Only in dev. There this list stands in for [modules] use.
 [flavors.dev.modules]
-use = ["testing"]
+use = ["testing", "pulse"]
+
+# The tab App of Vector Studio and `vector2 pulse`. 1 keeps every request.
+[flavors.dev.pulse]
+enabled = true
+sample_every = 1

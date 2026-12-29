@@ -22,7 +22,7 @@ title = "Install and start"
 guides = ["start", "tools"]
 goal = '''
 The app that `vector2 new todo` makes. Its files are there already (app so far): change none of them, write only `text.md`.
-The reader installs `vector2api==2.0.0b1` from PyPI into a `.venv`, on Linux or WSL with Python 3.15 and uv. `vector2 new todo` makes the folder `todo` with its own `.venv`; then `cd todo` and `source .venv/bin/activate`.
+The reader installs `vector2api==2.0.0b2` from PyPI into a `.venv`, on Linux or WSL with Python 3.15 and uv. `vector2 new todo` makes the folder `todo` with its own `.venv`; then `cd todo` and `source .venv/bin/activate`.
 Explain `app.py`, `features/greetings/unit.py` (`@unit`, `@query(public=True)`), `vector.toml` with `http_tcp = true`, and why `curl` has `-k`.
 '''
 

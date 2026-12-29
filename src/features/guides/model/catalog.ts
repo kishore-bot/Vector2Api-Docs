@@ -146,6 +146,7 @@ export const groups: Record<string, Item[]> = {
     ["fuzz", "Fuzz tests", Stethoscope],
     ["format", "Format", PencilRuler],
     ["doctor", "Doctor & audit", Stethoscope],
+    ["report", "Report a failure", Flag],
     ["logs", "Logs", ScrollText],
     ["profiler", "Profiler", Gauge],
     ["dashboard", "Dashboard", Activity],

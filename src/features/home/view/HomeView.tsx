@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { paths, steps } from "../model/home";
 import { Crystal, Blueprint } from "./art";
+const REPO = "https://github.com/kishore-bot/Vector2Api/blob/release/";
 /** `chart` and `demo` belong to other features: the app puts them in. */
 export function HomeView({
   snippets,
@@ -128,6 +129,27 @@ export function HomeView({
           </a>
         )}
       </div>
+      <section className="bench" id="code-signing">
+        <h2>Code signing policy</h2>
+        <p>
+          Free code signing provided by{" "}
+          <a href="https://about.signpath.io">SignPath.io</a>, certificate by{" "}
+          <a href="https://signpath.org">SignPath Foundation</a>. We are
+          applying for it: no release is signed yet.
+        </p>
+        <p>
+          Authors, reviewers and approvers:{" "}
+          <a href="https://github.com/kishore-bot">kishore-bot</a>
+        </p>
+        <div className="endlinks">
+          <a href={REPO + "CODE_SIGNING.md"}>
+            Read the whole policy <ArrowRight />
+          </a>
+          <a href={REPO + "PRIVACY.md"}>
+            Privacy policy <ArrowRight />
+          </a>
+        </div>
+      </section>
     </>
   );
 }

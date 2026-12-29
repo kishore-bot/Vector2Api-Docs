@@ -509,6 +509,13 @@
 .endlinks a:hover {
   text-decoration: underline;
 }
+#code-signing {
+  margin-top: 64px;
+}
+#code-signing p a {
+  color: var(--purple);
+  text-decoration: underline;
+}
 .reading {
   position: fixed;
   top: calc(var(--height) - 1px);

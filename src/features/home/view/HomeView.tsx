@@ -130,12 +130,10 @@ export function HomeView({
         )}
       </div>
       <section className="bench" id="code-signing">
-        <h2>Code signing policy</h2>
+        <h2>Code signing</h2>
         <p>
-          Free code signing provided by{" "}
-          <a href="https://about.signpath.io">SignPath.io</a>, certificate by{" "}
-          <a href="https://signpath.org">SignPath Foundation</a>. We are
-          applying for it: no release is signed yet.
+          The Windows files are not signed yet, so Windows may warn about them.
+          Every release is built by GitHub Actions from public code.
         </p>
         <p>
           Authors, reviewers and approvers:{" "}

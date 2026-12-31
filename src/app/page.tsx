@@ -3,6 +3,7 @@ import { early } from "../features/preferences/model/preferences";
 import type { Page } from "../features/guides/model/catalog";
 import { PreferencesView } from "../features/preferences/view/PreferencesView";
 import { SearchView } from "../features/search/view/SearchView";
+import { Backdrop } from "./shell/Backdrop";
 import { Header } from "./shell/Header";
 import { Nav } from "./shell/Nav";
 import { Workbench } from "./shell/Workbench";
@@ -28,6 +29,12 @@ export function PageView({
         <title>{page.title + " | Vector2API 2.0"}</title>
         <link rel="icon" href="logo.svg" />
         <script dangerouslySetInnerHTML={{ __html: early }} />
+        {/* Only Chromium bends what lies behind a pane; the others blur it. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "if(navigator.userAgentData)document.documentElement.classList.add('lens')",
+          }}
+        />
         <link rel="stylesheet" href="style.css" />
         <link rel="stylesheet" href="workspace.css" />
         <link rel="stylesheet" href="assistant.css" />
@@ -44,6 +51,7 @@ export function PageView({
         <a className="skip" href="#main">
           Skip to content
         </a>
+        <Backdrop />
         <Header id={page.id} />
         <div className="shell">
           <Nav page={page} pages={pages} />

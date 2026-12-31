@@ -1,23 +1,25 @@
 /* Black, white and greys. State is shown by fill, line, weight and words, never by colour. */
-@font-face { font-family: Doto; src: url(doto.woff2); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: Hanken; src: url(hanken.woff2); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: Mono; src: url(jetbrains-mono.woff2); font-weight: 100 800; font-display: swap; }
 :root {
   color-scheme: dark;
   --bg: #000;
-  --solid: #0d0d0d;
-  --raise: #1a1a1a;
-  --line: #2e2e2e;
+  --solid: #111;
+  --raise: #1f1f1f;
+  --line: #2c2c2c;
   --edge: #767676;
   --text: #ededed;
   --soft: #c6c6c6;
   --muted: #a3a3a3;
-  --dot: #2a2a2a;
-  --bead: #7a7a7a;
-  --shine: #ffffff38;
-  --height: 64px;
+  /* Glass: the pane, its lit edge, a chosen pill on it and a hollow in it. */
+  --pane: linear-gradient(145deg, #ffffff2b, #ffffff0f 38%, #ffffff0a 62%, #ffffff1c);
+  --veil: #0a0a0a66;
+  --rim: inset 0 1px 0 #ffffff8c, inset 1px 0 0 #ffffff2e, inset -1px 0 0 #ffffff24, inset 0 -1px 0 #ffffff38;
+  --drop: 0 18px 50px #0009;
+  --pill: #ffffff30;
+  --well: #0000004d;
+  --height: 84px;
   --sans: Hanken, system-ui, sans-serif;
-  --display: Doto, Mono, monospace;
 }
 .light {
   color-scheme: light;
@@ -29,16 +31,19 @@
   --text: #0a0a0a;
   --soft: #333;
   --muted: #555;
-  --dot: #d4d4d4;
-  --bead: #8a8a8a;
-  --shine: #ffffffd0;
+  --pane: linear-gradient(145deg, #ffffffb8, #ffffff66 40%, #ffffff52 62%, #ffffff9c);
+  --veil: #ffffff59;
+  --rim: inset 0 1px 0 #fff, inset 1px 0 0 #ffffffc4, inset -1px 0 0 #ffffffa8, inset 0 -1px 0 #ffffffb8, 0 0 0 1px #00000014;
+  --drop: 0 18px 50px #00000026;
+  --pill: #ffffffd9;
+  --well: #0000000f;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: calc(var(--height) + 16px); }
 [hidden] { display: none !important; }
 body, h1, h2, h3, h4, p, pre, figure { margin: 0; }
 body {
-  background: var(--bg) radial-gradient(var(--dot) 1px, transparent 1.5px) 0 0 / 22px 22px;
+  background: var(--bg);
   color: var(--text);
   font: 16px/1.55 var(--sans);
 }
@@ -59,7 +64,7 @@ button:disabled { cursor: default; }
 ::placeholder { color: var(--muted); opacity: 1; }
 svg { width: 18px; height: 18px; flex: none; stroke-width: 1.75; }
 :focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
-h1, h2, h3, h4 { line-height: 1.2; letter-spacing: -0.01em; }
+h1, h2, h3, h4 { line-height: 1.2; letter-spacing: -0.02em; }
 code { font-family: Mono, monospace; }
 .skip { position: fixed; left: -500px; z-index: 9; padding: 12px; background: var(--solid); }
 .skip:focus { left: 16px; top: 8px; }
@@ -73,6 +78,9 @@ code { font-family: Mono, monospace; }
   font-weight: 650;
   text-decoration: none;
 }
+.glass-button, .controls button:not(.primary-button) { border-color: transparent; background: var(--pill); box-shadow: var(--rim); }
+.glass-button { display: inline-flex; align-items: center; min-height: 42px; padding: 0 20px; border-radius: 99px; font-weight: 650; text-decoration: none; }
+.glass-button:hover { filter: brightness(1.15); }
 .primary-button, #demo button {
   display: inline-flex;
   align-items: center;
@@ -80,7 +88,8 @@ code { font-family: Mono, monospace; }
   border-color: var(--text);
   color: var(--bg);
 }
-.controls button:not(.primary-button):hover, #look:hover, #workbench .retry:hover:enabled { background: var(--raise); }
+.controls button:not(.primary-button):hover { filter: brightness(1.2); }
+#look:hover, #workbench .retry:hover:enabled { background: var(--raise); }
 .primary-button:hover, #demo button:hover { outline: 1px solid var(--text); outline-offset: 2px; }
 
 /* A guide */
@@ -91,7 +100,6 @@ main { flex: 1; min-width: 0; }
   flex: 1;
   max-width: 812px;
   padding: 8px 26px;
-  background: var(--bg);
 }
 .crumb { font-size: 14px; color: var(--muted); }
 article { font-size: 17.5px; line-height: 1.68; overflow-wrap: anywhere; }
@@ -99,9 +107,8 @@ article { font-size: 17.5px; line-height: 1.68; overflow-wrap: anywhere; }
 article :is(h1, h2, h3, h4) { scroll-margin-top: 90px; margin: 1.8em 0 0.6em; font-weight: 750; }
 article h1 {
   margin-top: 0.45em;
-  font: 800 2.5em/1.12 var(--display);
-  font-variation-settings: "ROND" 100;
-  letter-spacing: 0;
+  font: 700 2.7em/1.08 var(--sans);
+  letter-spacing: -0.035em;
 }
 article h2 { font-size: 1.55em; padding-top: 1.1em; border-top: 1px solid var(--line); }
 article h3 { font-size: 1.25em; }
@@ -132,7 +139,7 @@ article img { max-width: 100%; height: auto; border: 1px solid var(--line); bord
 .light .diagram > svg { filter: grayscale(1); }
 
 /* Code. Its bar stays in sight, and the lines pass under it. */
-.code { margin: 22px 0; border: 1px solid var(--line); border-radius: 10px; background: var(--solid); overflow: clip; }
+.code { margin: 22px 0; border: 1px solid var(--line); border-radius: 18px; background: var(--solid); overflow: clip; }
 .code .bar {
   position: sticky;
   top: var(--height);
@@ -141,8 +148,7 @@ article img { max-width: 100%; height: auto; border: 1px solid var(--line); bord
   align-items: center;
   gap: 14px;
   padding: 6px 14px;
-  border-bottom: 1px solid var(--line);
-  background: var(--raise);
+  background: var(--solid);
   font-size: 13.5px;
   color: var(--muted);
 }

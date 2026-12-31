@@ -4,7 +4,7 @@ import type { Page } from "../../features/guides/model/catalog";
 /** The menu with all pages. */
 export function Nav({ page, pages }: { page: Page; pages: Page[] }) {
   return (
-    <aside id="nav">
+    <aside id="nav" className="glass">
       <button className="mobile close" aria-label="Close navigation">
         <X />
       </button>

@@ -1,34 +1,41 @@
 import { flow, type Quickstart } from "../model/home";
-import { screen } from "../model/matrix";
 
-/** The request on a screen of dots. Complete without any script. */
+/** One request on its way through the engine, in a pane of glass. Complete without any script. */
 export function Display({ start }: { start: Quickstart }) {
-  const { parts, status, width, height } = screen(start);
-  const told = `${start.method} ${start.path} answers ${start.status} with ${start.body}`;
+  const last = flow.length - 1;
   return (
-    <div className="display">
-      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={told}>
-        <pattern id="raster" width="1" height="1" patternUnits="userSpaceOnUse">
-          <circle cx=".5" cy=".5" r=".22" />
-        </pattern>
-        <rect width={width} height={height} fill="url(#raster)" />
-        {parts.map((dots, i) => (
-          <path key={i} data-part={i} d={dots} />
-        ))}
-        <path className="status" data-part={parts.length - 1} d={status} />
-      </svg>
+    <div className="display glass">
       <ol className="flow" aria-label="The way of the request">
         {flow.map(({ name }, i) => (
           <li key={name}>
-            <button type="button" data-step={i} aria-current={i === flow.length - 1 ? "step" : undefined}>
+            <button type="button" data-step={i} aria-current={i === last ? "step" : undefined}>
               {name}
             </button>
           </li>
         ))}
       </ol>
+      <div className="wire">
+        <p className="asked" data-part={0}>
+          <b>{start.method}</b> {start.path}
+        </p>
+        <dl>
+          {flow.map(({ name, finds }, i) =>
+            finds ? (
+              <div key={name} data-part={i}>
+                <dt>{name}</dt>
+                <dd>{finds}</dd>
+              </div>
+            ) : null,
+          )}
+        </dl>
+        <p className="answered" data-part={last}>
+          <b>{start.status}</b>
+          <code>{start.body}</code>
+        </p>
+      </div>
       <div className="told" aria-live="polite">
         {flow.map(({ name, text }, i) => (
-          <p key={name} data-text={i} hidden={i !== flow.length - 1}>
+          <p key={name} data-text={i} hidden={i !== last}>
             {text}
           </p>
         ))}

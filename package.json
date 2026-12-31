@@ -17,7 +17,6 @@
     "@codemirror/legacy-modes": "^6.5.5",
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.5",
-    "@fontsource-variable/doto": "6.0.1",
     "@fontsource-variable/hanken-grotesk": "6.0.2",
     "@fontsource-variable/jetbrains-mono": "latest",
     "@lezer/highlight": "1.2.5",

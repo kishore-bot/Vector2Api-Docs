@@ -19,26 +19,28 @@ export function HomeView({
       <section className="intro">
         <div className="pitch">
           <h1>
-            Typed Python
+            Typed Python.
             <br />
-            Rust engine
+            Rust engine.
           </h1>
           <p>
             Vector2API 2.0 is an API framework: you write typed Python classes, and the engine
             routes the calls, checks the input and writes the answers.
           </p>
-          <div className="install">
-            <div dangerouslySetInnerHTML={{ __html: install }} />
-            <small>Python 3.15 on Linux or Windows, x86-64. This is a test version.</small>
-          </div>
           <p className="links">
             <a className="primary-button" href="start.html">
               Quickstart
             </a>
-            <a href="reference.html">API reference</a>
+            <a className="glass-button" href="reference.html">
+              API reference
+            </a>
           </p>
         </div>
         <Display start={start} />
+        <div className="install">
+          <div dangerouslySetInnerHTML={{ __html: install }} />
+          <small>Python 3.15 on Linux or Windows, x86-64. This is a test version.</small>
+        </div>
       </section>
       <section className="request">
         <div>
@@ -56,7 +58,7 @@ export function HomeView({
         <div className="source" dangerouslySetInnerHTML={{ __html: app }} />
       </section>
       <section className="next">
-        <div className="tutorial">
+        <div className="tutorial glass">
           <h2>
             <a href="tutorial-01.html">Build a todo app</a>
           </h2>

@@ -21,11 +21,9 @@ import { PageView } from "./page";
 const OUT = "dist/";
 const FONTS = "node_modules/@fontsource-variable/";
 const copies = {
-  "doto.woff2": FONTS + "doto/files/doto-latin-full-normal.woff2",
   "hanken.woff2": FONTS + "hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2",
   "jetbrains-mono.woff2":
     FONTS + "jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2",
-  "doto-license.txt": FONTS + "doto/LICENSE",
   "hanken-license.txt": FONTS + "hanken-grotesk/LICENSE",
   "mono-license.txt": FONTS + "jetbrains-mono/LICENSE",
   "icons-license.txt": "node_modules/lucide-react/LICENSE",
@@ -54,10 +52,9 @@ async function assets() {
   await Bun.write(
     OUT + "logo.svg",
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><style>path{stroke:#000}' +
-      '@media(prefers-color-scheme:dark){path{stroke:#fff}}</style>' +
-      '<path stroke-width="4.4" stroke-linecap="round" d="' +
-      mark +
-      '"/></svg>',
+      "@media(prefers-color-scheme:dark){path{stroke:#fff}}</style>" +
+      `<g fill="none" stroke-width="${mark.width}" stroke-linecap="round">` +
+      `<path opacity=".5" d="${mark.right}"/><path opacity=".85" d="${mark.left}"/></g></svg>`,
   );
   const browser = ["client", "editor", "graphs"];
   await bundle({

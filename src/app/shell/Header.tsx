@@ -14,7 +14,7 @@ export function Header({ id }: { id: string }) {
   const selected = links.some(([url]) => url === id) ? id : "index";
   return (
     <header>
-      <div className="head">
+      <div className="head glass">
         <button
           className="mobile menu"
           aria-label="Open navigation"
@@ -25,7 +25,8 @@ export function Header({ id }: { id: string }) {
         </button>
         <a className="brand" href="index.html">
           <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d={mark} />
+            <path d={mark.right} strokeWidth={mark.width} />
+            <path d={mark.left} strokeWidth={mark.width} />
           </svg>
           Vector2API <small>2.0</small>
         </a>

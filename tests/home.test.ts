@@ -1,9 +1,8 @@
-// The home page: what it takes from the first guide, the dot display and its steps.
+// The home page: what it takes from the first guide, the display and its steps.
 import { expect, test } from "bun:test";
 import { renderToStaticMarkup as html } from "react-dom/server";
 import { read } from "../src/features/guides/model/content";
 import { flow, quickstart } from "../src/features/home/model/home";
-import { screen } from "../src/features/home/model/matrix";
 import { HomeView } from "../src/features/home/view/HomeView";
 import { DisplayViewModel } from "../src/features/home/viewmodel/display";
 
@@ -20,15 +19,8 @@ test("a first guide without the request stops the build", () => {
   expect(() => quickstart("# Start\n")).toThrow("start.md");
 });
 
-test("the screen has one part for each step, and no line too wide for a phone", () => {
-  const drawn = screen(real);
-  expect(drawn.parts.length).toBe(flow.length);
-  expect(drawn.width).toBeLessThanOrEqual(100);
-  expect(drawn.parts.every((dots) => dots.startsWith("M"))).toBe(true);
-});
-
-test("a character without dots is an error, not a hole", () => {
-  expect(() => screen({ ...real, path: "/§" })).toThrow("§");
+test("each step but the first and the last says what it finds", () => {
+  expect(flow.map((step) => Boolean(step.finds))).toEqual([false, true, true, true, true, false]);
 });
 
 function player() {

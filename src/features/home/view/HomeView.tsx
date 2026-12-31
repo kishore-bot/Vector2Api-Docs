@@ -103,6 +103,18 @@ export function HomeView({
           )}
         </ul>
       </section>
+      <section className="more" id="team">
+        <h2>The Team CodeX</h2>
+        <p>We make Vector2API. The code is public, and you can write to us.</p>
+        <p className="links">
+          <a className="glass-button" href="about.html">
+            About us
+          </a>
+          <a className="glass-button" href="contact.html">
+            Contact us
+          </a>
+        </p>
+      </section>
       <section className="more" id="code-signing">
         <h2>Code signing</h2>
         <p>

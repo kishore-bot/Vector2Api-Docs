@@ -112,6 +112,10 @@ export const groups: Record<string, Item[]> = {
     ["ask_ai", "Ask Vecto"],
     ["docs_mcp", "Docs MCP server"],
   ],
+  "The Team CodeX": [
+    ["about", "About us"],
+    ["contact", "Contact us"],
+  ],
 };
 export type Page = { id: string; title: string; group: string };
 

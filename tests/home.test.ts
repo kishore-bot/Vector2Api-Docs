@@ -63,7 +63,7 @@ test("with reduced motion, sending shows the whole way at once", () => {
 
 test("the home page says what it is, how to install it and what the request answers", () => {
   const page = html(HomeView({ start: real, snippets: ["INSTALL", "APP"], tutorial: [["tutorial-01", "A first route"]] }));
-  for (const needed of ["<h1>", "INSTALL", "APP", "/greetings/hello", "tutorial-01.html", "handlers.html", "modules.html", "studio.html", "performance.html", 'id="code-signing"', "CODE_SIGNING.md", "PRIVACY.md"])
+  for (const needed of ["<h1>", "INSTALL", "APP", "/greetings/hello", "tutorial-01.html", "handlers.html", "modules.html", "studio.html", "performance.html", "about.html", "contact.html", 'id="code-signing"', "CODE_SIGNING.md", "PRIVACY.md"])
     expect(page).toContain(needed);
 });
 

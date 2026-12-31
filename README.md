@@ -1,6 +1,12 @@
+<p align="center"><a href="https://vector2api-docs.vercel.app"><img src="docs/screenshots/hero.svg" alt="Vector2API 2.0. Typed Python. Rust engine." width="100%"></a></p>
+
 # Vector2API 2.0 documentation
 
 Open `dist/index.html` directly for the built snapshot. Fonts and search are local. Search uses Ctrl+K or Command+K.
+
+| Dark | Light |
+| --- | --- |
+| ![The start page, dark](docs/screenshots/desktop.png) | ![The start page, light](docs/screenshots/light.png) |
 
 ## Build with Bun
 

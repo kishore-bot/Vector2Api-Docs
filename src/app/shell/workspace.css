@@ -1,20 +1,6 @@
 /* The frame: header, menu, contents, dialogs. They are panes of glass that float; what
    one reads lies under them, never on them. */
 .glass { background: var(--solid); border: 1px solid var(--line); }
-.wall { position: absolute; top: 0; left: 0; z-index: -1; width: 100%; height: max(1150px, 100vw); pointer-events: none; }
-.wall { mask: linear-gradient(#000 62%, transparent); }
-.shade0 { stop-color: #1b1b1b; }
-.shade1 { stop-color: #5d5d5d; }
-.shade2 { stop-color: #e8e8e8; }
-.shade3 { stop-color: #3a3a3a; }
-.shade4 { stop-color: #0d0d0d; }
-.light .shade0 { stop-color: #dcdcdc; }
-.light .shade1 { stop-color: #b4b4b4; }
-.light .shade2 { stop-color: #fff; }
-.light .shade3 { stop-color: #bdbdbd; }
-.light .shade4 { stop-color: #a3a3a3; }
-.document .wall { opacity: 0.22; }
-
 header { position: sticky; top: 12px; z-index: 5; height: 60px; margin: 12px 16px; pointer-events: none; }
 .head { display: flex; align-items: center; gap: 8px; height: 100%; max-width: 1240px; margin: auto; padding: 0 12px 0 20px; border-radius: 99px; pointer-events: auto; }
 .brand { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; text-decoration: none; white-space: nowrap; }
@@ -115,9 +101,6 @@ dialog button { min-width: 32px; min-height: 32px; border-radius: 99px; }
 #editor .cm-scroller { font-family: Mono, monospace; line-height: 1.65; }
 #editor .cm-content { padding: 14px 0; }
 
-@media (prefers-reduced-motion: no-preference) {
-  dialog[open] { animation: arrive 0.2s ease-out; }
-}
 /* Glass: only where the browser can do it and the reader has not asked for solid surfaces.
    A veil keeps words readable, the blur softens what lies behind, the rim is the light on
    the edge, and in Chromium the filter `lens` bends the picture at the edge. */
@@ -125,18 +108,16 @@ dialog button { min-width: 32px; min-height: 32px; border-radius: 99px; }
   @media (prefers-reduced-transparency: no-preference) and (forced-colors: none) {
     :root:not(.solid) :is(.glass, dialog, .code .bar) {
       background: var(--pane), var(--veil);
-      backdrop-filter: blur(12px) brightness(1.08);
+      backdrop-filter: blur(9px) brightness(var(--dim));
       border-color: transparent;
-      box-shadow: var(--rim), var(--drop);
+      box-shadow: var(--inner), var(--drop);
     }
-    :root.lens:not(.solid) .display.glass { backdrop-filter: url(#lens) blur(5px) brightness(1.08); }
-    :root.lens:not(.solid) .head.glass { backdrop-filter: url(#lens) blur(7px) brightness(1.08); }
+    :root.lens:not(.solid) .glass { backdrop-filter: var(--lens, blur(9px)) brightness(var(--dim)); }
     :root:not(.solid) .code .bar { background: color-mix(in srgb, var(--solid) 72%, transparent); box-shadow: none; }
     :root:not(.solid) :is(dialog, .open #nav) { background: var(--pane), color-mix(in srgb, var(--bg) 66%, transparent); backdrop-filter: blur(26px) brightness(1.1); }
     :root:not(.solid) :is(.chat, .studio, #results) { background: color-mix(in srgb, var(--bg) 60%, transparent); }
   }
 }
-.solid .wall { opacity: 0.12; }
 @media (forced-colors: active) {
   #nav [aria-current], .flow [aria-current], .primary-button, #results a:focus { outline: 2px solid Highlight; }
 }

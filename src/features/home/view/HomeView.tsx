@@ -19,9 +19,9 @@ export function HomeView({
       <section className="intro">
         <div className="pitch">
           <h1>
-            Typed Python.
+            <span>Typed Python.</span>
             <br />
-            Rust engine.
+            <span>Rust engine.</span>
           </h1>
           <p>
             Vector2API 2.0 is an API framework: you write typed Python classes, and the engine

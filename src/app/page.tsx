@@ -37,6 +37,7 @@ export function PageView({
         />
         <link rel="stylesheet" href="style.css" />
         <link rel="stylesheet" href="workspace.css" />
+        <link rel="stylesheet" href="motion.css" />
         <link rel="stylesheet" href="assistant.css" />
         {home && <link rel="stylesheet" href="home.css" />}
         {chart && (

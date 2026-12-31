@@ -30,6 +30,7 @@ const copies = {
   "style.css": "src/core/theme/style.css",
   "home.css": "src/features/home/view/home.css",
   "workspace.css": "src/app/shell/workspace.css",
+  "motion.css": "src/app/shell/motion.css",
   "assistant.css": "src/features/assistant/view/assistant.css",
   "plot.css": "src/features/performance/view/plot.css",
   "studio.png": "src/features/studio/view/studio.png",

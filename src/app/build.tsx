@@ -9,6 +9,7 @@ import { code } from "../features/guides/view/code";
 import { block } from "../features/guides/view/diagram";
 import { GuideView } from "../features/guides/view/GuideView";
 import { guide } from "../features/guides/viewmodel/guide";
+import { quickstart } from "../features/home/model/home";
 import { HomeView } from "../features/home/view/HomeView";
 import { ChartView } from "../features/performance/view/ChartView";
 import { symbols } from "../features/reference/model/symbols";
@@ -20,14 +21,16 @@ import { PageView } from "./page";
 const OUT = "dist/";
 const FONTS = "node_modules/@fontsource-variable/";
 const copies = {
-  "inter.woff2": FONTS + "inter/files/inter-latin-wght-normal.woff2",
+  "doto.woff2": FONTS + "doto/files/doto-latin-full-normal.woff2",
+  "hanken.woff2": FONTS + "hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2",
   "jetbrains-mono.woff2":
     FONTS + "jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2",
-  "inter-license.txt": FONTS + "inter/LICENSE",
+  "doto-license.txt": FONTS + "doto/LICENSE",
+  "hanken-license.txt": FONTS + "hanken-grotesk/LICENSE",
   "mono-license.txt": FONTS + "jetbrains-mono/LICENSE",
   "icons-license.txt": "node_modules/lucide-react/LICENSE",
   "style.css": "src/core/theme/style.css",
-  "design.css": "src/core/theme/design.css",
+  "home.css": "src/features/home/view/home.css",
   "workspace.css": "src/app/shell/workspace.css",
   "assistant.css": "src/features/assistant/view/assistant.css",
   "plot.css": "src/features/performance/view/plot.css",
@@ -50,7 +53,9 @@ async function assets() {
     await copyFile(from, OUT + name);
   await Bun.write(
     OUT + "logo.svg",
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#8999ff" d="' +
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><style>path{stroke:#000}' +
+      '@media(prefers-color-scheme:dark){path{stroke:#fff}}</style>' +
+      '<path stroke-width="4.4" stroke-linecap="round" d="' +
       mark +
       '"/></svg>',
   );
@@ -64,16 +69,14 @@ async function assets() {
   });
 }
 
-/** The home page: the example of the first guide, the chart and the demo. */
-async function home() {
-  const snippets = [
-    code(firstPython(await read("start")), "python"),
-    code("curl -k https://127.0.0.1:8443/greetings/hello", "bash"),
-    code(JSON.stringify({ message: "hello" }, null, 2), "json"),
-  ];
-  return (
-    <HomeView snippets={snippets} chart={<ChartView home />} demo={<DemoView />} />
-  );
+/** The home page: the install command and the first app of the first guide. */
+async function home(steps: { id: string; title: string }[]) {
+  const text = await read("start");
+  const start = quickstart(text);
+  const snippets = [code(start.install, "bash"), code(firstPython(text), "python")];
+  // The list is numbered by itself: the number in the title would stand twice.
+  const tutorial = steps.map(({ id, title }) => [id, title.replace(/^\d+\. /, "")]);
+  return <HomeView start={start} snippets={snippets} tutorial={tutorial} />;
 }
 
 /** What other features add below the article of a guide. */
@@ -105,9 +108,9 @@ async function build() {
     if (chart)
       made.article = made.article.replace("<h2", html(<ChartView />) + "<h2");
     const view = (
-      <PageView page={page} pages={pages} chart={isHome || chart}>
+      <PageView page={page} pages={pages} chart={chart}>
         {isHome ? (
-          await home()
+          await home(steps)
         ) : (
           <GuideView
             page={page}

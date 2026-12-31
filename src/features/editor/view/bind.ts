@@ -4,12 +4,12 @@ import { undo, isolateHistory } from "@codemirror/commands";
 import { python } from "@codemirror/lang-python";
 import { javascript } from "@codemirror/lang-javascript";
 import { json } from "@codemirror/lang-json";
-import { oneDark } from "@codemirror/theme-one-dark";
 import { StreamLanguage } from "@codemirror/language";
 import { toml } from "@codemirror/legacy-modes/mode/toml";
 import { shell } from "@codemirror/legacy-modes/mode/shell";
 import type { Extension } from "@codemirror/state";
 import { EditorViewModel } from "../viewmodel/editor";
+import { greys } from "./theme";
 
 const get = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.getElementById(id) as T;
@@ -31,7 +31,7 @@ export function bindEditor(model = new EditorViewModel()) {
     parent: box,
     extensions: [
       basicSetup,
-      oneDark,
+      greys,
       EditorView.lineWrapping,
       EditorView.contentAttributes.of({ "aria-label": "Code editor" }),
       mode.of(python()),

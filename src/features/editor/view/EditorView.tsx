@@ -28,7 +28,7 @@ export function EditorView() {
       <div className="foot">
         <span id="line">Ln 1, Col 1</span>
         <span role="status" id="notice">
-          Edit only · Code is never executed
+          Edit only. Code is never run.
         </span>
       </div>
     </section>

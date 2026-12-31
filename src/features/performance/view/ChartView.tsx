@@ -1,16 +1,12 @@
-import { ChartNoAxesColumn, ArrowUpRight } from "lucide-react";
 import { results } from "../model/measurements";
 import { chart } from "../viewmodel/chart";
 
 /** What stands there before the script runs. */
 const first = chart({ load: "1-32", work: "One task", metric: "rate" });
 
-export function ChartView({ home = false }: { home?: boolean }) {
+export function ChartView() {
   return (
     <section className="chart">
-      <div className="kicker">
-        <ChartNoAxesColumn /> Benchmark explorer
-      </div>
       <h2>Todo API performance</h2>
       <p>Vector2API 2.0 beside Go, Spring Boot and FastAPI</p>
       <div className="plot">
@@ -26,9 +22,9 @@ export function ChartView({ home = false }: { home?: boolean }) {
           <label>
             Server load
             <select id="load">
-              <option value="1-32">1 CPU · 32 clients</option>
-              <option value="4-32">4 CPUs · 32 clients</option>
-              <option value="1-1">1 CPU · 1 client</option>
+              <option value="1-32">1 CPU, 32 clients</option>
+              <option value="4-32">4 CPUs, 32 clients</option>
+              <option value="1-1">1 CPU, 1 client</option>
             </select>
           </label>
           <label>
@@ -41,7 +37,7 @@ export function ChartView({ home = false }: { home?: boolean }) {
           </label>
         </div>
         <div className="unit" aria-live="polite">
-          <span>Requests per second</span><strong>↑ Larger is better</strong>
+          <span>Requests per second</span><strong>Larger is better</strong>
         </div>
         <div id="bars">
           {first.rows.map((r) => (
@@ -63,12 +59,7 @@ export function ChartView({ home = false }: { home?: boolean }) {
         </div>
       </div>
       <div className="plotnote">
-        WSL2 · Median of three rounds · 29 Dec 2026{" "}
-        {home && (
-          <a href="performance.html">
-            Test conditions <ArrowUpRight />
-          </a>
-        )}
+        Measured in WSL2 on 29 Dec 2026. Each value is the median of three rounds.
       </div>
     </section>
   );

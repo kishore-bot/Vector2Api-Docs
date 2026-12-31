@@ -1,4 +1,3 @@
-import { ChevronRight } from "lucide-react";
 import { symbols } from "../model/symbols";
 export function ReferenceView() {
   return (
@@ -15,7 +14,6 @@ export function ReferenceView() {
           <code>{name}</code>
           <span>{desc}</span>
           <small>{group}</small>
-          <ChevronRight />
         </a>
       ))}
     </section>

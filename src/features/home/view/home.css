@@ -1,0 +1,98 @@
+/* The start page: what it is, how to get it, one request, then where to go. */
+.home { width: 100%; max-width: 1180px; margin: auto; padding: 0 28px 80px; }
+.home h2 { font-size: 24px; font-weight: 800; margin-bottom: 14px; }
+.home p { max-width: 36em; }
+
+.intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; padding: 40px 0 64px; }
+.intro h1 {
+  font: 850 clamp(38px, 5.2vw, 68px)/1.08 var(--display);
+  text-wrap: balance;
+  font-variation-settings: "ROND" 100;
+  letter-spacing: -0.01em;
+}
+.pitch > p { margin-top: 18px; font-size: 18px; color: var(--soft); }
+.links { display: flex; align-items: center; flex-wrap: wrap; gap: 24px; font-weight: 650; }
+.pitch > .links { margin-top: 22px; }
+.install { min-width: 0; margin-top: 22px; }
+.install .code { margin: 0 0 6px; }
+.install small { font-size: 13.5px; color: var(--muted); }
+
+.request { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 56px; align-items: start; }
+.request p { margin-bottom: 12px; color: var(--soft); }
+.request p a { color: var(--text); }
+.request code { font-size: 0.85em; }
+.source .code { margin: 0; }
+.display { position: relative; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--solid); }
+/* Large dots under the display: sharp beside it, soft through its glass. */
+.intro { position: relative; isolation: isolate; }
+.intro::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -40px -90px -10px 44%;
+  background: radial-gradient(circle, var(--bead) 6.5px, transparent 7px) 0 0 / 24px 24px;
+  mask: radial-gradient(closest-side, #000 72%, transparent);
+}
+.display svg { display: block; width: 100%; height: auto; max-width: 430px; margin: 0 auto 14px; }
+/* currentColor: a forced palette changes `color`, not the fill of a drawing. */
+.display svg { color: var(--text); }
+.display circle { fill: var(--dot); }
+.display path { fill: none; stroke: currentColor; stroke-width: 0.86; stroke-linecap: round; }
+.display path.status { stroke-width: 1.72; }
+.display path.unsent { visibility: hidden; }
+.flow { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.flow button { min-height: 32px; padding: 0 11px; border: 1px solid var(--line); border-radius: 99px; font-size: 14px; }
+.flow button:hover { border-color: var(--text); }
+.flow [aria-current] { background: var(--text); border-color: var(--text); color: var(--bg); font-weight: 750; }
+/* All texts lie in one cell, so the longest sets the height and nothing jumps. */
+.told { display: grid; margin: 12px 0; font-size: 14.5px; color: var(--soft); }
+.told p { grid-area: 1 / 1; }
+.told p[hidden] { display: block !important; visibility: hidden; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.controls [aria-disabled="true"] { border-style: dashed; color: var(--muted); cursor: default; }
+.controls button { min-height: 40px; padding: 0 16px; }
+
+.next { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 56px; margin-top: 80px; }
+.tutorial { padding-top: 20px; border-top: 3px solid var(--text); }
+.home .tutorial h2 { font-size: 34px; margin-bottom: 8px; }
+.tutorial ol { columns: 2; column-gap: 32px; margin: 18px 0 0; padding-left: 22px; }
+.tutorial li { break-inside: avoid; padding: 3px 0; color: var(--muted); }
+.tutorial li a { color: var(--text); text-decoration: none; }
+.tutorial li a:hover { text-decoration: underline; }
+.next dl { margin: 0; }
+.next dl div { padding: 20px 0; border-top: 1px solid var(--edge); }
+.next dt { font-size: 20px; font-weight: 800; }
+.next dd { margin: 4px 0 0; color: var(--soft); }
+
+.more { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--soft); }
+.more ul { margin: 0; padding: 0; list-style: none; }
+.more li { padding: 4px 0; }
+.more p + p { margin-top: 10px; }
+.more a { color: var(--text); }
+
+/* The dot grid stays beside and between the text, not behind it. */
+.pitch, .request > div, .tutorial, .next dl, .more > * { background: var(--bg); }
+.more { border-top: 0; }
+.more > h2 { padding-top: 14px; border-top: 1px solid var(--line); margin-bottom: 0; }
+.more > * { max-width: 46em; padding-bottom: 8px; }
+.more > p + p { margin-top: 0; }
+
+/* The newest line of the display wipes in, dot column after dot column. */
+@media (prefers-reduced-motion: no-preference) {
+  .display path:not(.unsent) { transition: clip-path 0.45s steps(24); clip-path: inset(-5% -5% -5% -5%); }
+  .display path.unsent { clip-path: inset(-5% 105% -5% -5%); transition: none; }
+}
+
+@media (max-width: 900px) {
+  .intro::before { inset: 46% -16px -10px 10%; }
+  .intro, .request, .next { grid-template-columns: minmax(0, 1fr); }
+  .intro { gap: 32px; padding: 32px 0 48px; }
+  .request { gap: 12px; }
+  .next { gap: 32px; margin-top: 48px; }
+}
+@media (max-width: 620px) {
+  .home { padding: 0 16px 56px; }
+  .tutorial ol { columns: 1; }
+  .display { padding: 12px; }
+  .controls button { padding: 0 12px; }
+}

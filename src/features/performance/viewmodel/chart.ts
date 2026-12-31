@@ -31,7 +31,7 @@ export function chart(choice: Choice) {
     work,
     works,
     unit: units[metric],
-    hint: metric === "rate" ? "↑ Larger is better" : "↓ Smaller is better",
+    hint: metric === "rate" ? "Larger is better" : "Smaller is better",
     rows: rows.map((r) => ({
       server: r.server,
       value: text(r[metric]),
@@ -40,8 +40,8 @@ export function chart(choice: Choice) {
     locksDiffer: rows.some((r) => r.server.includes("matching")),
     /** 2.0 against Go, also where it loses. */
     against:
-      `2.0: ${text(now[metric])} · Go: ${text(go[metric])} · ` +
-      (same ? "the same" : better ? "2.0 is better here" : "Go is better here"),
+      `2.0: ${text(now[metric])}. Go: ${text(go[metric])}. ` +
+      (same ? "The same." : better ? "2.0 is better here." : "Go is better here."),
   };
 }
 

@@ -3,13 +3,13 @@ import { endings, known } from "../model/languages";
 
 export class EditorViewModel {
   readonly language = state("python");
-  readonly notice = state("Edit only · Code is never executed");
+  readonly notice = state("Edit only. Code is never run.");
   readonly place = state("Ln 1, Col 1");
 
   /** Code comes in from a guide or from Vecto. */
   took(language: string) {
     this.language.value = known(language);
-    this.notice.value = "Review before use · Undo to restore";
+    this.notice.value = "Review before use. Undo restores your code.";
   }
   copied(done: boolean) {
     this.notice.value = done ? "Copied" : "Use Ctrl/Cmd+C";

@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { ArrowLeft, ArrowRight, ChevronRight } from "lucide-react";
 import type { Page } from "../model/catalog";
 import type { Guide } from "../viewmodel/guide";
 
@@ -24,23 +23,19 @@ export function GuideView({
       <div className="reading" />
       <div className="paper">
         <div className="crumb">
-          <a href="index.html">Docs</a>
-          <ChevronRight />
-          {page.group}
-          <ChevronRight />
-          {page.title}
+          <a href="index.html">Docs</a> / {page.group}
         </div>
         <article dangerouslySetInnerHTML={{ __html: guide.article }} />
         {children}
         <footer>
           <a href={link(prev)}>
-            <ArrowLeft />
+            <small>Previous</small>
             {prev.title}
           </a>
           {next && (
             <a href={link(next)}>
+              <small>Next</small>
               {next.title}
-              <ArrowRight />
             </a>
           )}
         </footer>

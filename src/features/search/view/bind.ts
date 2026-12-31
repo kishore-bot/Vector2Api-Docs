@@ -14,7 +14,8 @@ export function bindSearch(allowed: () => boolean) {
       ...hits.map((hit) => {
         const a = document.createElement("a");
         a.href = hit.url;
-        a.textContent = hit.title + (hit.section ? "  ›  " + hit.section : "");
+        a.textContent = hit.title;
+        if (hit.section) a.append(Object.assign(document.createElement("small"), { textContent: hit.section }));
         return a;
       }),
     );

@@ -1,10 +1,8 @@
-import { Play, Terminal } from "lucide-react";
+import { Play } from "lucide-react";
 export function DemoView() {
   return (
     <div className="sim">
-      <div className="simtitle">
-        <Terminal /> Vector Studio <small>Simulation</small>
-      </div>
+      <p className="simtitle">A simulation with local sample data. Nothing is sent.</p>
       <form id="demo">
         <label>
           Route

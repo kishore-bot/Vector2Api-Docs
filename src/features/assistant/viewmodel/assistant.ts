@@ -74,7 +74,7 @@ export class AssistantViewModel {
     try {
       const status = await this.service.status();
       this.provider.value = status?.ready
-        ? { state: "ready", name: status.label + " · " + status.model }
+        ? { state: "ready", name: status.label + ", " + status.model }
         : { state: "offline", name: "" };
     } catch {
       this.provider.value = { state: "offline", name: "" };

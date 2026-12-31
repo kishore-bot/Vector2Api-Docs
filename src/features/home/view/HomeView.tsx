@@ -1,152 +1,119 @@
 import { askAi } from "../../../core/features";
-import type { ReactNode } from "react";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  BookOpen,
-  ChevronRight,
-  Terminal,
-  Check,
-  FileCode,
-  Braces,
-  Workflow,
-} from "lucide-react";
-import { paths, steps } from "../model/home";
-import { Crystal, Blueprint } from "./art";
+import { paths, type Quickstart } from "../model/home";
+import { Display } from "./Display";
+
 const REPO = "https://github.com/kishore-bot/Vector2Api/blob/release/";
-/** `chart` and `demo` belong to other features: the app puts them in. */
+
+/** `snippets`: install and app.py as code blocks. `tutorial`: page and title of each step. */
 export function HomeView({
-  snippets,
-  chart,
-  demo,
+  start,
+  snippets: [install, app],
+  tutorial,
 }: {
+  start: Quickstart;
   snippets: string[];
-  chart: ReactNode;
-  demo: ReactNode;
+  tutorial: string[][];
 }) {
   return (
     <>
       <section className="intro">
-        <div className="scene">
-          <Crystal />
-        </div>
-        <div className="copy">
-          <div className="release">
-            <i /> v2.0 <b /> Developer preview
-          </div>
+        <div className="pitch">
           <h1>
-            Vector2API
+            Typed Python
             <br />
-            <span>Documentation</span>
+            Rust engine
           </h1>
           <p>
-            Build APIs in typed Python. A Rust engine handles routing,
-            validation and HTTP/3.
+            Vector2API 2.0 is an API framework: you write typed Python classes, and the engine
+            routes the calls, checks the input and writes the answers.
           </p>
-          <div className="ctas">
-            <a href="start.html">
-              Get started <ArrowRight />
-            </a>
-            <a href="reference.html">
-              <BookOpen /> API reference
-            </a>
+          <div className="install">
+            <div dangerouslySetInnerHTML={{ __html: install }} />
+            <small>Python 3.15 on Linux or Windows, x86-64. This is a test version.</small>
           </div>
+          <p className="links">
+            <a className="primary-button" href="start.html">
+              Quickstart
+            </a>
+            <a href="reference.html">API reference</a>
+          </p>
         </div>
+        <Display start={start} />
       </section>
-      <div className="paths">
-        {paths.map(([id, label, desc], i) => (
-          <a href={id + ".html"} key={id}>
-            <Blueprint kind={i} />
-            <div>
-              <h2>
-                {label} <ArrowUpRight />
-              </h2>
-              <p>{desc}</p>
-            </div>
-          </a>
-        ))}
-      </div>
-      {chart}
-      <section className="lab">
+      <section className="request">
         <div>
-          <div className="kicker">
-            <Workflow /> Request lifecycle
-          </div>
-          <h2>From Python to JSON</h2>
+          <h2>The app that answers it</h2>
           <p>
-            Follow one request through the quickstart app. Select a step to see
-            what changes.
+            The request above is the one of the quickstart. The class <code>Greetings</code> becomes
+            the path <code>/greetings</code>. The method <code>hello</code> becomes{" "}
+            <code>/greetings/hello</code> under it.
           </p>
-          <div className="steps">
-            {steps.map(({ title }, i) => (
-              <button type="button" key={title} data-step={i} aria-pressed={!i}>
-                <b>0{i + 1}</b>
-                {title}
-                <ChevronRight />
-              </button>
-            ))}
-          </div>
+          <p>
+            Save the code as <code>app.py</code> beside a <code>vector.toml</code>, then run{" "}
+            <code>vector2 dev</code>. <a href="start.html#a-first-app-by-hand">The whole first app</a>
+          </p>
         </div>
-        <div className="files">
-          {snippets.map((snippet, i) => (
-            <div key={i} hidden={i !== 0} data-file={i}>
-              <div className="filename">
-                {[<FileCode />, <Terminal />, <Braces />][i]}
-                {steps[i].file}
-                {i === 2 && (
-                  <em>
-                    <Check />
-                    200 OK
-                  </em>
-                )}
-              </div>
-              <div dangerouslySetInnerHTML={{ __html: snippet }} />
+        <div className="source" dangerouslySetInnerHTML={{ __html: app }} />
+      </section>
+      <section className="next">
+        <div className="tutorial">
+          <h2>
+            <a href="tutorial-01.html">Build a todo app</a>
+          </h2>
+          <p>{tutorial.length} steps, from an empty folder to a release. One app grows over all of them.</p>
+          <ol>
+            {tutorial.map(([id, title]) => (
+              <li key={id}>
+                <a href={id + ".html"}>{title}</a>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <dl>
+          {paths.map(([id, label, desc]) => (
+            <div key={id}>
+              <dt>
+                <a href={id + ".html"}>{label}</a>
+              </dt>
+              <dd>{desc}</dd>
             </div>
           ))}
-        </div>
+        </dl>
       </section>
-      <section className="bench">
-        <div className="kicker">
-          <Terminal /> Vector Studio
-        </div>
-        <h2>Try a request</h2>
-        <p>
-          Explore the Orders example in a local simulation. No running server
-          required.
-        </p>
-        {demo}
+      <section className="more">
+        <h2>Also here</h2>
+        <ul>
+          <li>
+            <a href="performance.html">Performance</a>: the Todo API measured beside Go, Spring
+            Boot and FastAPI, with the test conditions.
+          </li>
+          <li>
+            <a href="studio.html">Vector Studio guide</a>, with an Orders example that you can try
+            without a server.
+          </li>
+          <li>
+            <a href="docs_mcp.html">Connect MCP</a> to read these docs from your editor.
+          </li>
+          {askAi() && (
+            <li>
+              <a href="ask_ai.html">Set up Vecto</a>, the assistant of these docs.
+            </li>
+          )}
+        </ul>
       </section>
-      <div className="endlinks">
-        <a href="studio.html">
-          Open the Studio guide <ArrowRight />
-        </a>
-        <a href="docs_mcp.html">
-          Connect MCP <ArrowRight />
-        </a>
-        {askAi() && (
-          <a href="ask_ai.html">
-            Set up Vecto <ArrowRight />
-          </a>
-        )}
-      </div>
-      <section className="bench" id="code-signing">
+      <section className="more" id="code-signing">
         <h2>Code signing</h2>
         <p>
-          The Windows files are not signed yet, so Windows may warn about them.
-          Every release is built by GitHub Actions from public code.
+          The Windows files are not signed yet, so Windows may warn about them. Every release is
+          built by GitHub Actions from public code.
         </p>
         <p>
-          Authors, reviewers and approvers:{" "}
-          <a href="https://github.com/kishore-bot">kishore-bot</a>
+          Authors, reviewers and approvers: <a href="https://github.com/kishore-bot">kishore-bot</a>
         </p>
-        <div className="endlinks">
-          <a href={REPO + "CODE_SIGNING.md"}>
-            Read the whole policy <ArrowRight />
-          </a>
-          <a href={REPO + "PRIVACY.md"}>
-            Privacy policy <ArrowRight />
-          </a>
-        </div>
+        <p className="links">
+          <a href={REPO + "CODE_SIGNING.md"}>Read the whole policy</a>
+          <a href={REPO + "PRIVACY.md"}>Privacy policy</a>
+        </p>
       </section>
     </>
   );

@@ -25,13 +25,13 @@ export function PageView({
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
-        <title>{page.title + " · Vector2API 2.0"}</title>
+        <title>{page.title + " | Vector2API 2.0"}</title>
         <link rel="icon" href="logo.svg" />
         <script dangerouslySetInnerHTML={{ __html: early }} />
         <link rel="stylesheet" href="style.css" />
         <link rel="stylesheet" href="workspace.css" />
-        <link rel="stylesheet" href="design.css" />
         <link rel="stylesheet" href="assistant.css" />
+        {home && <link rel="stylesheet" href="home.css" />}
         {chart && (
           <>
             <link rel="stylesheet" href="plot.css" />

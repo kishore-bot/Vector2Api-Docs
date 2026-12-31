@@ -77,7 +77,7 @@ export function talkView(actions: CodeActions & { again(): void }) {
         a.href = guide.url;
         a.target = "_blank";
         a.rel = "noopener";
-        a.textContent = guide.title + (guide.section ? " › " + guide.section : "");
+        a.textContent = guide.title + (guide.section ? ": " + guide.section : "");
         used.append(a);
       }
     },

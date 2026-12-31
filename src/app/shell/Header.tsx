@@ -1,5 +1,5 @@
 import { askAi } from "../../core/features";
-import { Menu, Moon, Search, SlidersHorizontal, Sparkles, Sun } from "lucide-react";
+import { Menu, Moon, Search, SlidersHorizontal, Sun } from "lucide-react";
 import { mark } from "../../core/brand";
 
 const links = [
@@ -24,27 +24,16 @@ export function Header({ id }: { id: string }) {
           <Menu />
         </button>
         <a className="brand" href="index.html">
-          <svg viewBox="0 0 24 24">
-            <defs>
-              <linearGradient id="identity" x2="1" y2=".3">
-                <stop stopColor="#6ae4ff" />
-                <stop offset=".5" stopColor="#8295ff" />
-                <stop offset="1" stopColor="#bd95ff" />
-              </linearGradient>
-            </defs>
-            <path d={mark} fill="url(#identity)" />
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d={mark} />
           </svg>
-          Vector2API <small>v2.0</small>
+          Vector2API <small>2.0</small>
         </a>
         <div className="primary">
           {links.map(([url, label]) => (
             <a
               key={url}
-              className={
-                url === selected
-                  ? "selected"
-                  : ""
-              }
+              className={url === selected ? "selected" : ""}
               href={url + ".html"}
             >
               {label}
@@ -53,7 +42,7 @@ export function Header({ id }: { id: string }) {
         </div>
         <button className="search" aria-label="Search docs">
           <Search />
-          <span>Search docs…</span>
+          <span>Search docs</span>
           <kbd>⌘ K</kbd>
         </button>
         {askAi() && (
@@ -62,8 +51,9 @@ export function Header({ id }: { id: string }) {
             aria-label="Ask Vecto and open code editor"
             title="Ask Vecto"
           >
-            <Sparkles />
-            <span>Ask Vecto</span>
+            <span>
+              Ask<b> Vecto</b>
+            </span>
           </button>
         )}
         <button

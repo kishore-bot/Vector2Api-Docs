@@ -1,3 +1,2 @@
-/** The V mark, for the logo, the header and the tab. */
-export const mark =
-  "M0 5.5h7.8l3.7 6.2-3.75 6.9H7.5z M16.35 5.5h7.55L16 18.6H9.1z";
+/** The V mark in seven dots, for the header and the tab. A dot is a line of no length. */
+export const mark = "M3 3h0M21 3h0M3 9h0M21 9h0M6 15h0M18 15h0M12 21h0";

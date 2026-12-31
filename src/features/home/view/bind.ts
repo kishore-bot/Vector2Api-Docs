@@ -1,29 +1,26 @@
 import { all } from "../../../core/dom";
-import { StepsViewModel } from "../viewmodel/steps";
-import { tilt } from "../viewmodel/tilt";
+import { DisplayViewModel } from "../viewmodel/display";
 
-export function bindHome(steps = new StepsViewModel()) {
-  const buttons = all<HTMLButtonElement>("[data-step]");
-  if (!buttons.length) return;
-  for (const button of buttons)
-    button.onclick = () => (steps.open.value = button.dataset.step!);
-  steps.open.watch((open) => {
-    for (const button of buttons)
-      button.setAttribute("aria-pressed", String(button.dataset.step === open));
-    for (const file of all("[data-file]"))
-      file.hidden = file.dataset.file !== open;
-  });
-  const art = document.querySelector<HTMLElement>(".intro");
-  if (!art) return;
+export function bindHome() {
+  const steps = all<HTMLButtonElement>("[data-step]");
+  if (!steps.length) return;
+  const model = new DisplayViewModel(steps.length);
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  art.onpointermove = (e) => {
-    if (calm.matches || e.pointerType === "touch") return;
-    const lean = tilt({ x: e.clientX, y: e.clientY }, art.getBoundingClientRect());
-    for (const [name, value] of Object.entries(lean))
-      art.style.setProperty(name, value);
+  const play: Record<string, () => void> = {
+    send: () => model.send(calm.matches || document.documentElement.classList.contains("still")),
+    back: () => model.go(model.at.value - 1),
+    next: () => model.next(),
   };
-  art.onpointerleave = () => {
-    for (const name of ["--rx", "--ry", "--x", "--y"])
-      art.style.removeProperty(name);
-  };
+  for (const button of all("[data-play]")) button.onclick = play[button.dataset.play!];
+  steps.forEach((button, i) => (button.onclick = () => model.go(i)));
+  const back = document.querySelector("[data-play=back]")!;
+  model.at.watch((at) => {
+    back.setAttribute("aria-disabled", String(at === 0));
+    steps.forEach((button, i) =>
+      i === at ? button.setAttribute("aria-current", "step") : button.removeAttribute("aria-current"),
+    );
+    for (const part of document.querySelectorAll<SVGElement>("[data-part]"))
+      part.classList.toggle("unsent", Number(part.dataset.part) > at);
+    for (const text of all("[data-text]")) text.hidden = Number(text.dataset.text) !== at;
+  });
 }

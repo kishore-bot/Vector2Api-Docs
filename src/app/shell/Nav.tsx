@@ -13,14 +13,13 @@ export function Nav({ page, pages }: { page: Page; pages: Page[] }) {
           <h4>{group}</h4>
           {pages
             .filter((d) => d.group === group)
-            .map(({ id, title, Icon }) => (
+            .map(({ id, title }) => (
               <a
                 key={id}
                 href={id + ".html"}
                 aria-current={page.id === id ? "page" : undefined}
               >
-                <Icon />
-                {title}
+                  {title}
               </a>
             ))}
         </div>

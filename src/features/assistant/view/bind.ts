@@ -26,10 +26,10 @@ export function bindAssistant(editor: Editor) {
     left = get("left"),
     provider = get("provider");
   const page = location.pathname.split("/").pop() || "index.html";
-  const title = document.title.split(" · ")[0];
+  const title = document.title.split(" | ")[0];
   const model = new AssistantViewModel({ ask, status });
 
-  get("active-guide").textContent = "Current guide · " + title;
+  get("active-guide").textContent = "Current guide: " + title;
   const buttons = all<HTMLButtonElement>(".tips button");
   tips(page, title)?.forEach((tip, i) => (buttons[i].textContent = tip));
   for (const button of buttons)

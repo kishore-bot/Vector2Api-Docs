@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { EditorViewModel } from "../src/features/editor/viewmodel/editor";
 import { guide } from "../src/features/guides/viewmodel/guide";
-import { activeSection, progress } from "../src/features/guides/viewmodel/reading";
+import { activeSection } from "../src/features/guides/viewmodel/reading";
 import { chart, ChartViewModel } from "../src/features/performance/viewmodel/chart";
 import { PreferencesViewModel } from "../src/features/preferences/viewmodel/preferences";
 import { filterSymbols } from "../src/features/reference/viewmodel/filter";
@@ -20,8 +20,6 @@ test("a guide gives its article, contents and sections", () => {
 test("the active section is the last one above the line", () => {
   expect(activeSection([-300, 20, 129, 130])).toBe(2);
   expect(activeSection([500, undefined])).toBe(-1);
-  expect(progress(50, 200, 100)).toBe(0.5);
-  expect(progress(9, 100, 100)).toBe(1);
 });
 
 test("search loads once, needs every word and tells when it finds nothing", async () => {

@@ -22,13 +22,10 @@ export function bindPreferences() {
   const dialog = el<HTMLDialogElement>("#prefs");
   closable(dialog);
   el(".settings").onclick = () => dialog.showModal();
-  const glass = el<HTMLInputElement>("#glass"),
-    large = el<HTMLInputElement>("#large"),
+  const large = el<HTMLInputElement>("#large"),
     still = el<HTMLInputElement>("#still");
-  model.on.solid.watch((on) => (glass.checked = !on));
   model.on.large.watch((on) => (large.checked = on));
   model.on.still.watch((on) => (still.checked = on));
-  glass.onchange = () => model.set("solid", !glass.checked);
   large.onchange = () => model.set("large", large.checked);
   still.onchange = () => model.set("still", still.checked);
   return { isOpen: () => dialog.open };

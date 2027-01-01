@@ -19,6 +19,8 @@
     "@codemirror/view": "^6.44.5",
     "@fontsource-variable/hanken-grotesk": "6.0.2",
     "@fontsource-variable/jetbrains-mono": "latest",
+    "@fontsource-variable/overpass": "^6.0.2",
+    "@fontsource-variable/overpass-mono": "^6.0.2",
     "@lezer/highlight": "1.2.5",
     "@modelcontextprotocol/sdk": "1",
     "codemirror": "^6.0.2",

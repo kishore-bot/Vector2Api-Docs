@@ -23,17 +23,18 @@ export function GuideView({
       <div className="reading" />
       <div className="paper">
         <div className="crumb">
-          <a href="index.html">Docs</a> / {page.group}
+          <b>{page.group}</b>
+          {page.title}
         </div>
         <article dangerouslySetInnerHTML={{ __html: guide.article }} />
         {children}
         <footer>
-          <a href={link(prev)}>
+          <a className="prev" href={link(prev)}>
             <small>Previous</small>
             {prev.title}
           </a>
           {next && (
-            <a href={link(next)}>
+            <a className="next" href={link(next)}>
               <small>Next</small>
               {next.title}
             </a>
@@ -41,14 +42,17 @@ export function GuideView({
         </footer>
       </div>
       {guide.toc.length > 0 && (
-        <nav>
-          <h4>On this page</h4>
-          {guide.toc.map(({ slug, name }) => (
-            <a key={slug} href={"#" + slug}>
-              {name}
-            </a>
-          ))}
-        </nav>
+        <aside className="toc">
+          <p>On this page</p>
+          <nav aria-label="On this page">
+            <i className="dot" aria-hidden="true" />
+            {guide.toc.map(({ slug, name }) => (
+              <a key={slug} href={"#" + slug}>
+                {name}
+              </a>
+            ))}
+          </nav>
+        </aside>
       )}
     </>
   );

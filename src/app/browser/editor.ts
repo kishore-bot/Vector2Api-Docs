@@ -25,7 +25,7 @@ function open(button: HTMLElement) {
   const block = button.closest(".code");
   if (block) {
     const text = block.querySelector("code")!.textContent || "";
-    const language = block.querySelector("span")!.textContent || "text";
+    const language = block.querySelector(".language")!.textContent || "text";
     if (!editor.offer(text, language)) return;
   }
   dialog.showModal();

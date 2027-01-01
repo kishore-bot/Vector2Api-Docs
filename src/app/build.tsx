@@ -22,11 +22,10 @@ import { PageView } from "./page";
 const OUT = "dist/";
 const FONTS = "node_modules/@fontsource-variable/";
 const copies = {
-  "hanken.woff2": FONTS + "hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2",
-  "jetbrains-mono.woff2":
-    FONTS + "jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2",
-  "hanken-license.txt": FONTS + "hanken-grotesk/LICENSE",
-  "mono-license.txt": FONTS + "jetbrains-mono/LICENSE",
+  "overpass.woff2": FONTS + "overpass/files/overpass-latin-wght-normal.woff2",
+  "overpass-mono.woff2": FONTS + "overpass-mono/files/overpass-mono-latin-wght-normal.woff2",
+  "overpass-license.txt": FONTS + "overpass/LICENSE",
+  "mono-license.txt": FONTS + "overpass-mono/LICENSE",
   "icons-license.txt": "node_modules/lucide-react/LICENSE",
   "style.css": "src/core/theme/style.css",
   "home.css": "src/features/home/view/home.css",

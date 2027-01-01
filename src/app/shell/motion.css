@@ -1,81 +1,33 @@
-/* What moves, and nothing else. All of it is off with "Reduce motion", of the reader or
-   of the system: then every page stands complete at once. */
+/* What moves, and nothing else. Only `transform` and `opacity`, only as an answer to the reader. All of it is off with
+   "Reduce motion", of the reader or of the system: then every page stands complete at once. */
 
-/* The two tubes: a square as large as the window, seen from the point of the V. */
-.wall { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.vee { position: absolute; top: 0; left: 50%; width: max(100vw, 118vh); aspect-ratio: 1; translate: -50%; transform-origin: 50% 40%; }
-.tube { position: absolute; top: 8.3%; width: 25%; height: 80.4%; overflow: hidden; border-radius: 99vw; transform-origin: 50% 0; }
-.tube.left { left: 6.25%; transform: translateX(-50%) rotate(-28.2deg); background: linear-gradient(90deg, transparent, var(--tube1) 26%, var(--tube2) 41%, var(--tube3) 66%, transparent); }
-.tube.right { left: 93.75%; transform: translateX(-50%) rotate(28.2deg); background: linear-gradient(270deg, transparent, var(--tube1) 26%, var(--tube2) 41%, var(--tube3) 66%, transparent); }
-/* The light that travels. */
-.tube i { position: absolute; inset: 0 0 auto; height: 52%; opacity: 0; background: radial-gradient(closest-side at 41% 50%, var(--beam), color-mix(in srgb, var(--beam) 55%, transparent) 34%, transparent); }
-.tube.right i { scale: -1 1; }
-.document .vee { opacity: 0.3; }
-.solid .vee { opacity: 0.2; }
-
-/* The light on a pane follows the pointer. */
-.glass { position: relative; }
-.glass::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.5s;
-  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 0%), var(--glint), transparent 70%);
-}
-.glass:hover::after { opacity: 1; }
-.solid .glass::after { display: none; }
-/* The rim: a line of light that is brightest where the light comes from, and once more on
-   the other side, where it leaves the glass. */
-:is(.glass, .glass-button, .controls button:not(.primary-button))::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  padding: 1.5px;
-  border-radius: inherit;
-  pointer-events: none;
-  background: conic-gradient(from calc(var(--turn, -2.2rad) + 90deg), var(--rim1), var(--rim2) 9%, var(--rim3) 24%, var(--rim3) 36%, var(--rim2) 44%, var(--rim1) 50%, var(--rim2) 57%, var(--rim3) 70%, var(--rim3) 84%, var(--rim2) 93%, var(--rim1));
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-}
-:is(.glass-button, .controls button) { position: relative; }
-.solid :is(.glass, .glass-button, .controls button)::before { display: none; }
+/* From page to page only the train moves: from the station that was left to the one that was chosen. */
+:root { view-transition-name: none; }
+.train { view-transition-name: train; }
+.still .train { view-transition-name: none; }
 
 @media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(train) { animation-duration: 260ms; animation-timing-function: cubic-bezier(0.5, 0, 0.15, 1); }
+
   :root:not(.still) {
-    /* The arrival, once. */
-    .landing .tube { animation: grow-tube 1.3s cubic-bezier(0.2, 0.7, 0.1, 1) backwards; }
-    .landing .tube.right { animation-delay: 0.12s; }
-    .landing .tube i { animation: travel 7s 1.5s cubic-bezier(0.5, 0, 0.6, 1) infinite; }
-    .landing .tube.right i { animation-delay: 2.1s; }
-    .intro h1 span { display: inline-block; animation: focus 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
-    .intro h1 span:nth-of-type(2) { animation-delay: 0.14s; }
-    .pitch > p { animation: focus 0.9s 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
-    .intro .display { animation: rise 1.1s 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+    .primary a::after { transition: transform 0.18s cubic-bezier(0.3, 1.4, 0.5, 1); }
+    .track a::before { transition: transform 0.14s cubic-bezier(0.3, 1.8, 0.5, 1); }
+    .track a:hover::before { transform: scale(1.3); }
+    .route[open] .track { animation: unfold 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .route summary::after { transition: transform 0.16s; }
+    .toc .dot { transition: transform 0.24s cubic-bezier(0.3, 1.35, 0.5, 1), opacity 0.16s; }
+    .primary-button, .second-button { transition: transform 0.12s; }
+    :is(.primary-button, .second-button):active { transform: translateY(2px); }
+    dialog[open] { animation: open 0.18s cubic-bezier(0.2, 0.9, 0.2, 1); }
+    .open #nav { animation: slide 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
 
-    /* The light rests while nobody sees where it goes. */
-    .away .tube i { animation-play-state: paused; }
-    /* Each part comes up once, when it is reached: `light.ts` says when. */
-    :is(.install, .request > *, .next > *, .more) { transition: opacity 0.6s ease-out, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
-    .waits { opacity: 0; transform: translateY(40px); }
-
-    /* Travelling down the page, the V sinks back. */
-    @supports (animation-timeline: view()) {
-      .landing .vee { animation: sink linear both; animation-timeline: scroll(root); animation-range: 0 1500px; }
+    @supports (animation-timeline: scroll()) {
+      .reading { display: block; animation: read linear both; animation-timeline: scroll(root); }
     }
-    .primary-button, .glass-button, .controls button { transition: scale 0.25s cubic-bezier(0.3, 1.6, 0.5, 1), filter 0.2s; }
-    :is(.primary-button, .glass-button, .controls button):hover { scale: 1.04; }
-    :is(.primary-button, .glass-button, .controls button):active { scale: 0.96; }
-    .brand:hover path:first-child { animation: cross 0.7s cubic-bezier(0.3, 1.4, 0.5, 1); }
-    dialog[open] { animation: open 0.34s cubic-bezier(0.2, 0.9, 0.2, 1); }
   }
 }
-@keyframes grow-tube { from { clip-path: inset(0 0 100% 0 round 99vw); } to { clip-path: inset(0 0 0 0 round 99vw); } }
-@keyframes travel { 0% { transform: translateY(-100%); opacity: 0; } 12% { opacity: 1; } 46% { opacity: 1; } 55%, 100% { transform: translateY(200%); opacity: 0; } }
-@keyframes focus { from { opacity: 0; transform: translateY(26px); } }
-@keyframes rise { from { opacity: 0; transform: translateY(90px) scale(0.94); } }
-@keyframes sink { to { opacity: 0.36; transform: translateY(-14%) scale(1.22); } }
-@keyframes cross { 50% { transform: translateX(-3px) rotate(6deg); } }
-@keyframes open { from { opacity: 0; transform: translateY(18px) scale(0.94); } }
+@keyframes read { from { transform: scaleX(0); } }
+@keyframes unfold { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes open { from { opacity: 0; transform: translateY(10px) scale(0.98); } }
+@keyframes slide { from { transform: translateX(-100%); } }

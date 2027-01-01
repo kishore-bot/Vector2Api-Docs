@@ -3,7 +3,7 @@ import { early } from "../features/preferences/model/preferences";
 import type { Page } from "../features/guides/model/catalog";
 import { PreferencesView } from "../features/preferences/view/PreferencesView";
 import { SearchView } from "../features/search/view/SearchView";
-import { Backdrop } from "./shell/Backdrop";
+import { lineOf } from "../core/lines";
 import { Header } from "./shell/Header";
 import { Nav } from "./shell/Nav";
 import { Workbench } from "./shell/Workbench";
@@ -32,7 +32,7 @@ export function PageView({
         <title>{page.title + " | Vector2API 2.0"}</title>
         <link rel="icon" href="logo.svg" />
         <script dangerouslySetInnerHTML={{ __html: early }} />
-        <link rel="preload" as="font" type="font/woff2" href="hanken.woff2" crossOrigin="" />
+        <link rel="preload" as="font" type="font/woff2" href="overpass.woff2" crossOrigin="" />
         <link rel="stylesheet" href={version("style.css")} />
         <link rel="stylesheet" href={version("workspace.css")} />
         <link rel="stylesheet" href={version("motion.css")} />
@@ -53,11 +53,10 @@ export function PageView({
           }}
         />
       </head>
-      <body className={home ? "landing" : "document"}>
+      <body className={(home ? "landing line-start" : "document line-" + lineOf(page.group))}>
         <a className="skip" href="#main">
           Skip to content
         </a>
-        <Backdrop />
         <Header id={page.id} />
         <div className="shell">
           <Nav page={page} pages={pages} />

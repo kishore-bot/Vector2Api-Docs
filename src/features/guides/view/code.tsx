@@ -5,8 +5,11 @@ import hl from "highlight.js";
 /** A code block with its bar, as HTML. */
 export function code(text: string, lang = "text") {
   const language = hl.getLanguage(lang) ? lang : "text";
+  // What an app answered: its number says whether it passed or was refused.
+  const status = Number(/^HTTP (\d{3})/.exec(text)?.[1]);
+  const came = status ? (status < 400 ? " came" : " came refused") : "";
   return html(
-    <div className="code">
+    <div className={"code" + came}>
       <div className="bar">
         <span className="language">{lang}</span>
         <button data-edit="" aria-label="Edit example">

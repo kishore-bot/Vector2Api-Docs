@@ -1,9 +1,10 @@
 import { askAi } from "../../core/features";
 import { Menu, Moon, Search, SlidersHorizontal, Sun } from "lucide-react";
-import { mark } from "../../core/brand";
+import { Brand } from "./Brand";
 
 const links = [
   ["index", "Docs"],
+  ["book", "Book"],
   ["reference", "API reference"],
   ["studio", "Vector Studio"],
   ["performance", "Performance"],
@@ -14,29 +15,14 @@ export function Header({ id }: { id: string }) {
   const selected = links.some(([url]) => url === id) ? id : "index";
   return (
     <header>
-      <div className="head glass">
-        <button
-          className="mobile menu"
-          aria-label="Open navigation"
-          aria-controls="nav"
-          aria-expanded="false"
-        >
+      <div className="head">
+        <button className="mobile menu" aria-label="Open navigation" aria-controls="nav" aria-expanded="false">
           <Menu />
         </button>
-        <a className="brand" href="index.html">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d={mark.right} strokeWidth={mark.width} />
-            <path d={mark.left} strokeWidth={mark.width} />
-          </svg>
-          Vector2API <small>2.0</small>
-        </a>
+        <Brand />
         <div className="primary">
           {links.map(([url, label]) => (
-            <a
-              key={url}
-              className={url === selected ? "selected" : ""}
-              href={url + ".html"}
-            >
+            <a key={url} className={url === selected ? "selected" : ""} href={url + ".html"}>
               {label}
             </a>
           ))}
@@ -47,29 +33,17 @@ export function Header({ id }: { id: string }) {
           <kbd>⌘ K</kbd>
         </button>
         {askAi() && (
-          <button
-            className="ask"
-            aria-label="Ask Vecto and open code editor"
-            title="Ask Vecto"
-          >
+          <button className="ask" aria-label="Ask Vecto and open code editor" title="Ask Vecto">
             <span>
               Ask<b> Vecto</b>
             </span>
           </button>
         )}
-        <button
-          className="theme"
-          aria-label="Toggle light or dark theme"
-          title="Switch theme"
-        >
+        <button className="theme" aria-label="Toggle light or dark theme" title="Switch theme">
           <Sun />
           <Moon />
         </button>
-        <button
-          className="settings"
-          aria-label="Reading preferences"
-          title="Reading preferences"
-        >
+        <button className="settings" aria-label="Reading preferences" title="Reading preferences">
           <SlidersHorizontal />
         </button>
       </div>

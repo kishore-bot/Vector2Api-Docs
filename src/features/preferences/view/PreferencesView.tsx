@@ -10,10 +10,6 @@ export function PreferencesView() {
         </button>
       </div>
       <label>
-        Glass effects
-        <input type="checkbox" id="glass" />
-      </label>
-      <label>
         Reduce motion
         <input type="checkbox" id="still" />
       </label>

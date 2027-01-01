@@ -1,5 +1,5 @@
 import { all } from "../../../core/dom";
-import { activeSection, progress } from "../viewmodel/reading";
+import { activeSection } from "../viewmodel/reading";
 
 function bindCopy() {
   for (const button of all<HTMLButtonElement>("[data-copy]"))
@@ -24,61 +24,40 @@ function bindCopy() {
     };
 }
 
+/** The dot goes to the section that is read. Asked only when a heading crosses the reading line: never while the
+ *  page merely scrolls. */
 function bindContents() {
-  const links = all<HTMLAnchorElement>("nav a");
+  const links = all<HTMLAnchorElement>(".toc a");
   if (!links.length) return;
+  const dot = document.querySelector<HTMLElement>(".toc .dot")!;
   const parts = links.map((a) => document.getElementById(a.hash.slice(1)));
-  let tops: (number | undefined)[] = [],
-    shown = -1;
-  onScroll(
-    () => (tops = parts.map((part) => part && part.getBoundingClientRect().top + scrollY || undefined)),
-    () => {
-      const active = activeSection(tops.map((top) => top && top - scrollY));
-      if (active === shown) return;
-      links[shown]?.classList.remove("active");
-      links[active]?.classList.add("active");
-      shown = active;
-    },
-  );
-}
-
-/** `measure` when the page has another size, `show` at most once for each frame: asking for
- *  places while the page scrolls makes the browser lay it out again. */
-function onScroll(measure: () => void, show: () => void) {
-  let asked = false;
-  const again = () => {
-    measure();
-    show();
+  let shown = -1;
+  const show = () => {
+    const active = activeSection(parts.map((part) => part?.getBoundingClientRect().top));
+    if (active === shown) return;
+    links[shown]?.classList.remove("active");
+    links[active]?.classList.add("active");
+    shown = active;
+    dot.classList.toggle("on", active >= 0);
+    if (active < 0) return;
+    const at = links[active].offsetTop;
+    dot.style.transform = `translateY(${at + 8}px)`;
+    // A long list scrolls along, so the dot stays in sight.
+    const box = dot.closest<HTMLElement>(".toc")!;
+    if (at < box.scrollTop || at > box.scrollTop + box.clientHeight - 90) box.scrollTop = at - box.clientHeight / 2;
   };
-  new ResizeObserver(again).observe(document.body);
-  addEventListener("resize", again);
-  addEventListener(
-    "scroll",
-    () => {
-      if (!asked)
-        requestAnimationFrame(() => {
-          asked = false;
-          show();
-        });
-      asked = true;
-    },
-    { passive: true },
-  );
-}
-
-function bindProgress() {
-  const line = document.querySelector<HTMLElement>(".reading");
-  if (!line) return;
-  let page = 0,
-    screen = 0;
-  onScroll(
-    () => ([page, screen] = [document.documentElement.scrollHeight, innerHeight]),
-    () => (line.style.transform = `scaleX(${progress(scrollY, page, screen)})`),
-  );
+  // Everything above the reading line counts as seen, so a heading that is jumped over changes state too.
+  let watcher: IntersectionObserver | undefined;
+  const watch = () => {
+    watcher?.disconnect();
+    watcher = new IntersectionObserver(show, { rootMargin: `1000000px 0px ${130 - innerHeight}px 0px`, threshold: [0, 1] });
+    for (const part of parts) if (part) watcher.observe(part);
+  };
+  addEventListener("resize", watch);
+  watch();
 }
 
 export function bindGuide() {
   bindCopy();
   bindContents();
-  bindProgress();
 }

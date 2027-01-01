@@ -6,7 +6,6 @@ import { bindReference } from "../../features/reference/view/bind";
 import { bindSearch } from "../../features/search/view/bind";
 import { bindDemo } from "../../features/studio/view/bind";
 import { bindDrawer } from "../shell/drawer";
-import { bindArrival, bindLight } from "../shell/light";
 
 const preferences = bindPreferences();
 const drawer = bindDrawer();
@@ -16,8 +15,6 @@ const search = bindSearch(() => {
   return true;
 });
 bindHome();
-bindLight();
-bindArrival();
 bindDemo();
 bindReference();
 bindGuide();

@@ -1,5 +1,5 @@
 /** Each one is a class of the page and a key in the browser's own storage. */
-export const names = ["light", "solid", "large", "still"] as const;
+export const names = ["light", "large", "still"] as const;
 export type Preference = (typeof names)[number];
 
 export function save(name: Preference, on: boolean) {

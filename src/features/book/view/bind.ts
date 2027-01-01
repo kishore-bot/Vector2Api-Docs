@@ -1,4 +1,5 @@
 import { all } from "../../../core/dom";
+import { isChapter } from "../model/parts";
 
 /** A chapter keeps its place; the title page offers to go on there. Its button has its room from the start. */
 function bindPlace() {
@@ -14,7 +15,7 @@ function keepPlace() {
   const page = location.pathname.split("/").pop()!.replace(".html", "");
   const resume = document.querySelector<HTMLAnchorElement>("[data-resume]");
   try {
-    if (page.startsWith("book-")) localStorage.reading = page;
+    if (isChapter(page)) localStorage.reading = page;
     if (!resume) return;
     const last = document.querySelector<HTMLAnchorElement>(`a[data-on][href="${localStorage.reading}.html"]`);
     if (!last) return;

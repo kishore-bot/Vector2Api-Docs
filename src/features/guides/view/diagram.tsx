@@ -49,6 +49,7 @@ function Track({ part }: { part: Part }) {
       {side.map((s, k) => (
         <i
           key={"t" + k}
+          data-edge={s.edge.from + ">" + s.edge.to}
           className={["side", s.edge.dotted && "dotted", s.to < s.from && "up"].filter(Boolean).join(" ")}
           style={
             {
@@ -69,8 +70,8 @@ function Track({ part }: { part: Part }) {
       {below.map((list, i) =>
         list.map(({ edge, side: s }, k) => (
           <div key={i + "-" + k} className={edge.label ? "step" : "step mute"} style={{ gridColumn: main + 1, gridRow: rows[i] + 1 + k }}>
-            {s && edge.label ? <i className="leader" style={{ "--back": lanes - 1 - s.lane } as CSSProperties} aria-hidden="true" /> : null}
-            {s && edge.label && <i className={s.to < s.from ? "way up" : "way"} style={{ "--back": lanes - 1 - s.lane } as CSSProperties} aria-hidden="true" />}
+            {s && edge.label ? <i className="leader" data-edge={edge.from + ">" + edge.to} style={{ "--back": s.lane } as CSSProperties} aria-hidden="true" /> : null}
+            {s && edge.label && <i className={s.to < s.from ? "way up" : "way"} data-edge={edge.from + ">" + edge.to} style={{ "--back": s.lane } as CSSProperties} aria-hidden="true" />}
             {said(edge)}
           </div>
         )),

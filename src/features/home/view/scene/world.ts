@@ -1,5 +1,5 @@
 /** What stands on the ground: the track, the platforms with their lamps, the two buildings, the wagon and the barrier. */
-import { height, rounded, SIZE, walk, type Lamp, type Pose } from "../../model/scene";
+import { ARM, ARM_POST, ARM_TAIL, height, rounded, SIZE, walk, type Lamp, type Pose } from "../../model/scene";
 import { piecesOf, way, type Layout, type Piece, type Station } from "../../model/track";
 import type { Colour, Item, Mesh } from "./gl";
 import { band, cube, put, roof, tube, within } from "./shapes";
@@ -134,19 +134,21 @@ export function world(layout: Layout, make: (points: number[][]) => Mesh, palett
    *  close the whole track. */
   function barrier({ x, y, high, yaw }: Pose, drop: number): Item[] {
     const frame = put([x, high, y], [1, 1, 1], yaw);
-    const wide = layout.name === "wide";
-    // Beside a line that runs from side to side the arm lies aslant, else it would be seen end on.
-    const arm = put([0, 34, 30], [1, 1, 1], wide ? -0.7 : 0, 0, -(Math.PI / 2) * drop);
-    const [count, long, thick] = wide ? [8, 13, 13] : [6, 10, 10];
+    const { yaw: slant, count, long, thick } = ARM[layout.name];
+    // Low, so that down it is seen to close the way, and not to stand up.
+    const arm = put([0, 22, ARM_POST], [1, 1, 1], slant, 0, -(Math.PI / 2) * drop);
+    // Across the track a second post takes the end of the arm: two posts and a bar between them are shut.
+    const reach = (count - 1) * long - ARM_TAIL;
     const pieces = Array.from({ length: count }, (_, i) => ({
       mesh: box,
       colour: i % 2 ? WHITE : palette.no,
-      at: within(frame, within(arm, put([0, -6 + i * long, 0], [thick, long, thick]))),
+      at: within(frame, within(arm, put([0, i * long - ARM_TAIL, 0], [thick, long, thick]))),
     }));
     return [
-      { mesh: box, colour: dark ? palette.edge : palette.muted, at: within(frame, put([0, 0, 30], [15, 40, 15])) },
+      { mesh: box, colour: dark ? palette.edge : palette.muted, at: within(frame, put([0, 0, ARM_POST], [15, 30, 15])) },
+      { mesh: box, colour: dark ? palette.edge : palette.muted, at: within(frame, put([reach * Math.sin(slant), 0, ARM_POST - reach * Math.cos(slant)], [9, 16, 9])) },
       // The lamp on the post.
-      { mesh: box, colour: palette.no, at: within(frame, put([0, 40, 30], [11, 9, 11])) },
+      { mesh: box, colour: palette.no, at: within(frame, put([0, 30, ARM_POST], [11, 9, 11])) },
       ...pieces,
     ];
   }

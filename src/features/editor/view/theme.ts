@@ -2,7 +2,7 @@ import { EditorView } from "codemirror";
 import { syntaxHighlighting } from "@codemirror/language";
 import { classHighlighter } from "@lezer/highlight";
 
-/** The editor in the greys of the page, light or dark. Weight and italic tell the words apart. */
+/** The editor in the colours of the page's code, light or dark. */
 export const greys = [
   syntaxHighlighting(classHighlighter),
   EditorView.theme({
@@ -14,10 +14,10 @@ export const greys = [
     "&.cm-focused .cm-selectionBackground, .cm-selectionBackground": { backgroundColor: "color-mix(in srgb, var(--text) 24%, transparent)" },
     ".cm-selectionMatch, .cm-matchingBracket": { backgroundColor: "transparent", outline: "1px solid var(--edge)" },
     ".cm-panels, .cm-tooltip": { color: "var(--text)", backgroundColor: "var(--raise)" },
-    ".tok-keyword, .tok-bool, .tok-atom, .tok-definition": { fontWeight: "800" },
-    ".tok-string, .tok-propertyName": { color: "var(--muted)" },
+    ".tok-keyword, .tok-bool, .tok-atom, .tok-typeName": { color: "var(--syn-word)" },
+    ".tok-definition, .tok-className, .tok-meta": { fontWeight: "700" },
+    ".tok-string, .tok-propertyName": { color: "var(--syn-text)" },
     ".tok-comment": { color: "var(--muted)", fontStyle: "italic" },
-    ".tok-typeName, .tok-className, .tok-meta": { fontStyle: "italic" },
-    ".tok-number": { textDecoration: "underline dotted", textUnderlineOffset: "3px" },
+    ".tok-number": { color: "var(--syn-number)" },
   }),
 ];

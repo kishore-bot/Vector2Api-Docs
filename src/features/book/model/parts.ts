@@ -26,3 +26,6 @@ export function goOn(last: string | undefined, chapters: Planned[]) {
   const what = /^[A-Z]$/.test(one.number) ? "appendix " + one.number : one.number === "0" ? "the introduction" : "chapter " + one.number;
   return { href: `${last}.html`, text: "Go on reading: " + what };
 }
+
+/** A page of one chapter: the title page and the whole book on one page are no place to go on from. */
+export const isChapter = (page: string) => page.startsWith("book-") && page !== "book-print";

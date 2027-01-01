@@ -37,7 +37,7 @@ async function codeOf(folder: string, first: boolean) {
     const text = await read(cwd + path);
     made.push(
       text.trim()
-        ? `### ${path}\n\n${block(LANGUAGES[path.split(".").pop()!] ?? "text", text)}`
+        ? `### ${path.replaceAll("_", "\\_")}\n\n${block(LANGUAGES[path.split(".").pop()!] ?? "text", text)}`
         : `\`${path}\` is an empty file.`,
     );
   }

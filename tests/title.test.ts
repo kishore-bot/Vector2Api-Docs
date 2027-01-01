@@ -2,7 +2,7 @@
 import { expect, test } from "bun:test";
 import { renderToStaticMarkup as html } from "react-dom/server";
 import { book } from "../src/features/book/model/book";
-import { goOn, parts } from "../src/features/book/model/parts";
+import { goOn, isChapter, parts } from "../src/features/book/model/parts";
 import { TitleView } from "../src/features/book/view/TitleView";
 
 const pages = await book();
@@ -31,4 +31,10 @@ test("the title page has the book and every chapter as a link, without any scrip
   for (const one of planned) expect(view).toContain(`book-${one.page}.html`);
   for (const needed of ["<h1>", "Read it from the front.", "Start reading", "Going further", "Appendices"])
     expect(view).toContain(needed);
+});
+
+test("the whole book on one page is no place to go on from", () => {
+  expect(isChapter("book-07-data")).toBe(true);
+  expect(isChapter("book-print")).toBe(false);
+  expect(isChapter("book")).toBe(false);
 });

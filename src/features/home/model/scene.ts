@@ -118,8 +118,17 @@ export const SIZE: Record<Layout["name"], number> = { wide: 1.18, tall: 1.3 };
  *  wagon with its nose a little before the barrier. */
 export function held(layout: Layout, stop: number) {
   const barrier = stop - 14;
-  return { barrier, wagon: Math.max(0, barrier - NOSE * SIZE[layout.name] - 6) };
+  return { barrier, wagon: Math.max(0, barrier - NOSE * SIZE[layout.name] - 12) };
 }
+
+/** The arm of the barrier, `count` blocks red and white from a post that stands `ARM_POST` beside the track toward the
+ *  reader; `ARM_TAIL` of it reaches behind the post. Down, it lies across the track. Beside a line that runs from side
+ *  to side it slants ahead by `yaw`, away from the wagon: straight across it would be seen end on. */
+export const ARM: Record<Layout["name"], { yaw: number; count: number; long: number; thick: number }> = {
+  wide: { yaw: 0.35, count: 6, long: 12, thick: 11 },
+  tall: { yaw: 0, count: 6, long: 10, thick: 10 },
+};
+export const [ARM_POST, ARM_TAIL] = [30, 6];
 
 /** What each lamp shows when the wagon is `gone` units along, and at the end of the ride (`done`). */
 export function lamps(stations: Station[], status: number, stops: number[], gone: number, done: boolean) {

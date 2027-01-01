@@ -98,3 +98,19 @@ test("the guides have their diagrams, and each names both ends of every line", (
     else for (const s of got.steps) if (s.type === "message") expect(text).toContain(`${name(s.from)} to ${name(s.to)}`);
   }
 });
+
+test("the label of a side step is tied to its own track", () => {
+  let checked = 0;
+  for (const source of sources.filter((s) => s.startsWith("flowchart"))) {
+    const html = diagram(source);
+    const tracks = [...html.matchAll(/<i data-edge="([^"]+)" class="side[^"]*" style="grid-column:(\d+) \/ (\d+)/g)];
+    for (const [, edge, from, to] of tracks) {
+      // How many tracks lie between this one and the main line.
+      const back = Number(to) - 2 - Number(from);
+      const ties = [...html.matchAll(new RegExp(`<i class="(?:leader|way|way up)" data-edge="${edge}" style="--back:(\\d+)`, "g"))];
+      checked += ties.length;
+      expect([edge, ties.map((t) => Number(t[1]))]).toEqual([edge, ties.map(() => back)]);
+    }
+  }
+  expect(checked).toBeGreaterThan(0);
+});

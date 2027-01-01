@@ -1,7 +1,7 @@
 // The 3D line of the start page: where things stand on the track, when the lamps change, and when it stays flat.
 import { expect, test } from "bun:test";
 import { halt, tall, wide, type Station } from "../src/features/home/model/track";
-import { BASE, height, held, lamps, matrix, NOSE, project, ride, SIZE, slower, wants3d } from "../src/features/home/model/scene";
+import { ARM, ARM_POST, ARM_TAIL, BASE, height, held, lamps, matrix, NOSE, project, ride, SIZE, slower, wants3d } from "../src/features/home/model/scene";
 
 const good: Station[] = ["route", "caller", "rights", "limits", "types", "python", "answer"];
 const bare: Station[] = ["route", "caller", "rights", "limits", "types", "database", "answer"];
@@ -86,4 +86,17 @@ test("refused, the wagon stops before the barrier, and the barrier stands before
       expect(wagon).toBeGreaterThanOrEqual(0);
       expect(wagon).toBeLessThanOrEqual(way.end);
     }
+});
+
+test("the arm of the barrier slants away from the wagon: no part of it comes back to the nose", () => {
+  for (const layout of [wide, tall]) {
+    const way = ride(layout, refused);
+    const { barrier, wagon } = held(layout, way.stops.at(-1)!);
+    const { yaw, count, long, thick } = ARM[layout.name];
+    // How far along the track, from the post, the block of the arm that lies furthest back reaches.
+    const furthest = Math.min(...Array.from({ length: count }, (_, i) => (i * long - ARM_TAIL) * Math.sin(yaw))) - (thick / 2) * Math.SQRT2;
+    expect(barrier + furthest).toBeGreaterThan(wagon + NOSE * SIZE[layout.name]);
+    // And it closes the whole track: from the post to past the far side of the track, 21 wide.
+    expect(ARM_POST - ((count - 1) * long - ARM_TAIL) * Math.cos(yaw)).toBeLessThan(-12);
+  }
 });

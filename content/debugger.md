@@ -44,6 +44,25 @@ terminal, and press F5:
 }
 ```
 
+## Secrets on the screen
+
+A debugger shows every value it is asked for, also in a screen share. Type a
+password, token or key as `Secret`, not `str`: a field of the body, of a class with
+`@settings` or a local variable of that type shows no text, only `reveal()` gives
+it. A plain string is shown as it is.
+
+```python
+from dataclasses import dataclass
+
+from vector2 import Secret
+
+
+@dataclass
+class Login:
+    name: str
+    password: Secret
+```
+
 ## The way of a request
 
 Vector Studio shows below the status of an answer what the request passed:
@@ -80,6 +99,10 @@ SQL. A breakpoint there stops at the start (with `--debug-wait`) or never. Look 
 the SQL instead: [database.md](database.md).
 
 A process that the app starts is not debugged.
+
+**The debugger does not attach any more:** when an editor crashed and another connects at
+once, `debugpy` can stop listening ([its issue 2104](https://github.com/microsoft/debugpy/issues/2104)).
+Save any file of the app: that starts a fresh process, and attaching works again.
 
 ## Who can reach it
 

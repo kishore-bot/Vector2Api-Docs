@@ -19,7 +19,7 @@ bun start
 
 Visit http://localhost:3000. To rebuild from the developer guides of the engine (the folder `../../Vector2Api 2.0/docs`), run `bun run sync` before building. From a different folder layout, use `bun scripts/sync.ts /path/to/docs`. Sync replaces matching Markdown in content and leaves retired files for manual review. Only import trusted developer docs. The renderer allows raw HTML.
 
-The home page replaces the Markdown index. Add guides to `src/features/guides/model/catalog.ts` for custom grouping or leave them under More guides. From start.md it takes the install block, the first Python block and the first `http` block (the request in the glass pane); the build stops when one is gone.
+The home page replaces the Markdown index. Add guides to `src/features/guides/model/catalog.ts` for custom grouping or leave them under More guides. From start.md it takes the install block, the first Python block and the first `http` block (the request it shows); the build stops when one is gone.
 
 ## Put it online
 
@@ -59,7 +59,7 @@ src/
     guides/              articles, code blocks, contents, reading progress
     home/                the start page
     search/              Ctrl+K
-    preferences/         theme, glass, motion, text size
+    preferences/         theme, motion, text size
     reference/           the list of symbols
     performance/         the chart and its measurements
     studio/              the Orders simulation
@@ -68,7 +68,6 @@ src/
     docs_mcp/            the MCP server of these docs
   app/                   connects the features: build, server, page frame, browser entries
     shell/motion.css     everything that moves, all of it off with "Reduce motion"
-    shell/light.ts       the light on the glass, and the parts that come up once
 agent/                   Vecto as a LangGraph agent (Python), see agent/README.md
 agent/builder/           a second LangGraph agent that writes parts of this site, checked in a sandbox
 tutorial/                the 14 steps: the app of each step, its text, what must happen and what did

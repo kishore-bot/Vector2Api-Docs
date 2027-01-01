@@ -1,0 +1,33 @@
+hashes = true
+
+[[before]]
+name = "check"
+run = "vector2 check"
+has = ["ok"]
+
+[[before]]
+name = "tests"
+show = "pytest -q"
+run = "python -m pytest -q -p no:cacheprovider"
+has = ["3 passed"]
+
+[[before]]
+name = "border"
+app = "app_border"
+run = "vector2 check"
+code = 1
+has = ["api"]
+
+[[before]]
+name = "testdb"
+app = "app_testdb"
+show = "pytest -q --tb=short | grep -m1 StartupError"
+run = "python -m pytest -q -p no:cacheprovider --tb=short 2>&1 | grep -m1 StartupError"
+any_code = true
+has = ["test"]
+
+[[before]]
+name = "feature"
+show = "vector2 new feature members name:str"
+run = '''rm -rf /tmp/vecto-book-ch10 && cp -r . /tmp/vecto-book-ch10 && cd /tmp/vecto-book-ch10 && vector2 new feature members name:str'''
+any_code = true

@@ -1,0 +1,15 @@
+[app]
+name = "library"
+
+[server]
+http_tcp = true
+
+[modules]
+use = ["db", "sqlite"]
+
+[db]
+kind = "sqlite"
+name = "library.db"
+
+[flavors.dev.modules]
+use = ["db", "sqlite", "testing"]

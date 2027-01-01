@@ -1,0 +1,37 @@
+[
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 0,
+  "out": "POST    /books -> Books.add\nPOST    /loans/{book_id} -> Loans.lend\nok",
+  "name": "check"
+ },
+ {
+  "say": "",
+  "run": "pytest -q",
+  "status": 0,
+  "out": "...                                                                      [100%]\n3 passed in 0.25s",
+  "name": "tests"
+ },
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 1,
+  "out": "POST    /books -> Books.add\nPOST    /loans/{book_id} -> Loans.lend\nfeatures/loans/unit.py:4: error: loans imports features.books.service.BookCatalog. A feature reaches another one only through its api module. Put what loans needs into features.books.api and write `from features.books.api import ...`\n1 problem(s)",
+  "name": "border"
+ },
+ {
+  "say": "",
+  "run": "pytest -q --tb=short | grep -m1 StartupError",
+  "status": 0,
+  "out": "E   vector2.StartupError: the module testing refused: [db] name = \"library.db\" is not a database for tests, so no test runs on it. Use \":memory:\" or a file with the word test in its name, such as \"app_test.db\", for example with [flavors.dev.db]",
+  "name": "testdb"
+ },
+ {
+  "say": "",
+  "run": "vector2 new feature members name:str",
+  "status": 0,
+  "out": "made the feature members:\n  features/members/__init__.py\n  features/members/dto.py\n  features/members/errors.py\n  features/members/model.py\n  features/members/repo.py\n  features/members/service.py\n  features/members/unit.py\n  features/members/test_members.py\n  app.py (changed)\nleft to do: add \"members:read\", \"members:write\" to a token of tokens= in app.py\nleft to do: the table has tenant=True, as other tables of the app do\nleft to do: run the new test with pytest\nnext: vector2 check",
+  "name": "feature"
+ }
+]

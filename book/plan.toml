@@ -73,6 +73,8 @@ introduces = ["Caller", "tenant=True", "allow=, roles, Access", "rule with only"
 number = "10"
 page = "10-growing"
 title = "Growing, and tests"
+ready = true
+introduces = ["Feature, needs=", "api.py, @contract", "border rules", "testing module, client, caller", "test database name", "vector2 new feature, install/remove/list"]
 
 [[chapter]]
 number = "11"

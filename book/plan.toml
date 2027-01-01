@@ -1,0 +1,148 @@
+# The chapters of the book, in reading order. `ready = true` once `chNN/text.md` (or `appA/`) is written: the others are
+# only named in the contents. `menu` is a shorter title for the menu of the site.
+[[chapter]]
+number = "0"
+page = "00-intro"
+title = "Introduction"
+ready = true
+
+[[chapter]]
+number = "1"
+page = "01-start"
+title = "Getting started"
+ready = true
+
+[[chapter]]
+number = "2"
+page = "02-shortener"
+title = "Project: a link shortener"
+
+[[chapter]]
+number = "3"
+page = "03-classes"
+title = "Classes that answer"
+
+[[chapter]]
+number = "4"
+page = "04-engine"
+title = "Say what, not how: the engine and your code"
+
+[[chapter]]
+number = "5"
+page = "05-types"
+title = "Types are the checks"
+
+[[chapter]]
+number = "6"
+page = "06-injection"
+title = "Injection"
+
+[[chapter]]
+number = "7"
+page = "07-data"
+title = "Data"
+
+[[chapter]]
+number = "8"
+page = "08-errors"
+title = "When things go wrong"
+
+[[chapter]]
+number = "9"
+page = "09-access"
+title = "Who may do what"
+
+[[chapter]]
+number = "10"
+page = "10-growing"
+title = "Growing, and tests"
+
+[[chapter]]
+number = "11"
+page = "11-booking"
+title = "Project: a booking desk with tests"
+
+[[chapter]]
+number = "12"
+page = "12-later"
+title = "Work for later"
+
+[[chapter]]
+number = "13"
+page = "13-together"
+title = "Many things at once"
+
+[[chapter]]
+number = "14"
+page = "14-live"
+title = "Live"
+
+[[chapter]]
+number = "15"
+page = "15-others"
+title = "Talking to others"
+
+[[chapter]]
+number = "16"
+page = "16-files"
+title = "Files"
+
+[[chapter]]
+number = "17"
+page = "17-doors"
+title = "Other doors"
+
+[[chapter]]
+number = "18"
+page = "18-ai"
+title = "AI in your app"
+
+[[chapter]]
+number = "19"
+page = "19-fast"
+title = "Fast"
+
+[[chapter]]
+number = "20"
+page = "20-production"
+title = "To production"
+
+[[chapter]]
+number = "21"
+page = "21-helpdesk"
+title = "Project: a helpdesk for many companies"
+
+[[chapter]]
+number = "A"
+page = "a-markers"
+title = "Decorators, markers and types"
+
+[[chapter]]
+number = "B"
+page = "b-settings"
+title = "Every table of vector.toml"
+
+[[chapter]]
+number = "C"
+page = "c-errors"
+title = "Error codes"
+
+[[chapter]]
+number = "D"
+page = "d-fastapi"
+title = "Coming from FastAPI"
+
+[[chapter]]
+number = "E"
+page = "e-one-to-two"
+title = "From 1.0 to 2.0"
+
+[[chapter]]
+number = "F"
+page = "f-stable"
+title = "What is stable, what is trial"
+
+[[chapter]]
+number = "G"
+page = "g-words"
+title = "Words"

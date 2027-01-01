@@ -1,0 +1,18 @@
+[app]
+name = "shop"
+
+[server]
+# Also answer over TCP, for curl and browsers. The default is HTTP/3 only.
+http_tcp = true
+
+[shape]
+kind = "modular"
+
+# Only in dev. There this list stands in for [modules] use.
+[flavors.dev.modules]
+use = ["testing", "pulse"]
+
+# The tab App of Vector Studio and `vector2 pulse`. 1 keeps every request.
+[flavors.dev.pulse]
+enabled = true
+sample_every = 1

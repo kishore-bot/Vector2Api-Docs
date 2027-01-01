@@ -1,0 +1,82 @@
+# Chapter 1. Runs in Linux: `python tutorial/try_step.py book/ch01`, with `vector2` of the tested version on the path.
+hashes = true
+ready = "dev"
+
+# The install, for real, in an empty folder.
+[[before]]
+name = "install"
+show = '''
+uv venv --python 3.15
+source .venv/bin/activate
+uv pip install "vector2api==2.0.0b2"
+vector2 --version'''
+run = '''rm -rf /tmp/vecto-book-ch01 && mkdir -p /tmp/vecto-book-ch01 && cd /tmp/vecto-book-ch01 && uv venv -q --python 3.15 && . .venv/bin/activate && uv pip install -q "vector2api==2.0.0b2" && vector2 --version'''
+has = ["2.0.0-beta.2"]
+
+[[before]]
+name = "check-private"
+app = "app_private"
+run = "vector2 check"
+code = 1
+has = ["needs a known caller"]
+
+[[before]]
+name = "check-noreturn"
+app = "app_noreturn"
+run = "vector2 check"
+code = 1
+has = ["needs a return type"]
+
+[[before]]
+name = "check"
+run = "vector2 check"
+has = ["ok", "Greetings.hello"]
+
+[[call]]
+name = "hello"
+path = "/greetings/hello"
+has = ['{"message":"hello"}']
+
+[[call]]
+name = "greet"
+path = "/greetings/greet?name=Ann"
+has = ['{"message":"hello Ann"}']
+
+[[call]]
+name = "greet-missing"
+path = "/greetings/greet"
+status = 422
+has = ["name"]
+
+[[call]]
+name = "post"
+path = "/greetings/hello"
+method = "POST"
+status = 405
+
+[[call]]
+name = "nowhere"
+path = "/greetings/goodbye"
+status = 404
+
+# The app that `vector2 new` makes must be the one that the chapter shows: diff fails otherwise.
+[[after]]
+name = "new"
+show = "vector2 new shop"
+run = '''book=$(cd .. && pwd); cd /tmp/vecto-book-ch01 && .venv/bin/vector2 new shop && for f in app.py vector.toml features/greetings/__init__.py features/greetings/unit.py features/greetings/service.py; do diff "$book/app_shop/$f" "shop/$f" || exit 3; done'''
+has = ["made the app shop"]
+
+[[after]]
+name = "shop-check"
+show = '''
+cd shop
+source .venv/bin/activate
+vector2 check'''
+run = "cd /tmp/vecto-book-ch01/shop && . .venv/bin/activate && vector2 check"
+has = ["ok", "/greetings/status"]
+
+[[after]]
+name = "shop-call"
+show = "vector2 call GET /greetings/status"
+run = "cd /tmp/vecto-book-ch01/shop && . .venv/bin/activate && vector2 call GET /greetings/status"
+has = ['"ready":true']

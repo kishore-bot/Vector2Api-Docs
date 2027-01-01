@@ -1,0 +1,93 @@
+[
+ {
+  "say": "",
+  "run": "uv venv --python 3.15\nsource .venv/bin/activate\nuv pip install \"vector2api==2.0.0b2\"\nvector2 --version",
+  "status": 0,
+  "out": "vector2 2.0.0-beta.2",
+  "name": "install"
+ },
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 1,
+  "out": "error: Greetings.hello needs a known caller, but the app has no tokens and no module that says who calls. Pass tokens in dev, use such a module, or set public=True on it.",
+  "name": "check-private"
+ },
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 1,
+  "out": "app.py:7: error: Greetings.hello needs a return type, such as -> Order, or -> None. Return a dataclass, so the fields have names and types.\n1 problem(s)",
+  "name": "check-noreturn"
+ },
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 0,
+  "out": "GET     /greetings/greet -> Greetings.greet\nGET     /greetings/hello -> Greetings.hello\napp.py:18: info: GET /greetings/greet (Greetings.greet) is open to everybody: public=True\napp.py:14: info: GET /greetings/hello (Greetings.hello) is open to everybody: public=True\nok",
+  "name": "check"
+ },
+ {
+  "say": "",
+  "run": "GET /greetings/hello",
+  "status": 200,
+  "out": "{\"message\":\"hello\"}",
+  "name": "hello"
+ },
+ {
+  "say": "",
+  "run": "GET /greetings/greet?name=Ann",
+  "status": 200,
+  "out": "{\"message\":\"hello Ann\"}",
+  "name": "greet"
+ },
+ {
+  "say": "",
+  "run": "GET /greetings/greet",
+  "status": 422,
+  "out": "{\"error\":{\"code\":\"E_VALIDATION\",\"message\":\"the request is not valid\",\"fields\":[{\"in\":\"query\",\"field\":\"name\",\"rule\":\"required\",\"message\":\"is required\"}]}}",
+  "name": "greet-missing"
+ },
+ {
+  "say": "",
+  "run": "POST /greetings/hello",
+  "status": 405,
+  "out": "{\"error\":{\"code\":\"E_METHOD\",\"message\":\"this path does not support the method\"}}",
+  "name": "post"
+ },
+ {
+  "say": "",
+  "run": "GET /greetings/goodbye",
+  "status": 404,
+  "out": "{\"error\":{\"code\":\"E_NOT_FOUND\",\"message\":\"nothing is served here\"}}",
+  "name": "nowhere"
+ },
+ {
+  "say": "",
+  "run": "vector2 dev",
+  "status": 0,
+  "out": "ready  https://127.0.0.1:8443 in 0.16 s",
+  "name": "dev"
+ },
+ {
+  "say": "",
+  "run": "vector2 new shop",
+  "status": 0,
+  "out": "made the app shop (modular):\n  vector.toml\n  pyproject.toml\n  app.py\n  .gitignore\n  AGENTS.md\n  features/__init__.py\n  features/greetings/__init__.py\n  features/greetings/service.py\n  features/greetings/unit.py\n  features/greetings/test_greetings.py\n  conftest.py\n  Containerfile\n  .dockerignore\n  .venv/\nleft to do: release has no certificate, so the container does not start. Put yours in certs/ and add to vector.toml:\n[flavors.release.server]\ncert = \"certs/server.pem\"\nkey = \"certs/server.key\"\nnext:\n  cd shop\n  .venv/bin/vector2 check\n  .venv/bin/vector2 dev\ncontainer:\n  podman build -t shop .\n  podman run --rm --read-only --tmpfs /tmp --stop-timeout 30 --userns=keep-id:uid=10001,gid=10001 -p 8443:8443/udp -p 8443:8443/tcp -v ./certs/server.pem:/app/certs/server.pem:ro -v ./certs/server.key:/app/certs/server.key:ro -v shop-data:/data shop",
+  "name": "new"
+ },
+ {
+  "say": "",
+  "run": "cd shop\nsource .venv/bin/activate\nvector2 check",
+  "status": 0,
+  "out": "GET     /greetings/status -> Greetings.status\nfeatures/greetings/unit.py:15: info: GET /greetings/status (greetings.Greetings.status) is open to everybody: public=True\nok",
+  "name": "shop-check"
+ },
+ {
+  "say": "",
+  "run": "vector2 call GET /greetings/status",
+  "status": 0,
+  "out": "200 in 125.5 ms\ncontent-type: application/json\nx-content-type-options: nosniff\nreferrer-policy: no-referrer\nx-frame-options: DENY\n\n{\"feature\":\"greetings\",\"ready\":true}",
+  "name": "shop-call"
+ }
+]

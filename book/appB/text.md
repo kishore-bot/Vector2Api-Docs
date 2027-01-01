@@ -26,11 +26,11 @@ A module reads the table of its own name. Install the module first (`vector2 ins
 | Table | Module | Guide |
 | --- | --- | --- |
 | `[a2a]` | Agent to agent calls over A2A, in and out | [a2a](a2a.md) |
-| `[agents]` | Agents with tools, approvals and spend limits | [agent-memory](agent-memory.md) |
+| `[agents]` | Agents with tools, approvals and spend limits | [ai](ai.md) |
 | `[agui]` | Experimental AG-UI events for named read-only routes | [experimental-protocols](experimental-protocols.md) |
 | `[ai]` | One door to language models, with quota, price and limits | [ai](ai.md) |
 | `[compression]` | gzip, zstd and brotli answers | [compression](compression.md) |
-| `[db]` | Models, the ten words of @db, tenant rules and the plan runner | [ai](ai.md) |
+| `[db]` | Models, the ten words of @db, tenant rules and the plan runner | [database](database.md) |
 | `[events]` | Events that are stored with your data and delivered later | [events](events.md) |
 | `[files]` | File sharing over HTTPS and WebDAV | [files](files.md) |
 | `[flags]` | Typed feature flags with audited changes per tenant and user | [flags](flags.md) |

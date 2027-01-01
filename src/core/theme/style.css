@@ -144,6 +144,7 @@ article a { color: var(--text); text-decoration: underline; }
 article blockquote { padding: 2px 0 2px 18px; border-left: 3px solid var(--text); }
 article table { display: block; overflow: auto; border-collapse: collapse; margin: 24px 0; font-size: 0.9em; line-height: 1.5; }
 th, td { text-align: left; vertical-align: top; padding: 9px 16px 9px 0; border-bottom: 1px solid var(--line); min-width: 130px; }
+td:first-child code { white-space: nowrap; }
 th { border-bottom: 2px solid var(--edge); font-weight: 750; }
 /* Pictures of the product have colour of their own: grey like the rest. */
 article img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; filter: grayscale(1); }

@@ -95,6 +95,15 @@ def serve(app: str, calls: list, plan: dict, note, seen: list, bad: list) -> boo
             for name, value in kept.items():
                 call = {k: v.replace("{" + name + "}", value) if isinstance(v, str) else v for k, v in call.items()}
             time.sleep(call.get("wait", 0))
+            # A program of the reader, run while the server serves. It finds the server in BASE.
+            if "run" in call:
+                done = subprocess.run(["bash", "-c", call["run"]], cwd=HERE / app, stdout=subprocess.PIPE,
+                                      stderr=subprocess.STDOUT, text=True, timeout=120, env={**os.environ, "BASE": URL})
+                call.setdefault("show", call["run"])
+                said = clean(done.stdout)
+                fault = wrong(call, said) or ("" if done.returncode == call.get("code", 0) else f"expected exit code {call.get('code', 0)}")
+                note(call, said, done.returncode, fault)
+                continue
             # In the background: what a stream shows while the other calls run.
             if call.get("during"):
                 stream = subprocess.Popen(curl(call), stdout=subprocess.PIPE, text=True)

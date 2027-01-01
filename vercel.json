@@ -11,7 +11,7 @@
   },
   "headers": [
     {
-      "source": "/(style|workspace|motion|assistant|home|plot).css",
+      "source": "/(style|workspace|motion|home|plot).css",
       "headers": [
         {
           "key": "Cache-Control",

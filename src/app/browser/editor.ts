@@ -1,8 +1,11 @@
+// Vecto and the editor come with their own styles, so a page does not carry them for a dialog that is not open.
+import styles from "../../features/assistant/view/assistant.css" with { type: "text" };
 import { el } from "../../core/dom";
 import { askAi } from "../../core/features";
 import { bindAssistant } from "../../features/assistant/view/bind";
 import { bindEditor } from "../../features/editor/view/bind";
 
+document.head.append(Object.assign(document.createElement("style"), { textContent: styles }));
 const dialog = el<HTMLDialogElement>("#workbench");
 const editor = bindEditor();
 const assistant = askAi()

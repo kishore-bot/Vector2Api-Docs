@@ -40,7 +40,6 @@ export function PageView({
         <link rel="stylesheet" href={version("style.css")} />
         <link rel="stylesheet" href={version("workspace.css")} />
         <link rel="stylesheet" href={version("motion.css")} />
-        <link rel="stylesheet" href={version("assistant.css")} />
         {contents && <link rel="stylesheet" href={version("book.css")} />}
         {home && <link rel="stylesheet" href={version("home.css")} />}
         {chart && (

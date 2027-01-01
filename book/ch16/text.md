@@ -85,8 +85,11 @@ The client gets a 500 and the reason is in the log.
 
 A form holds the whole file for one request; if the connection breaks, the client starts again. For large
 files, the module `uploads` takes them in parts, with the protocol tus: after a lost connection the client
-asks how far it got and sends the rest. The finished file lands in storage, and a command takes it over. See
-[uploads.md](uploads.md).
+asks how far it got and sends the rest. The finished file lands in storage, and a command takes it over.
+
+Two requests for the same upload can arrive at the same moment, for example after a lost connection. The newer
+one goes on; the older one stores nothing more and gets 409. This counts within one worker. A client of tus
+asks with `HEAD` how far the upload got and goes on by itself. See [uploads.md](uploads.md).
 
 ## Keeping files elsewhere
 

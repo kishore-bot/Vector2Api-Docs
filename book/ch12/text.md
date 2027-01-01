@@ -44,7 +44,8 @@ several workers each time still runs once. It has no caller, so it may not use t
 
 `Placed` is marked `@event(durable=True)`. `await self.placed(Placed(order))` stores it with the data, and
 every `@listen` method gets it, each with its own retries. The sender does not know who listens. That is
-the difference from a job: a job says "do this", an event says "this happened".
+the difference from a job: a job says "do this", an event says "this happened". No route asks for `Notices`,
+so the app names it in `provide=[Notices]`; without that the listener would never run.
 
 ## Batches
 

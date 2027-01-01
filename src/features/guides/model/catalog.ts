@@ -25,10 +25,9 @@ export const groups: Record<string, Item[]> = {
     ["cors", "CORS"],
     ["compression", "Compression"],
     ["openapi", "OpenAPI"],
+    ["versions", "API versions"],
     ["languages", "Languages"],
     ["around", "Middleware"],
-    ["share", "Shared queries"],
-    ["together", "Parallel reads"],
   ],
   Files: [
     ["static", "Static files"],
@@ -44,6 +43,8 @@ export const groups: Record<string, Item[]> = {
     ["geo", "Maps"],
     ["state", "Live state"],
     ["userdata", "Personal data"],
+    ["share", "Shared queries"],
+    ["together", "Parallel reads"],
   ],
   "Access & security": [
     ["login", "Login & accounts"],

@@ -152,8 +152,22 @@ A wrong password, and then a right one:
 
 The message does not say whether the user name or the password was wrong. In `dev` the server signs with a
 key that it makes for this run; a server needs its own key, which chapter 20 is about. Login also has API
-keys, two-step login and passkeys, described in [login.md](login.md). A company that already has accounts
-elsewhere uses `oidc` in place of `login`.
+keys, two-step login and passkeys, described in [login.md](login.md). An API key carries only permissions that
+the account itself has, never what a role gives its owner.
+
+When the people already have accounts at Google, Entra or Keycloak, use `oidc` in place of `login`. On a
+website it needs no Python: `vector.toml` names the provider, and the module brings `/auth/oidc/login`, a
+callback and a logout, with the session in a sealed cookie. Anybody with an account at the provider can sign
+in, so say which companies may (`tenants`). See [oidc.md](oidc.md#sign-people-in-on-your-website-google-entra-keycloak);
+it was not run here.
+
+## The first admin
+
+Roles can also be stored for each tenant and changed while the app runs. Giving a role needs somebody who is
+already an admin. For the very first one there is `first_admin`, which asks for no permission and works only
+while the tenant has no admin. Call it only from code that you trust, such as the sign-up of a new company,
+and take the tenant and user from the verified `Caller`, never from the request: whoever chooses these values
+is the admin. It is described in [roles.md](roles.md#the-first-admin-of-a-tenant) and was not run here.
 
 ## When not to use a rule
 

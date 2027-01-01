@@ -31,6 +31,8 @@ def words(text: str) -> list[str]:
 
 
 def _stem(word: str) -> str:
+    if len(word) > 4 and word.endswith("ies"):
+        return word[:-3] + "y"
     return word[:-1] if len(word) > 3 and word.endswith("s") and not word.endswith("ss") else word
 
 
@@ -73,4 +75,5 @@ class Guides:
             if times:
                 rare = math.log(1 + (len(self.sections) - self._in[word] + 0.5) / (self._in[word] + 0.5))
                 score += rare * times * 2.2 / (times + 1.2 * (0.25 + 0.75 * self._sizes[i] / self._average))
-        return score
+        # A section with more of the asked words comes before one that only repeats one of them.
+        return score * math.sqrt(sum(1 for word in asked if self._counts[i][word]) / len(asked)) if asked else 0.0

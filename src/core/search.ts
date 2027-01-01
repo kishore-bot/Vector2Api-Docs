@@ -31,6 +31,7 @@ function words(text: string): string[] {
 }
 
 function stem(word: string): string {
+  if (word.length > 4 && word.endsWith("ies")) return word.slice(0, -3) + "y";
   return word.length > 3 && word.endsWith("s") && !word.endsWith("ss") ? word.slice(0, -1) : word;
 }
 
@@ -122,6 +123,8 @@ export class Index {
       if (times) score += this.weight(word, times, i);
       else if (every) return 0;
     }
+    // A section with more of the asked words comes before one that only repeats one of them.
+    if (whole.size) score *= Math.sqrt([...whole].filter((word) => count.has(word)).length / whole.size);
     if (!start) return score;
     // The word itself counts in full, words that only start with it count half.
     const finished = stem(start);

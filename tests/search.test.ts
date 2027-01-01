@@ -143,3 +143,11 @@ test("names that no guide knows", async () => {
   // The guides themselves are the proof that the list is whole.
   for (const one of sections) expect([one.url, unknown(one.body)]).toEqual([one.url, []]);
 });
+
+test("a section with more of the words comes before one that repeats one of them", () => {
+  const one = { url: "a.html", title: "A", section: "", body: "lease ".repeat(3) };
+  const both = { url: "b.html", title: "B", section: "", body: "lease report and some other words here to fill it up" };
+  const rest = ["c", "d", "e"].map((id) => ({ url: id + ".html", title: id, section: "", body: id === "c" ? "report of c" : "nothing of it in " + id }));
+  expect(new Index([one, both, ...rest]).find("lease report")[0].url).toBe("b.html");
+  expect(new Index([{ ...one, body: "two queries" }]).find("query").length).toBe(1);
+});

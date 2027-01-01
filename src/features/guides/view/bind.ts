@@ -27,28 +27,54 @@ function bindCopy() {
 function bindContents() {
   const links = all<HTMLAnchorElement>("nav a");
   if (!links.length) return;
-  const track = () => {
-    const tops = links.map(
-      (a) =>
-        document.getElementById(a.hash.slice(1))?.getBoundingClientRect().top,
-    );
-    const active = activeSection(tops);
-    links.forEach((a, i) => a.classList.toggle("active", i === active));
+  const parts = links.map((a) => document.getElementById(a.hash.slice(1)));
+  let tops: (number | undefined)[] = [],
+    shown = -1;
+  onScroll(
+    () => (tops = parts.map((part) => part && part.getBoundingClientRect().top + scrollY || undefined)),
+    () => {
+      const active = activeSection(tops.map((top) => top && top - scrollY));
+      if (active === shown) return;
+      links[shown]?.classList.remove("active");
+      links[active]?.classList.add("active");
+      shown = active;
+    },
+  );
+}
+
+/** `measure` when the page has another size, `show` at most once for each frame: asking for
+ *  places while the page scrolls makes the browser lay it out again. */
+function onScroll(measure: () => void, show: () => void) {
+  let asked = false;
+  const again = () => {
+    measure();
+    show();
   };
-  track();
-  addEventListener("scroll", track, { passive: true });
+  new ResizeObserver(again).observe(document.body);
+  addEventListener("resize", again);
+  addEventListener(
+    "scroll",
+    () => {
+      if (!asked)
+        requestAnimationFrame(() => {
+          asked = false;
+          show();
+        });
+      asked = true;
+    },
+    { passive: true },
+  );
 }
 
 function bindProgress() {
   const line = document.querySelector<HTMLElement>(".reading");
   if (!line) return;
-  const update = () => {
-    const page = document.documentElement.scrollHeight;
-    line.style.transform = `scaleX(${progress(scrollY, page, innerHeight)})`;
-  };
-  addEventListener("scroll", update, { passive: true });
-  addEventListener("resize", update);
-  update();
+  let page = 0,
+    screen = 0;
+  onScroll(
+    () => ([page, screen] = [document.documentElement.scrollHeight, innerHeight]),
+    () => (line.style.transform = `scaleX(${progress(scrollY, page, screen)})`),
+  );
 }
 
 export function bindGuide() {

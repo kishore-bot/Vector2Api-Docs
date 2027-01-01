@@ -68,7 +68,7 @@ src/
     docs_mcp/            the MCP server of these docs
   app/                   connects the features: build, server, page frame, browser entries
     shell/motion.css     everything that moves, all of it off with "Reduce motion"
-    shell/light.ts       the glass: core/lens.ts computes how each pane bends the light (Chromium)
+    shell/light.ts       the light on the glass, and the parts that come up once
 agent/                   Vecto as a LangGraph agent (Python), see agent/README.md
 agent/builder/           a second LangGraph agent that writes parts of this site, checked in a sandbox
 tutorial/                the 14 steps: the app of each step, its text, what must happen and what did

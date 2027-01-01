@@ -11,8 +11,6 @@ export function Backdrop() {
           <i />
         </div>
       </div>
-      {/* `light.ts` puts one filter for each pane here. */}
-      <svg width="0" height="0" id="lenses" />
     </div>
   );
 }

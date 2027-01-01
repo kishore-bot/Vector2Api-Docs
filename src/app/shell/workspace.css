@@ -103,17 +103,15 @@ dialog button { min-width: 32px; min-height: 32px; border-radius: 99px; }
 
 /* Glass: only where the browser can do it and the reader has not asked for solid surfaces.
    A veil keeps words readable, the blur softens what lies behind, the rim is the light on
-   the edge, and in Chromium the filter `lens` bends the picture at the edge. */
+   the edge. Nothing bends the picture: that filter took half of the frames while scrolling. */
 @supports (backdrop-filter: blur(1px)) {
   @media (prefers-reduced-transparency: no-preference) and (forced-colors: none) {
-    :root:not(.solid) :is(.glass, dialog, .code .bar) {
+    :root:not(.solid) :is(.glass, dialog) {
       background: var(--pane), var(--veil);
       backdrop-filter: blur(9px) brightness(var(--dim));
       border-color: transparent;
       box-shadow: var(--inner), var(--drop);
     }
-    :root.lens:not(.solid) .glass { backdrop-filter: var(--lens, blur(9px)) brightness(var(--dim)); }
-    :root:not(.solid) .code .bar { background: color-mix(in srgb, var(--solid) 72%, transparent); box-shadow: none; }
     :root:not(.solid) :is(dialog, .open #nav) { background: var(--pane), color-mix(in srgb, var(--bg) 66%, transparent); backdrop-filter: blur(26px) brightness(1.1); }
     :root:not(.solid) :is(.chat, .studio, #results) { background: color-mix(in srgb, var(--bg) 60%, transparent); }
   }

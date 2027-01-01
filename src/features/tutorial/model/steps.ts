@@ -1,26 +1,12 @@
 /** Makes the pages of the tutorial out of the folders of `tutorial/`: the code that ran, and what it really gave. */
 
+import { block, curl, entry, LANGUAGES, read as fileOf, type Seen } from "../../../core/seen";
+
 export type Step = { id: string; title: string; text: string };
-type Call = { path: string; method?: string; token?: string; body?: string };
-/** One entry of `seen.json`, written by `tutorial/try_step.py`. */
-type Seen = Omit<Call, "path"> & { say: string; run: string; status: number; out: string; during?: Call };
 
-const URL = "https://127.0.0.1:8443";
-const LANGUAGES: Record<string, string> = { py: "python", toml: "toml" };
 const MAIN = ["app.py", "vector.toml"];
-const MOST_LINES = 40;
 const two = (n: number) => String(n).padStart(2, "0");
-
-async function read(path: string) {
-  const file = Bun.file(path);
-  if (!(await file.exists())) throw Error("The tutorial needs the file " + path);
-  return (await file.text()).replace(/\r\n/g, "\n");
-}
-
-function block(language: string, text: string) {
-  const fence = text.includes("```") ? "````" : "```";
-  return `${fence}${language}\n${text.trimEnd()}\n${fence}`;
-}
+const read = (path: string) => fileOf(path, "The tutorial");
 
 /** The part of `text.md` below a heading. */
 function part(text: string, heading: string) {
@@ -57,36 +43,6 @@ async function codeOf(folder: string, first: boolean) {
   }
   const others = paths.filter((path) => !shown(path));
   if (others.length) made.push(`It also makes ${others.map((path) => `\`${path}\``).join(", ")}.`);
-  return made;
-}
-
-function curl({ path, method = "GET", token, body }: Call) {
-  const words = ["curl -k"];
-  // With a body curl sends POST by itself.
-  if (method !== "GET" && !(body && method === "POST")) words.push("-X " + method);
-  words.push(path.includes("?") ? `"${URL}${path}"` : URL + path);
-  // A real token is long, and another one at each login.
-  if (token) words.push(`-H "Authorization: Bearer ${token.length > 40 ? "$TOKEN" : token}"`);
-  if (body) words.push(`-H "Content-Type: application/json" -d '${body.replaceAll("'", "'\\''")}'`);
-  return block("bash", words.join(" "));
-}
-
-function output(text: string) {
-  const short = text.replace(/"([^"\s]{20})[^"\s]{100,}"/g, '"$1..."');
-  const lines = short.split("\n");
-  return lines.length > MOST_LINES ? [...lines.slice(0, MOST_LINES), "..."].join("\n") : short;
-}
-
-function entry(seen: Seen) {
-  const called = seen.status >= 100;
-  const [method, path] = seen.run.split(" ");
-  const made = [
-    called ? curl({ ...seen, method, path }) : block("bash", seen.run),
-  ];
-  if (seen.say) made.unshift(seen.say + ".");
-  if (seen.during) made.push("While this runs, do this in a third terminal:", curl(seen.during));
-  const back = [called ? "HTTP " + seen.status : "", output(seen.out)].filter(Boolean).join("\n");
-  if (back) made.push(block("text", back));
   return made;
 }
 

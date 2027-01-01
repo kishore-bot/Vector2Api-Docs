@@ -1,0 +1,33 @@
+[app]
+name = "shop"
+
+[server]
+http_tcp = true
+
+[modules]
+use = ["db", "sqlite", "jobs", "http", "mail", "notify"]
+
+[db]
+kind = "sqlite"
+name = "shop.db"
+
+[jobs]
+poll = "200ms"
+
+[http.rates]
+base = "http://api.example.org/v1"
+
+[mail]
+host = "127.0.0.1"
+port = 18642
+tls = "none"
+sender = "shop@example.com"
+
+[notify]
+ways = ["site", "mail"]
+
+[flavors.dev.modules]
+use = ["db", "sqlite", "jobs", "http", "mail", "notify", "testing"]
+
+[flavors.dev.db]
+name = "shop_test.db"

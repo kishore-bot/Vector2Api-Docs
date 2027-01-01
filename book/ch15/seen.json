@@ -1,0 +1,23 @@
+[
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 0,
+  "out": "POST    /orders -> Orders.place\nok",
+  "name": "check"
+ },
+ {
+  "say": "",
+  "run": "pytest -q",
+  "status": 0,
+  "out": "....                                                                     [100%]\n4 passed in 4.65s",
+  "name": "tests"
+ },
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 1,
+  "out": "error: the module http refused: plain HTTP is allowed only to a loopback address",
+  "name": "plain"
+ }
+]

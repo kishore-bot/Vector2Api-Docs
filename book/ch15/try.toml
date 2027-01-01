@@ -1,0 +1,18 @@
+hashes = true
+
+[[before]]
+name = "check"
+run = "vector2 check"
+has = ["ok"]
+
+[[before]]
+name = "tests"
+show = "pytest -q"
+run = "rm -rf /tmp/vecto-book-ch15 && cp -r . /tmp/vecto-book-ch15 && cd /tmp/vecto-book-ch15 && python -m pytest -q -p no:cacheprovider"
+has = ["4 passed"]
+
+[[before]]
+name = "plain"
+app = "app_plain"
+run = "vector2 check"
+any_code = true

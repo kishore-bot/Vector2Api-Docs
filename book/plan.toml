@@ -108,6 +108,8 @@ introduces = ["@stream", "Send and Flow, @event(keep=)", "@state", "@session, Se
 number = "15"
 page = "15-others"
 title = "Talking to others"
+ready = true
+introduces = ["module http, profiles, Refused", "notify.send", "client.answer", "webhooks and payments (named, not run)"]
 
 [[chapter]]
 number = "16"

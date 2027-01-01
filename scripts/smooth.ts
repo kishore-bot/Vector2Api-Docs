@@ -7,6 +7,7 @@
  * PROFILE_FOLDER is an empty folder that the browser may fill. Only the browser that this script starts is closed.
  * Bytes are counted as they come over the wire. `serve.ts` does not compress.
  */
+export {};
 const [base, profile, rounds = "3"] = process.argv.slice(2);
 if (!base || !profile) throw Error("usage: bun scripts/smooth.ts URL PROFILE_FOLDER [ROUNDS]");
 

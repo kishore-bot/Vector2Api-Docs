@@ -1,134 +1,128 @@
 import { askAi } from "../../../core/features";
-import { paths, type Quickstart } from "../model/home";
-import { Display } from "./Display";
+import type { Quickstart } from "../model/home";
+import type { Stop } from "../model/map";
+import type { Answered } from "../model/probes";
+import { LiveLine } from "./LiveLine";
+import { NetworkMap } from "./NetworkMap";
 
 const REPO = "https://github.com/kishore-bot/Vector2Api/blob/release/";
 
-/** `snippets`: install and app.py as code blocks. `tutorial`: page and title of each step. */
+/** The chapters of the book with a number, as a line of stations. The name of the one under the pointer stands below. */
+function BookStrip({ pages }: { pages: Stop[] }) {
+  const chapters = pages.flatMap(({ id, title, group }) => {
+    const found = group === "The book" && /^(\d+)\. (.+)$/.exec(title);
+    return found ? [{ id, number: Number(found[1]), name: found[2] }] : [];
+  });
+  return (
+    <section className="strip line-book">
+      <h2>
+        <a href="book.html">The book</a>
+      </h2>
+      <p>{chapters.length} chapters, from the first route to an app in production. Each one shows code that ran.</p>
+      <ol>
+        {chapters.map(({ id, number, name }) => (
+          <li key={id}>
+            <a href={id + ".html"}>
+              <b>{number}</b>
+              <span>{name}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+/** `snippets`: install and app.py as code blocks. */
 export function HomeView({
   start,
   snippets: [install, app],
-  tutorial,
+  probes,
+  pages,
 }: {
   start: Quickstart;
   snippets: string[];
-  tutorial: string[][];
+  probes: Answered[];
+  pages: Stop[];
 }) {
   return (
     <>
       <section className="intro">
+        <h1>
+          Typed Python.
+          <br />
+          Rust engine.
+        </h1>
         <div className="pitch">
-          <h1>
-            <span>Typed Python.</span>
-            <br />
-            <span>Rust engine.</span>
-          </h1>
           <p>
-            Vector2API 2.0 is an API framework: you write typed Python classes, and the engine
-            routes the calls, checks the input and writes the answers.
+            Vector2API 2.0 is an API framework. You write typed Python classes, and the engine routes the calls, checks
+            the input and writes the answers.
           </p>
           <p className="links">
             <a className="primary-button" href="start.html">
               Quickstart
             </a>
-            <a className="glass-button" href="reference.html">
-              API reference
+            <a className="second-button" href="book.html">
+              Read the book
             </a>
           </p>
         </div>
-        <Display start={start} />
-        <div className="install">
-          <div dangerouslySetInnerHTML={{ __html: install }} />
-          <small>Python 3.15 on Linux or Windows, x86-64. This is a test version.</small>
-        </div>
+      </section>
+      <LiveLine probes={probes} />
+      <section className="network">
+        <h2>Every guide, on one map</h2>
+        <NetworkMap pages={pages} />
       </section>
       <section className="request">
         <div>
-          <h2>The app that answers it</h2>
+          <h2>A first app</h2>
           <p>
-            The request above is the one of the quickstart. The class <code>Greetings</code> becomes
-            the path <code>/greetings</code>. The method <code>hello</code> becomes{" "}
-            <code>/greetings/hello</code> under it.
+            The class <code>Greetings</code> becomes the path <code>/greetings</code>, and its method <code>hello</code>{" "}
+            becomes <code>/greetings/hello</code>.
           </p>
-          <p>
-            Save the code as <code>app.py</code> beside a <code>vector.toml</code>, then run{" "}
-            <code>vector2 dev</code>. <a href="start.html#a-first-app-by-hand">The whole first app</a>
+          <div dangerouslySetInnerHTML={{ __html: install }} />
+          <p className="small">Python 3.15 on Linux or Windows, x86-64. This is a test version.</p>
+        </div>
+        <div>
+          <div dangerouslySetInnerHTML={{ __html: app }} />
+          <div className="reply">
+            <p>
+              <b>{start.method}</b> {start.path}
+            </p>
+            <p>
+              <strong>{start.status}</strong> <code>{start.body}</code>
+            </p>
+          </div>
+          <p className="small">
+            Save it as <code>app.py</code> beside a <code>vector.toml</code>, then run <code>vector2 dev</code>.{" "}
+            <a href="start.html#a-first-app-by-hand">The whole first app</a>
           </p>
         </div>
-        <div className="source" dangerouslySetInnerHTML={{ __html: app }} />
       </section>
-      <section className="next">
-        <div className="tutorial glass">
-          <h2>
-            <a href="tutorial-01.html">Build a todo app</a>
-          </h2>
-          <p>{tutorial.length} steps, from an empty folder to a release. One app grows over all of them.</p>
-          <ol>
-            {tutorial.map(([id, title]) => (
-              <li key={id}>
-                <a href={id + ".html"}>{title}</a>
-              </li>
-            ))}
-          </ol>
+      <BookStrip pages={pages} />
+      <footer className="colophon">
+        <div id="team">
+          <h2>The Team CodeX</h2>
+          <p>We make Vector2API. The code is public, and you can write to us.</p>
+          <p className="links">
+            <a href="about.html">About us</a>
+            <a href="contact.html">Contact us</a>
+            {askAi() && <a href="ask_ai.html">Set up Vecto</a>}
+          </p>
         </div>
-        <dl>
-          {paths.map(([id, label, desc]) => (
-            <div key={id}>
-              <dt>
-                <a href={id + ".html"}>{label}</a>
-              </dt>
-              <dd>{desc}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-      <section className="more">
-        <h2>Also here</h2>
-        <ul>
-          <li>
-            <a href="performance.html">Performance</a>: the Todo API measured beside Go, Spring
-            Boot and FastAPI, with the test conditions.
-          </li>
-          <li>
-            <a href="studio.html">Vector Studio guide</a>, with an Orders example that you can try
-            without a server.
-          </li>
-          <li>
-            <a href="docs_mcp.html">Connect MCP</a> to read these docs from your editor.
-          </li>
-          {askAi() && (
-            <li>
-              <a href="ask_ai.html">Set up Vecto</a>, the assistant of these docs.
-            </li>
-          )}
-        </ul>
-      </section>
-      <section className="more" id="team">
-        <h2>The Team CodeX</h2>
-        <p>We make Vector2API. The code is public, and you can write to us.</p>
-        <p className="links">
-          <a className="glass-button" href="about.html">
-            About us
-          </a>
-          <a className="glass-button" href="contact.html">
-            Contact us
-          </a>
-        </p>
-      </section>
-      <section className="more" id="code-signing">
-        <h2>Code signing</h2>
-        <p>
-          The Windows files are not signed yet, so Windows may warn about them. Every release is
-          built by GitHub Actions from public code.
-        </p>
-        <p>
-          Authors, reviewers and approvers: <a href="https://github.com/kishore-bot">kishore-bot</a>
-        </p>
-        <p className="links">
-          <a href={REPO + "CODE_SIGNING.md"}>Read the whole policy</a>
-          <a href={REPO + "PRIVACY.md"}>Privacy policy</a>
-        </p>
-      </section>
+        <div id="code-signing">
+          <h2>Code signing</h2>
+          <p>
+            The Windows files are not signed yet, so Windows may warn about them. Every release is built by GitHub
+            Actions from public code. Authors, reviewers and approvers:{" "}
+            <a href="https://github.com/kishore-bot">kishore-bot</a>
+          </p>
+          <p className="links">
+            <a href={REPO + "CODE_SIGNING.md"}>Read the whole policy</a>
+            <a href={REPO + "PRIVACY.md"}>Privacy policy</a>
+          </p>
+        </div>
+      </footer>
     </>
   );
 }

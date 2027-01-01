@@ -11,6 +11,7 @@ import { block } from "../features/guides/view/diagram";
 import { GuideView } from "../features/guides/view/GuideView";
 import { guide } from "../features/guides/viewmodel/guide";
 import { quickstart } from "../features/home/model/home";
+import { probes } from "../features/home/model/probes";
 import { HomeView } from "../features/home/view/HomeView";
 import { ChartView } from "../features/performance/view/ChartView";
 import { symbols } from "../features/reference/model/symbols";
@@ -23,9 +24,9 @@ const OUT = "dist/";
 const FONTS = "node_modules/@fontsource-variable/";
 const copies = {
   "overpass.woff2": FONTS + "overpass/files/overpass-latin-wght-normal.woff2",
-  "overpass-mono.woff2": FONTS + "overpass-mono/files/overpass-mono-latin-wght-normal.woff2",
+  "jetbrains-mono.woff2": FONTS + "jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2",
   "overpass-license.txt": FONTS + "overpass/LICENSE",
-  "mono-license.txt": FONTS + "overpass-mono/LICENSE",
+  "mono-license.txt": FONTS + "jetbrains-mono/LICENSE",
   "icons-license.txt": "node_modules/lucide-react/LICENSE",
   "style.css": "src/core/theme/style.css",
   "home.css": "src/features/home/view/home.css",
@@ -67,14 +68,12 @@ async function assets() {
   });
 }
 
-/** The home page: the install command and the first app of the first guide. */
-async function home(steps: { id: string; title: string }[]) {
+/** The home page: the install command and the first app of the first guide, the recorded answers, the map. */
+async function home(pages: Page[]) {
   const text = await read("start");
   const start = quickstart(text);
   const snippets = [code(start.install, "bash"), code(firstPython(text), "python")];
-  // The list is numbered by itself: the number in the title would stand twice.
-  const tutorial = steps.map(({ id, title }) => [id, title.replace(/^\d+\. /, "")]);
-  return <HomeView start={start} snippets={snippets} tutorial={tutorial} />;
+  return <HomeView start={start} snippets={snippets} probes={await probes()} pages={pages} />;
 }
 
 /** What other features add below the article of a guide. */
@@ -115,7 +114,7 @@ async function build() {
     const view = (
       <PageView page={page} pages={pages} chart={chart} version={version}>
         {isHome ? (
-          await home(steps)
+          await home(pages)
         ) : (
           <GuideView
             page={page}

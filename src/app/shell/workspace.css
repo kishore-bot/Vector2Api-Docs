@@ -35,21 +35,21 @@ kbd { margin-left: auto; font: 12px var(--mono); }
 .route + .route { margin-top: 2px; }
 .route summary { display: flex; align-items: center; gap: 12px; padding: 7px 8px 5px 0; border-radius: 4px; font-size: 16px; font-weight: 750; cursor: pointer; list-style: none; user-select: none; }
 .route summary::-webkit-details-marker { display: none; }
-.route summary::before { content: ""; flex: none; width: 22px; height: 6px; margin-top: -2px; border-radius: 3px; background: var(--c); }
-.route summary::after { content: ""; flex: none; width: 6px; height: 6px; margin: -3px 2px 0 auto; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+.route summary::before { content: ""; flex: none; width: 22px; height: 6px; margin-top: -2px; border-radius: 3px; background: var(--c); box-shadow: 0 0 0 1px var(--rim, transparent) inset; }
+.route summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: -3px 2px 0 auto; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(-45deg); }
 .route[open] summary { margin-bottom: 4px; }
 .route[open] summary::after { transform: rotate(45deg); }
 .route summary:hover { color: var(--ink); }
 .track { position: relative; margin: 0 0 18px; padding: 0; list-style: none; }
 .track li { position: relative; }
 /* The line: one piece for each station, from its middle to the next. */
-.track li::before, .track li::after { content: ""; position: absolute; left: 8px; width: 6px; height: 50%; background: var(--c); }
+.track li::before, .track li::after { content: ""; position: absolute; left: 8px; width: 6px; height: 50%; background: var(--c); border: solid var(--rim, var(--c)); border-width: 0 1px; }
 .track li::before { top: 0; }
 .track li::after { bottom: 0; }
-.track li:first-child::before { height: 12px; top: calc(50% - 12px); border-radius: 3px 3px 0 0; }
-.track li:last-child::after { height: 12px; bottom: calc(50% - 12px); border-radius: 0 0 3px 3px; }
-.track a { position: relative; display: block; padding: 6px 8px 4px 38px; border-radius: 4px; font-size: 15.5px; line-height: 1.35; color: var(--muted); text-decoration: none; }
-.track a::before { content: ""; position: absolute; z-index: 1; top: 50%; left: 5px; width: 12px; height: 12px; margin-top: -7px; border: 3px solid var(--c); border-radius: 50%; background: var(--bg); }
+/* The line begins in the middle of the first station and ends in the middle of the last. */
+.track li:first-child::before, .track li:last-child::after { display: none; }
+.track a { position: relative; display: block; padding: 5px 8px 5px 38px; border-radius: 4px; font-size: 15.5px; line-height: 1.35; color: var(--muted); text-decoration: none; }
+.track a::before { content: ""; position: absolute; z-index: 1; top: 50%; left: 3px; width: 16px; height: 16px; margin-top: -8px; border: 4px solid var(--c); border-radius: 50%; background: var(--bg); box-shadow: 0 0 0 1px var(--rim, transparent); }
 .track a:hover { color: var(--text); background: var(--solid); }
 .track [aria-current] { color: var(--text); font-weight: 800; }
 .track [aria-current]::before { content: none; }
@@ -111,7 +111,8 @@ dialog button { min-width: 32px; min-height: 32px; border-radius: 4px; }
 @media (max-width: 1180px) {
   .primary { margin-left: 20px; gap: 18px; }
   .primary a:nth-child(n+4) { display: none; }
-  .head .search { width: 180px; }
+  .head .search { width: 160px; white-space: nowrap; }
+  .search kbd { display: none; }
   .brand small { display: none; }
 }
 @media (max-width: 900px) {

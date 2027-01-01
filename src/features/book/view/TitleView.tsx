@@ -61,9 +61,9 @@ export function TitleView({ chapters = NOTHING, intro }: { chapters?: Planned[];
           </p>
         </div>
       </section>
-      <div className="parts">
+      <div className="parts" id="chapters">
         {parts(chapters).map((part) => (
-          <section key={part.name} className="part">
+          <section key={part.name} className="part" id={part.name === "Appendices" ? "appendices" : undefined}>
             <h2>{part.name}</h2>
             <ol>
               {part.chapters.map((one) => {

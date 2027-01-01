@@ -2,10 +2,12 @@
 
 `vector2 dev` serves the app and loads it again after each change of a `.py` or
 `.toml` file. The old version serves until the new one has loaded, so a mistake
-in the code does not stop the server.
+in the code does not stop the server. It stops before the new one starts: when a
+start hook fails, or a database or broker cannot be opened, nothing serves until
+the next change.
 
 ```
-vector2 dev [TARGET] [--host HOST] [--port PORT] [--full]
+vector2 dev [TARGET] [--host HOST] [--port PORT] [--full] [--debug [PORT]] [--debug-wait]
 ```
 
 ## What is loaded again
@@ -33,12 +35,16 @@ The line says why, such as `restarted in 610 ms: ...`:
 - an import starts a thread, or leaves a file, socket or database open;
 - the processes that import ahead are not ready yet;
 - forks did not load twice;
-- `--full`, and every change on macOS and Windows.
+- `--full` or `--debug`, and every change on macOS and Windows.
 
 A change of a `.toml` file forks the process with the libraries only.
 
 If an app does something at import that a fork must not copy and that these
 checks do not see, use `--full`.
+
+## Breakpoints
+
+`--debug` opens a port for a debugger: [debugger.md](debugger.md).
 
 ## Split app
 

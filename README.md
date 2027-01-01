@@ -17,7 +17,7 @@ bun run build
 bun start
 ```
 
-Visit http://localhost:3000. To rebuild from the developer guides in the sibling backend, run `bun run sync` before building. From a different folder layout, use `bun scripts/sync.ts /path/to/docs`. Sync replaces matching Markdown in content and leaves retired files for manual review. Only import trusted developer docs. The renderer allows raw HTML.
+Visit http://localhost:3000. To rebuild from the developer guides of the engine (the folder `../../Vector2Api 2.0/docs`), run `bun run sync` before building. From a different folder layout, use `bun scripts/sync.ts /path/to/docs`. Sync replaces matching Markdown in content and leaves retired files for manual review. Only import trusted developer docs. The renderer allows raw HTML.
 
 The home page replaces the Markdown index. Add guides to `src/features/guides/model/catalog.ts` for custom grouping or leave them under More guides. From start.md it takes the install block, the first Python block and the first `http` block (the request in the glass pane); the build stops when one is gone.
 

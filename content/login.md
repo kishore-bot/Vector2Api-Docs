@@ -113,14 +113,50 @@ It never does more than its owner may, and it cannot change the account.
 | `POST /auth/login` | `username`, `password`, `code` (two-step) | |
 | `POST /auth/refresh`, `/auth/logout` | `refresh_token` | |
 | `POST /auth/logout-all` | | a login |
-| `POST /auth/password` | `old`, `new` | a login |
+| `POST /auth/password` | `old`, `new`, `code` (two-step) | a login |
 | `POST /auth/password/forgot`, `/reset` | `username` / `token`, `password` | `reset_url` and mail |
 | `GET /auth/me` | | a caller |
-| `POST`, `GET`, `DELETE /auth/keys` (`?id=`), `DELETE /auth/keys/all` | `name`, `password`, `permissions`, `expires_in` | `api_keys = true` |
+| `POST`, `GET`, `DELETE /auth/keys` (`?id=`), `DELETE /auth/keys/all` | `name`, `password`, `code` (two-step), `permissions`, `expires_in` | `api_keys = true` |
 | `POST /auth/totp`, `/totp/confirm`, `/totp/off` | `password` / `code` | `totp = true` |
-| `/auth/passkeys...` | WebAuthn answers | `passkeys = "shop.example.com"` |
+| `POST /auth/passkeys/options` | `password`, `code` (two-step) | a login, `passkeys = "shop.example.com"` |
+| `POST`, `GET`, `DELETE /auth/passkeys` (`?id=`) | `name`, `client_data`, `attestation` | a login |
+| `POST /auth/passkeys/login/options`, `/auth/passkeys/login` | WebAuthn answers | |
 
 A website keeps the tokens in cookies instead: [sessions.md](sessions.md).
+
+## Which request asks for a code
+
+With two-step login on, a stolen access token and the password are not enough to
+add a way into the account or to take it over:
+
+| Request | Password | `code` |
+| --- | --- | --- |
+| `POST /auth/login` | yes | yes |
+| `POST /auth/keys` (a new API key) | yes | yes |
+| `POST /auth/password` | the old one | yes |
+| `POST /auth/passkeys/options` (a new passkey, which logs in without a code) | yes | yes |
+| `POST /auth/totp/off` | yes | yes |
+
+`code` is of the app, or a recovery code. It works once, as at the login, and
+wrong ones lock in the same way. It is checked after the password, so a wrong
+password uses no code up. Without it the answer is 403, "Give the code of your
+authenticator app too, in `code`.": ask the person and send the request again.
+Without two-step login nothing is asked. When two-step login is switched on after
+passkey options were given, ask for new ones.
+
+API keys and passkeys log in without a code. `POST /auth/totp` says how many the
+account has (`api_keys`, `passkeys`): show it, so a person who switches two-step
+login on can remove those they do not know.
+
+Removing an API key or a passkey (`DELETE /auth/keys`, `/auth/keys/all`,
+`/auth/passkeys`) needs a login of the last 5 minutes, so a stolen token cannot
+take your ways in. An older login gets the 401 of [a fresh login](#a-fresh-login-for-dangerous-routes):
+log in again and repeat the request. A new password counts as a login. An API key
+cannot remove one.
+
+A new password, with or without two-step login, ends every other session and
+gives this device a new one. API keys and passkeys stay: the answer says how many
+keys there are (`api_keys`), and `DELETE /auth/keys/all` removes them.
 
 ## Accounts from your own code
 
@@ -148,6 +184,36 @@ class Team:
 ```
 
 Add `Team` to your app: `app = App(Orders, Team)`.
+
+## Somebody is locked out
+
+Who has the password of an account without two-step login can switch it on and
+lock the owner out. A password reset keeps two-step login. An admin switches it
+off with `accounts.stop_two_step(user_id)` (`Accounts`, as above; a request acts
+in its own tenant only). The secret and the recovery codes go, and every session ends. API keys and
+passkeys stay: look at them with `passkeys`, and remove them with `remove_keys` and
+`remove_passkeys`. The second one ends every session too, because one of them may
+have begun with a passkey of a thief.
+When somebody else knows the password, let the person reset it first.
+
+## A mail when the login changes
+
+With the module `mail`, the owner of an account gets a mail when two-step login
+is switched on or off, a passkey is added or removed (both also by an admin), an API
+key is made, or the password is changed or reset. It says what happened, when,
+and what to do if it was not them. It holds no password, code, key or address,
+and no name of a key or passkey (the mail after a reset lists the passkeys that
+stay, by name). At most 5 mails of one kind a day go to one account.
+`change_mails = false` stops these mails. The mail after a reset always goes. A mail that
+cannot be sent does not undo the change.
+
+The mail goes to the username. Without the module `mail`, or when the username
+is not a mail address (a plain name), no mail is sent: the log gets a line at
+`info` with the id of the account. An app that configures no logging writes only
+warnings and errors, so that line shows once your logging lets `info` through
+([logs.md](logs.md)).
+
+`change_mails` in `[login]` is `true` by default.
 
 ## A fresh login for dangerous routes
 
@@ -189,8 +255,6 @@ refresh does not help: it keeps the time of the login (`auth_time` in the
 token).
 
 - API keys and the fixed `tokens=` of dev stand for no login: they never pass.
-- After a password change with two-step login on, log in again: the code was
-  not given.
 - `@command` and `@query` take `fresh=`; for a stream or a `@session` use the
   list in `[security]`. A session asks when it opens, and again at each later
   check of its caller.
@@ -386,6 +450,7 @@ login (`fresh=`) names `Bearer` in its challenge, also for a bound token.
 | `publish` | `true` | serve the public keys, for other servers ([oidc.md](oidc.md)) |
 | `dpop` | `"off"` | tokens bound to a key of the client, see above |
 | `totp`, `api_keys`, `sign_up`, `cookie`, `confirm_mail` | `false` | |
+| `change_mails` | `true` | a mail to the owner when the login changes (needs `mail`) |
 | `database` | `[db]` | which database entry |
 
 ## The signing key
@@ -428,4 +493,7 @@ new `login.key` at the next deploy.
   `login.key` back.
 - While a worker cannot read the database it keeps the keys that it has, so it
   learns of `--now` only afterwards.
-- Change `login.data` with `login.previous_data` as long as old rows are there.
+- A new `login.data`: keep the old one as `login.previous_data`. The two-step secret
+  of a person moves to the new key when they log in with a code of their app. Take
+  `previous_data` out when everybody did; for somebody who did not, a login gives 500
+  until an admin calls `stop_two_step`.

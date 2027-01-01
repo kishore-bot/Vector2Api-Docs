@@ -110,7 +110,16 @@ export function ride(layout: Layout, stations: Station[]) {
 
 export type Lamp = "waiting" | "passed" | "refused";
 /** Half the length of the wagon: its nose is this far ahead of its middle. */
-const NOSE = 29;
+export const NOSE = 29;
+/** How large the wagon is. On a phone it is seen from above, and larger so that it reads as a wagon. */
+export const SIZE: Record<Layout["name"], number> = { wide: 1.18, tall: 1.3 };
+
+/** Where things are when a request is refused at a station `stop` units along: the barrier just before it, and the
+ *  wagon with its nose a little before the barrier. */
+export function held(layout: Layout, stop: number) {
+  const barrier = stop - 14;
+  return { barrier, wagon: Math.max(0, barrier - NOSE * SIZE[layout.name] - 6) };
+}
 
 /** What each lamp shows when the wagon is `gone` units along, and at the end of the ride (`done`). */
 export function lamps(stations: Station[], status: number, stops: number[], gone: number, done: boolean) {

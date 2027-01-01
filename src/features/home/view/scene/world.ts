@@ -1,5 +1,5 @@
 /** What stands on the ground: the track, the platforms with their lamps, the two buildings, the wagon and the barrier. */
-import { height, rounded, walk, type Lamp, type Pose } from "../../model/scene";
+import { height, rounded, SIZE, walk, type Lamp, type Pose } from "../../model/scene";
 import { piecesOf, way, type Layout, type Piece, type Station } from "../../model/track";
 import type { Colour, Item, Mesh } from "./gl";
 import { band, cube, put, roof, tube, within } from "./shapes";
@@ -105,36 +105,50 @@ export function world(layout: Layout, make: (points: number[][]) => Mesh, palett
     cast(drum, x, y, [22 * k, 22 * k * FLAT]);
   }
 
-  /** The wagon in its own frame: its front is at +x. */
+  /** The wagon in its own frame: its front is at +x. It is seen from above, so its roof says what it is: a pale roof
+   *  with dark hatches, a windscreen across the front, lamps, and wheels that stand out at both sides. */
   function wagon({ x, y, high, yaw, slope, lean }: Pose): Item[] {
-    const frame = put([x, high + RAIL, y], [1.18, 1.18, 1.18], yaw, slope, lean);
+    const k = SIZE[layout.name];
+    const frame = put([x, high + RAIL, y], [k, k, k], yaw, slope, lean);
     const body = dark ? palette.text : mix(palette.text, palette.bg, 0.08);
-    const parts: [Colour, number[], number[], Mesh?][] = [
-      [palette.edge, [-17, 0, 0], [13, 4, 14]],
-      [palette.edge, [17, 0, 0], [13, 4, 14]],
-      [body, [-2, 3, 0], [50, 16, 19]],
-      [body, [24.5, 3, 0], [8, 11, 17]],
-      [palette.c, [-1, 5.4, 0], [56, 3.2, 19.6]],
-      [mix(body, palette.muted, 0.6), [-3, 19, 0], [44, 3, 15]],
-      [palette.c, [-3, 22, 0], [36, 0.8, 5]],
-      ...[-18, -5, 8].map((dx): [Colour, number[], number[]] => [palette.bg, [dx, 11, 0], [9, 5.4, 19.4]]),
-      [palette.bg, [23, 14.2, 0], [1, 4.4, 14]],
+    const roofed = mix(body, palette.muted, 0.35);
+    const glass = dark ? palette.bg : mix(palette.text, [0, 0, 0], 0.3);
+    const parts: [Colour, number[], number[]][] = [
+      ...[-18, 14].map((dx): [Colour, number[], number[]] => [palette.edge, [dx, 0, 0], [12, 4, 27]]),
+      [body, [-3, 3, 0], [48, 15, 19]],
+      // The nose is narrower in two steps, so that the front is not the back.
+      [body, [23, 3, 0], [6, 13, 16]],
+      [body, [27, 3, 0], [4, 9, 11]],
+      [palette.c, [-3, 5.4, 0], [48.6, 3.4, 19.6]],
+      [roofed, [-4, 18, 0], [44, 2.4, 15]],
+      ...[-18, -5, 8].map((dx): [Colour, number[], number[]] => [glass, [dx, 20.4, 0], [9, 0.8, 9]]),
+      [glass, [21, 11.5, 0], [4.4, 7, 16.4]],
+      [palette.c, [27, 12, -3.4], [3, 2, 3]],
+      [palette.c, [27, 12, 3.4], [3, 2, 3]],
+      ...[-18, -5, 8].map((dx): [Colour, number[], number[]] => [glass, [dx, 10.5, 0], [9, 5.4, 19.4]]),
     ];
-    return parts.map(([colour, at, size, mesh]) => ({ mesh: mesh ?? box, colour, at: within(frame, put(at, size)) }));
+    return parts.map(([colour, at, size]) => ({ mesh: box, colour, at: within(frame, put(at, size)) }));
   }
 
-  /** The barrier beside the track, down by `drop` from 0 (up) to 1 (across). */
+  /** The barrier beside the track, down by `drop` from 0 (up) to 1 (across): red and white, thick, and long enough to
+   *  close the whole track. */
   function barrier({ x, y, high, yaw }: Pose, drop: number): Item[] {
     const frame = put([x, high, y], [1, 1, 1], yaw);
-    // The arm turns about its foot, beside the track toward the reader. It lies aslant over the track: straight across
-    // it would be seen end on.
-    const arm = put([13, 24, 19], [1, 1, 1], -0.62, 0, -(Math.PI / 2) * drop);
-    const pieces = Array.from({ length: 6 }, (_, i) => ({
+    const wide = layout.name === "wide";
+    // Beside a line that runs from side to side the arm lies aslant, else it would be seen end on.
+    const arm = put([0, 34, 30], [1, 1, 1], wide ? -0.7 : 0, 0, -(Math.PI / 2) * drop);
+    const [count, long, thick] = wide ? [8, 13, 13] : [6, 10, 10];
+    const pieces = Array.from({ length: count }, (_, i) => ({
       mesh: box,
       colour: i % 2 ? WHITE : palette.no,
-      at: within(frame, within(arm, put([0, 2 + i * 8, 0], [5.5, 8, 5.5]))),
+      at: within(frame, within(arm, put([0, -6 + i * long, 0], [thick, long, thick]))),
     }));
-    return [{ mesh: box, colour: palette.edge, at: within(frame, put([13, 0, 19], [8, 27, 8])) }, ...pieces];
+    return [
+      { mesh: box, colour: dark ? palette.edge : palette.muted, at: within(frame, put([0, 0, 30], [15, 40, 15])) },
+      // The lamp on the post.
+      { mesh: box, colour: palette.no, at: within(frame, put([0, 40, 30], [11, 9, 11])) },
+      ...pieces,
+    ];
   }
 
   /** The track in the colour of the line, pale where the request never comes, and the lamps. */

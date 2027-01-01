@@ -1,5 +1,5 @@
 /** The 3D line on a canvas over the flat drawing. It draws only while something moves: at rest no frame is asked for. */
-import { BASE, height, lamps, matrix, project, ride, slower } from "../../model/scene";
+import { BASE, height, held, lamps, matrix, project, ride, slower } from "../../model/scene";
 import { tall, wide, type Station } from "../../model/track";
 import type { Mount, Request } from "./api";
 import { renderer, type Colour, type Mesh } from "./gl";
@@ -99,6 +99,9 @@ export const mount: Mount = async (stage, first, lost) => {
       const step = t * (run.at.length - 1), i = Math.floor(step);
       gone = run.at[i] + (run.at[i + 1] - run.at[i]) * (step - i);
     }
+    // Refused, it comes to a stop before the barrier.
+    const stop = refused ? held(layout, way.stops.at(-1)!) : undefined;
+    const at = stop ? (gone * stop.wagon) / way.end : gone;
     // Braking hard, the wagon rocks once.
     const rock = run && refused ? clamp((since - run.time + 60) / 320) : 0;
     const eased = clamp((gap || 16) / 110);
@@ -113,15 +116,15 @@ export const mount: Mount = async (stage, first, lost) => {
     if (run || turning) fine = false;
     size();
     const eye = turned(gone);
-    const lit = lamps(request.stations, request.status, way.stops, gone, !run || t >= (refused ? 0.82 : 1));
+    const lit = lamps(request.stations, request.status, way.stops, at, !run || t >= (refused ? 0.82 : 1));
     const reached = !run || !refused ? 1 : clamp((since - run.time) / 250);
     const items = [
       ...scene.still,
       ...scene.state(request.stations, reached, lit),
-      ...scene.wagon(way.at(gone - Math.sin(rock * Math.PI) * (1 - rock) * 12)),
+      ...scene.wagon(way.at(at - Math.sin(rock * Math.PI) * (1 - rock) * 12)),
     ];
-    if (refused) {
-      const post = way.at(way.stops.at(-1)! - 13);
+    if (stop) {
+      const post = way.at(stop.barrier);
       const drop = run ? smooth(clamp((t - 0.55) / 0.3)) : 1;
       items.push(...scene.barrier(post, drop));
     }

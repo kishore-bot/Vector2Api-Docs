@@ -1,7 +1,7 @@
 // The 3D line of the start page: where things stand on the track, when the lamps change, and when it stays flat.
 import { expect, test } from "bun:test";
 import { halt, tall, wide, type Station } from "../src/features/home/model/track";
-import { BASE, height, lamps, matrix, project, ride, slower, wants3d } from "../src/features/home/model/scene";
+import { BASE, height, held, lamps, matrix, NOSE, project, ride, SIZE, slower, wants3d } from "../src/features/home/model/scene";
 
 const good: Station[] = ["route", "caller", "rights", "limits", "types", "python", "answer"];
 const bare: Station[] = ["route", "caller", "rights", "limits", "types", "database", "answer"];
@@ -73,4 +73,17 @@ test("only slow frames in a row lower the resolution, never below the floor", ()
   expect(run(Array(40).fill([30, 80]), 0.75)).toBe(0.75);
   // The first frame of a ride (no gap) pays for setting up: it says nothing.
   expect(run(Array(9).fill([200, 0]))).toBe(2);
+});
+
+test("refused, the wagon stops before the barrier, and the barrier stands before the station", () => {
+  for (const layout of [wide, tall])
+    for (const stations of [refused, ["route", "caller"] as Station[]]) {
+      const way = ride(layout, stations);
+      const { barrier, wagon } = held(layout, way.stops.at(-1)!);
+      expect(barrier).toBeLessThan(way.stops.at(-1)!);
+      // The nose of the wagon is behind the barrier, and the wagon is still on the line.
+      expect(wagon + NOSE * SIZE[layout.name]).toBeLessThan(barrier);
+      expect(wagon).toBeGreaterThanOrEqual(0);
+      expect(wagon).toBeLessThanOrEqual(way.end);
+    }
 });

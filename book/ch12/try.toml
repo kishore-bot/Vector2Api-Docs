@@ -1,0 +1,62 @@
+hashes = true
+
+[[before]]
+name = "check"
+run = "vector2 check"
+has = ["ok"]
+
+[[before]]
+name = "query"
+app = "app_query"
+run = "vector2 check"
+any_code = true
+
+[[before]]
+name = "undo"
+app = "app_undo"
+run = "vector2 check"
+code = 1
+
+[[call]]
+name = "place"
+method = "POST"
+token = "ann-token"
+path = "/orders/7"
+
+[[call]]
+name = "labels"
+method = "POST"
+token = "ann-token"
+path = "/orders/7/labels"
+
+[[call]]
+name = "buy"
+method = "POST"
+token = "ann-token"
+path = "/checkout/buy?order=8&card=good"
+
+[[call]]
+name = "buy-bad"
+method = "POST"
+token = "ann-token"
+path = "/checkout/buy?order=9&card=empty"
+
+[[call]]
+name = "log"
+wait = 8
+path = "/log"
+
+[[call]]
+name = "dead"
+run = "vector2 jobs dead"
+
+[[call]]
+app = "app_query"
+name = "later-query"
+path = "/orders/1"
+status = 500
+
+[[call]]
+app = "app_lock"
+name = "lock"
+run = "python twice.py"

@@ -1,0 +1,83 @@
+[
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 0,
+  "out": "POST    /orders/{order}/labels -> Orders.labels\nPOST    /orders/{order} -> Orders.place\nPOST    /checkout/buy -> Checkout.buy\nGET     /log -> History.all\napp.py:13: info: GET /log (History.all) is open to everybody: public=True\nok",
+  "name": "check"
+ },
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 0,
+  "out": "GET     /orders/{order} -> Orders.place\napp.py:16: info: GET /orders/{order} (Orders.place) is open to everybody: public=True\nok",
+  "name": "query"
+ },
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 1,
+  "out": "Traceback (most recent call last):\n  File \"app.py\", line 5, in <module>\n    from work import Checkout, Notices, Orders\n  File \"work.py\", line 55, in <module>\n    class Checkout:\n    ...<18 lines>...\n            return await self.reserve.start(order, card)\n  File \"work.py\", line 66, in Checkout\n    @step(retries=1)\n     ~~~~^^^^^^^^^^^\nTypeError: step() missing 1 required keyword-only argument: 'undo'",
+  "name": "undo"
+ },
+ {
+  "say": "",
+  "run": "POST /orders/7",
+  "status": 200,
+  "out": "7",
+  "name": "place",
+  "token": "ann-token"
+ },
+ {
+  "say": "",
+  "run": "POST /orders/7/labels",
+  "status": 200,
+  "out": "\"f46ff261-15ab-405d-8606-0a34f32d98bc\"",
+  "name": "labels",
+  "token": "ann-token"
+ },
+ {
+  "say": "",
+  "run": "POST /checkout/buy?order=8&card=good",
+  "status": 200,
+  "out": "\"a4f92ee4-3d70-472a-9fcc-a323189496c5\"",
+  "name": "buy",
+  "token": "ann-token"
+ },
+ {
+  "say": "",
+  "run": "POST /checkout/buy?order=9&card=empty",
+  "status": 200,
+  "out": "\"b06c18a4-e911-4edf-98e9-f7d5b1ae5ac0\"",
+  "name": "buy-bad",
+  "token": "ann-token"
+ },
+ {
+  "say": "",
+  "run": "GET /log",
+  "status": 200,
+  "out": "[{\"text\":\"packed 7\"},{\"text\":\"told the shop about 7\"},{\"text\":\"reserved stock for 8\"},{\"text\":\"reserved stock for 9\"},{\"text\":\"charged 8\"},{\"text\":\"tick\"},{\"text\":\"released R-9\"},{\"text\":\"batch: 0 done, 1 dead of 1\"},{\"text\":\"tick\"},{\"text\":\"tick\"},{\"text\":\"tick\"},{\"text\":\"tick\"},{\"text\":\"tick\"},{\"text\":\"tick\"},{\"text\":\"tick\"}]",
+  "name": "log"
+ },
+ {
+  "say": "",
+  "run": "vector2 jobs dead",
+  "status": 0,
+  "out": "98adc326-4a67-895e-aa10-4e0699d33d1a  Checkout.charge  dead  tries 2 left 0  due 2027-01-01T13:02:54Z  ValueError: the work failed; the traceback is in the log\n587cdea2-49d8-89e9-a7e4-48a3a3d0279f  Orders.label  dead  tries 2 left 0  due 2027-01-01T13:02:54Z  ConnectionError: the work failed; the traceback is in the log",
+  "name": "dead"
+ },
+ {
+  "say": "",
+  "run": "GET /orders/1",
+  "status": 500,
+  "out": "{\"error\":{\"code\":\"E_INTERNAL\",\"message\":\"internal error\"}}",
+  "name": "later-query"
+ },
+ {
+  "say": "",
+  "run": "python twice.py",
+  "status": 0,
+  "out": "200 1\n409 {\"error\":{\"code\":\"E_CONFLICT\",\"message\":\"the named lease is held\"}}",
+  "name": "lock"
+ }
+]

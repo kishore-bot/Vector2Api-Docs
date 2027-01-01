@@ -1,0 +1,15 @@
+[app]
+name = "parcels"
+
+[server]
+http_tcp = true
+
+[modules]
+use = ["db", "sqlite", "jobs", "events"]
+
+[db]
+kind = "sqlite"
+name = "parcels.db"
+
+[jobs]
+poll = "200ms"

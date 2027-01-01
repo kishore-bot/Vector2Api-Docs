@@ -1,0 +1,12 @@
+[app]
+name = "reports"
+
+[server]
+http_tcp = true
+
+[modules]
+use = ["db", "sqlite", "locks"]
+
+[db]
+kind = "sqlite"
+name = "reports.db"

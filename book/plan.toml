@@ -87,6 +87,8 @@ introduces = ["@job and later (first look)", "mail (first look)", "client.run_jo
 number = "12"
 page = "12-later"
 title = "Work for later"
+ready = true
+introduces = ["@job, retries, dead jobs", "schedules", "durable @event, Send, @listen", "batch, BatchEnd", "@saga, @step, undo", "Locks, lock="]
 
 [[chapter]]
 number = "13"

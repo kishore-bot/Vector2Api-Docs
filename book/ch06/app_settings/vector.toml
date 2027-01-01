@@ -1,0 +1,9 @@
+[app]
+name = "reminders"
+
+[server]
+http_tcp = true
+
+[reminders]
+sender = "reminders@example.com"
+per_message = 0

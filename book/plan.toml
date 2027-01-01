@@ -45,6 +45,8 @@ introduces = ["field rules", "Email, Url, Enum, Literal, date", "422 fields and 
 number = "6"
 page = "06-injection"
 title = "Injection"
+ready = true
+introduces = ["@provider, @service", "gives=, flavor=", "scope=request, Inject[]", "yield cleanup", "@settings and config explain", "wiring errors at start"]
 
 [[chapter]]
 number = "7"

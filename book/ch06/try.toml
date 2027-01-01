@@ -1,0 +1,48 @@
+hashes = true
+output = "server"
+
+[[before]]
+name = "check"
+run = "vector2 check"
+has = ["ok"]
+
+[[before]]
+name = "release"
+run = "vector2 check --flavor release"
+code = 1
+has = ["needs Mail"]
+
+[[before]]
+name = "circle"
+app = "app_circle"
+run = "vector2 check"
+code = 1
+has = ["circle"]
+
+[[before]]
+name = "scope"
+app = "app_scope"
+run = "vector2 check"
+code = 1
+has = ["only during one request"]
+
+[[before]]
+name = "settings"
+app = "app_settings"
+run = "vector2 check"
+code = 1
+has = ["per_message"]
+
+[[before]]
+name = "config"
+run = "vector2 config explain reminders.per_message"
+
+[[call]]
+name = "send"
+method = "POST"
+path = "/outgoing"
+body = '{"to":"ann@example.com","tasks":["water plants","pay rent","call mum"]}'
+
+[[call]]
+name = "sent"
+path = "/outgoing/sent"

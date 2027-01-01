@@ -1,0 +1,66 @@
+[
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 0,
+  "out": "POST    /outgoing -> Outgoing.send\nGET     /outgoing/sent -> Outgoing.sent\napp.py:49: info: GET /outgoing/sent (Outgoing.sent) is open to everybody: public=True\napp.py:44: info: POST /outgoing (Outgoing.send) is open to everybody: public=True\nok",
+  "name": "check"
+ },
+ {
+  "say": "",
+  "run": "vector2 check --flavor release",
+  "status": 1,
+  "out": "error: [release] server.cert: set cert and key in [server]. Only dev makes its own certificate. To try the app here: vector2 dev (vector.toml line 4)\nerror: Reminders.mail needs Mail, but no provider says it gives Mail. Add gives=Mail to its @provider, or return it from a provider function. A protocol matches only its exact type. Use a normal base class if subclasses should match.\n   app.py:24\n   |\n24 |     mail: Mail\n   |           ^^^^",
+  "name": "release"
+ },
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 1,
+  "out": "app.py:22: error: these need each other in a circle: Reminders -> History -> Reminders. Reminders.history asks History (app.py:22); History.reminders asks Reminders (app.py:34)\n  why: None of them can be made first, so the app cannot start.\n  idea: Move what Reminders and History share into a third class, named for that job, and let both ask for it.\n  idea: Do not let History ask for Reminders: pass the id or the value that it needs as a method argument.\n1 problem(s)",
+  "name": "circle"
+ },
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 1,
+  "out": "error: Reminders.visit needs Visit, which exists only during one request, but Reminders is shared by all requests. Take it as a handler parameter instead.\n   app.py:25\n   |\n25 |     visit: Visit\n   |            ^^^^^",
+  "name": "scope"
+ },
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 1,
+  "out": "error: vector.toml [reminders]: per_message: must be at least 1\nReminders.config needs Config",
+  "name": "settings"
+ },
+ {
+  "say": "",
+  "run": "vector2 config explain reminders.per_message",
+  "status": 0,
+  "out": "reminders.per_message = 2  (from vector.toml line 9, flavor dev)\n  default:  not known here: the app or its module has it, and neither is started\n  file:     2  (vector.toml line 9)\n  flavor:   not set\n  env:      no environment variable changes this setting now\n  vault:    not set",
+  "name": "config"
+ },
+ {
+  "say": "",
+  "run": "POST /outgoing",
+  "status": 200,
+  "out": "[\"water plants\",\"pay rent\"]",
+  "name": "send",
+  "body": "{\"to\":\"ann@example.com\",\"tasks\":[\"water plants\",\"pay rent\",\"call mum\"]}"
+ },
+ {
+  "say": "",
+  "run": "GET /outgoing/sent",
+  "status": 200,
+  "out": "[\"ann@example.com: water plants (from reminders@example.com)\",\"ann@example.com: pay rent (from reminders@example.com)\"]",
+  "name": "sent"
+ },
+ {
+  "say": "",
+  "run": "vector2 dev",
+  "status": 0,
+  "out": "ready  https://127.0.0.1:8443 in 0.10 s\noutbox open\nmail to ann@example.com: water plants (from reminders@example.com)\nmail to ann@example.com: pay rent (from reminders@example.com)\noutbox closed with 2 mails\nstopped",
+  "name": "server"
+ }
+]

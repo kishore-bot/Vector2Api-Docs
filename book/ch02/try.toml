@@ -86,4 +86,4 @@ app = "app_counter"
 name = "counter-go"
 path = "/go/venv"
 status = 500
-has = ["only reads"]
+has = ["internal error"]

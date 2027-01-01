@@ -24,7 +24,7 @@
   "say": "",
   "run": "python measure.py",
   "status": 0,
-  "out": "very first request: about 7 ms\na new connection each time, middle of 200: about 1.8 ms\none connection kept, middle of 200: about 0.5 ms",
+  "out": "very first request: about 8 ms\na new connection each time, middle of 200: about 2.0 ms\none connection kept, middle of 200: about 0.6 ms",
   "name": "measure"
  },
  {

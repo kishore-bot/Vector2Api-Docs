@@ -18,4 +18,6 @@ We are **The Team CodeX**. We make Vector2API: you write simple typed Python, an
 | Measurements | [Performance](performance.md), with the conditions of the test |
 | How it is built | [Architecture](architecture.md) |
 
+When new versions come and how long they are looked after: [Releases & support](releases.md).
+
 Do you want to talk to us? [Contact us](contact.md).

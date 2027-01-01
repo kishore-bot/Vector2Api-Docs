@@ -83,7 +83,7 @@ The dead jobs:
 The list shows the class of the last error and not its text, because the text may hold personal data. The
 text and the traceback are in the log. `vector2 jobs retry ID` runs one again.
 
-## Two mistakes
+## Three mistakes
 
 **Adding a job in a read.** A `@query` only reads, and a job is a write:
 
@@ -101,6 +101,17 @@ you trust it.
 
 Write `undo="..."` or `undo=None` for every step. The message is Python's own, which says which argument is
 missing.
+
+**A listener that nobody names.** `Notices` has a `@listen` method, but no route asks for the class. Here the
+line `provide=[Notices]` is gone:
+
+{{file app_unnamed/app.py}}
+
+{{seen "unnamed"}}
+
+Before this rule the listener never ran, and nothing told you. Name every such class in `App(..., provide=[...])`
+or in the `Feature` of its folder: those with `@listen`, a `@job` with a schedule, `@webhook`, `@on_message`,
+`@person_export` or `@person_erase`. `vector2 run` refuses to start in the same way.
 
 ## Locks
 

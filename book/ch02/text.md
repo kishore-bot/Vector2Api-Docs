@@ -140,9 +140,9 @@ Then somebody adds a link and follows it:
 {{seen "counter-go"}}
 
 The route is a `@query`, and a `@query` only reads. The write is refused while the request runs, not at the
-start, which is a reason to call every route once in a test before you rely on it. The message also names
-your class and method to a client that has no token, so treat it as a fault of your app to repair at once
-and not as an answer to leave in place.
+start, which is a reason to call every route once in a test before you rely on it. The client learns only
+`internal error`. The log of the server says what happened:
+`LinkRepo.one writes, and it was called by a @query, which only reads: use @command`.
 
 Why is reading and writing separated at all? A `GET` is something that browsers, mail programs and search
 engines send on their own, and send twice. A program that only reads can be repeated, cached and run on a

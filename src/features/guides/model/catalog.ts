@@ -127,6 +127,7 @@ export const groups: Record<string, Item[]> = {
   ],
   "The Team CodeX": [
     ["about", "About us"],
+    ["releases", "Releases & support"],
     ["contact", "Contact us"],
   ],
 };

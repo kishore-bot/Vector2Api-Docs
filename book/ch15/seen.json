@@ -10,7 +10,7 @@
   "say": "",
   "run": "pytest -q",
   "status": 0,
-  "out": "....                                                                     [100%]\n4 passed in 4.65s",
+  "out": "....                                                                     [100%]\n4 passed in 4.59s",
   "name": "tests"
  },
  {

@@ -99,7 +99,7 @@
   "say": "",
   "run": "GET /go/venv",
   "status": 500,
-  "out": "{\"error\":{\"code\":\"E_INTERNAL\",\"message\":\"LinkRepo.one writes, and it was called by a @query, which only reads: use @command\"}}",
+  "out": "{\"error\":{\"code\":\"E_INTERNAL\",\"message\":\"internal error\"}}",
   "name": "counter-go"
  }
 ]

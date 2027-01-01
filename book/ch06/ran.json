@@ -11,6 +11,6 @@
  "app_settings/app.py": "5d5721198e57cf2af8d37473d14bec2e8de8ce31075c7b8ad7c2460c39a0cfcc",
  "app_settings/mail.py": "fc24c8abeecae3b6361c5620bdb1d9915724217e564e5e62abe460f10acbcbad",
  "app_settings/vector.toml": "13d7ef51fed43aad430c34bb8e801f93e195cec445db31550049244d28275e48",
- "seen.json": "ef69d1113b405e21d6c6898aeb4660c46862f9127b19bc0fcadd48657a51601b",
+ "seen.json": "558e7cb8769f181687831c4061d0480c52364af86fb2b308829ec36ecc62dcec",
  "try.toml": "781addb4530ad02af942f2f905379cec5b8badac9cff5b9e1478820b7fb39251"
 }

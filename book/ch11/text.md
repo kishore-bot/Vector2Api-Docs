@@ -113,7 +113,7 @@ same code with PostgreSQL, where transactions run side by side:
 {{seen "pg-race-nounique"}}
 
 More than one person now holds the same room at the same hour. Both requests counted zero before either of
-them had written. The number changes from run to run, and in one run all ten got the room. With the unique
+them had written. The number changes from run to run: sometimes all ten get the room, sometimes a few. With the unique
 rule back in the model, on PostgreSQL:
 
 {{seen "pg-race"}}

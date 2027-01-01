@@ -25,7 +25,7 @@ run = '''D=/tmp/vecto-book-pg; rm -rf $D; mkdir -p $D/data && chmod 755 $D && ch
 
 [[call]]
 name = "sink"
-run = "(python sink.py > ../sink.log 2>&1 &) ; sleep 0.5"
+run = "python sink.py > ../sink.log 2>&1 & echo $! > ../sink.pid; sleep 0.5"
 
 [[call]]
 name = "room"
@@ -79,7 +79,8 @@ run = "python race.py"
 [[call]]
 name = "mails"
 wait = 2
-run = "cat ../sink.log; pkill -f '[s]ink.py' || true"
+show = "cat sink.log"
+run = "cat ../sink.log; kill $(cat ../sink.pid)"
 
 [[call]]
 app = "app_nounique"

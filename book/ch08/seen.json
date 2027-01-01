@@ -1,0 +1,111 @@
+[
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 0,
+  "out": "POST    /items -> Items.add\nGET     /items/{id} -> Items.one\nPOST    /items/{id}/order -> Items.order\nGET     /items/{id}/price -> Items.price\nPOST    /items/{id}/take -> Items.take\napp.py:43: info: GET /items/{id} (Items.one) is open to everybody: public=True\napp.py:55: info: GET /items/{id}/price (Items.price) is open to everybody: public=True\nok",
+  "name": "check"
+ },
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 1,
+  "out": "error: Items.take: once=True keeps one key for each caller, inside the transaction of a command. A public route has no caller to own the key, and a step of a module around the route (such as @paid) or a stream is not inside that transaction. Remove once=True.\n  app.py:6\n  |\n6 |     @command(path=\"/take\", public=True, once=True)\n  |                                         ^^^^^^^^^\n1 problem(s)",
+  "name": "once-public"
+ },
+ {
+  "say": "",
+  "run": "POST /items",
+  "status": 200,
+  "out": "{\"id\":1,\"name\":\"lamp\",\"left\":3}",
+  "name": "add",
+  "body": "{\"name\":\"lamp\",\"left\":3}",
+  "token": "dev-token"
+ },
+ {
+  "say": "",
+  "run": "POST /items",
+  "status": 409,
+  "out": "{\"error\":{\"code\":\"E_CONFLICT\",\"message\":\"name is taken\",\"fields\":[{\"in\":\"body\",\"field\":\"name\",\"rule\":\"unique\",\"message\":\"is taken\"}]}}",
+  "name": "again",
+  "body": "{\"name\":\"lamp\",\"left\":1}",
+  "token": "dev-token"
+ },
+ {
+  "say": "",
+  "run": "POST /items/1/take?count=2",
+  "status": 200,
+  "out": "{\"id\":1,\"name\":\"lamp\",\"left\":1}",
+  "name": "take",
+  "token": "dev-token",
+  "headers": [
+   "Idempotency-Key: order-17"
+  ]
+ },
+ {
+  "say": "",
+  "run": "POST /items/1/take?count=2",
+  "status": 200,
+  "out": "{\"id\":1,\"name\":\"lamp\",\"left\":1}",
+  "name": "take-repeat",
+  "token": "dev-token",
+  "headers": [
+   "Idempotency-Key: order-17"
+  ]
+ },
+ {
+  "say": "",
+  "run": "POST /items/1/take?count=1",
+  "status": 422,
+  "out": "{\"error\":{\"code\":\"E_IDEMPOTENCY_KEY\",\"message\":\"this Idempotency-Key was used for another request. Send a new key for a new request\"}}",
+  "name": "take-other",
+  "token": "dev-token",
+  "headers": [
+   "Idempotency-Key: order-17"
+  ]
+ },
+ {
+  "say": "",
+  "run": "POST /items/1/take?count=5",
+  "status": 409,
+  "out": "{\"error\":{\"code\":\"E_OUT_OF_STOCK\",\"message\":\"not enough left\"}}",
+  "name": "too-many",
+  "token": "dev-token"
+ },
+ {
+  "say": "",
+  "run": "GET /items/1",
+  "status": 200,
+  "out": "{\"id\":1,\"name\":\"lamp\",\"left\":1}",
+  "name": "left"
+ },
+ {
+  "say": "",
+  "run": "POST /items/1/order",
+  "status": 503,
+  "out": "retry-after: 1\n{\"error\":{\"code\":\"E_UNAVAILABLE\",\"message\":\"the supplier does not answer, try again later\"}}",
+  "name": "order",
+  "token": "dev-token"
+ },
+ {
+  "say": "",
+  "run": "GET /items/2/price",
+  "status": 500,
+  "out": "x-request-id: 1841cf04ed714f5c\n{\"error\":{\"code\":\"E_INTERNAL\",\"message\":\"internal error\"}}",
+  "name": "crash"
+ },
+ {
+  "say": "",
+  "run": "vector2 dev",
+  "status": 0,
+  "out": "[db]\ndev: 0 applied, 0 pending\nGenerated 0001_models\n[safe] create table\n  CREATE TABLE \"items\" (\"id\" INTEGER PRIMARY KEY AUTOINCREMENT, \"left\" INTEGER NOT NULL, \"name\" TEXT NOT NULL, CONSTRAINT \"items_name_key\" UNIQUE (\"name\"))\n[safe] create table\n  CREATE TABLE \"vector2_idempotency_keys\" (\"answer\" BLOB NOT NULL, \"digest\" TEXT NOT NULL, \"id\" TEXT NOT NULL, \"made\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%f', 'now') || '000Z'), \"route\" TEXT NOT NULL, \"tenant_id\" TEXT NOT NULL, \"token\" TEXT NOT NULL, \"user_id\" TEXT NOT NULL, PRIMARY KEY (\"id\"))\n[safe] build index\n  CREATE INDEX \"vector2_idempotency_keys_tenant_id_idx\" ON \"vector2_idempotency_keys\" (\"tenant_id\")\n[safe] build index\n  CREATE INDEX \"vector2_idempotency_keys_tenant_id_made_idx\" ON \"vector2_idempotency_keys\" (\"tenant_id\", \"made\")\nApplied 1 migration(s)\nready  https://127.0.0.1:8443 in 0.23 s\nItems.order failed request_id=a3c171d77bff0e5c\n    Traceback (most recent call last):\n      File \"site-packages/vector2/_loop.py\", line 134, in scoped\n        return await plain(steps, around[0](steps.tenant, steps.writes, rights))\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n      File \"site-packages/vector2/_scopes.py\", line 57, in plain\n        result = await result\n                 ^^^^^^^^^^^^\n      File \"app.py\", line 52, in order\n        raise SupplierDown(\"connection refused by 10.0.0.7\")\n    app.SupplierDown: connection refused by 10.0.0.7\nItems.price failed, request 1841cf04ed714f5c request_id=1841cf04ed714f5c\n    Traceback (most recent call last):\n      File \"site-packages/vector2/_loop.py\", line 134, in scoped\n        return await plain(steps, around[0](steps.tenant, steps.writes, rights))\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n      File \"site-packages/vector2/_scopes.py\", line 57, in plain\n        result = await result\n                 ^^^^^^^^^^^^\n      File \"app.py\", line 57, in price\n        return prices[id]\n               ~~~~~~^^^^\n    KeyError: 2\nstopped",
+  "name": "server"
+ },
+ {
+  "say": "",
+  "run": "POST /items/1/take",
+  "status": 500,
+  "out": "{\"error\":{\"code\":\"E_INTERNAL\",\"message\":\"internal error\"}}",
+  "name": "value"
+ }
+]

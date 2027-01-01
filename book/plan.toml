@@ -59,6 +59,8 @@ introduces = ["Ref, Index, unique", "optional, page, cursor", "load, Children, C
 number = "8"
 page = "08-errors"
 title = "When things go wrong"
+ready = true
+introduces = ["VectorError subclasses", "check, lock=True", "once=True, Idempotency-Key", "@on_error", "500 and X-Request-Id", "provide="]
 
 [[chapter]]
 number = "9"

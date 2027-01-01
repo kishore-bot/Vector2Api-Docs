@@ -1,0 +1,85 @@
+hashes = true
+output = "server"
+
+[[before]]
+name = "check"
+run = "vector2 check"
+has = ["ok"]
+
+[[before]]
+name = "once-public"
+app = "app_once"
+run = "vector2 check"
+code = 1
+has = ["once"]
+
+[[call]]
+name = "add"
+method = "POST"
+path = "/items"
+token = "dev-token"
+body = '{"name":"lamp","left":3}'
+
+[[call]]
+name = "again"
+method = "POST"
+path = "/items"
+token = "dev-token"
+body = '{"name":"lamp","left":1}'
+status = 409
+
+[[call]]
+name = "take"
+method = "POST"
+path = "/items/1/take?count=2"
+token = "dev-token"
+headers = ["Idempotency-Key: order-17"]
+
+[[call]]
+name = "take-repeat"
+method = "POST"
+path = "/items/1/take?count=2"
+token = "dev-token"
+headers = ["Idempotency-Key: order-17"]
+
+[[call]]
+name = "take-other"
+method = "POST"
+path = "/items/1/take?count=1"
+token = "dev-token"
+headers = ["Idempotency-Key: order-17"]
+status = 422
+
+[[call]]
+name = "too-many"
+method = "POST"
+path = "/items/1/take?count=5"
+token = "dev-token"
+status = 409
+has = ["E_OUT_OF_STOCK"]
+
+[[call]]
+name = "left"
+path = "/items/1"
+has = ['"left":1']
+
+[[call]]
+name = "order"
+method = "POST"
+path = "/items/1/order"
+token = "dev-token"
+status = 503
+answers = ["retry-after"]
+
+[[call]]
+name = "crash"
+path = "/items/2/price"
+status = 500
+answers = ["x-request-id"]
+
+[[call]]
+app = "app_value"
+name = "value"
+method = "POST"
+path = "/items/1/take"
+status = 500

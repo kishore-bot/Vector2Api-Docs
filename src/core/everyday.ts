@@ -14,7 +14,7 @@ const SAYINGS: Record<string, string> = {
   "crash broken fail failure": "error fault",
   "db postgres mysql sqlite mongo": "database",
   "delete remove gdpr forget privacy": "erase delete personal",
-  "deploy docker kubernetes hosting production": "container release image",
+  "deploy docker kubernetes hosting production": "container release image build",
   "document pdf knowledge": "rag text source",
   "download export": "file download",
   "email mail": "mail message",

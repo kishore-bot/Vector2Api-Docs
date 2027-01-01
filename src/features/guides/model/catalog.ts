@@ -60,6 +60,8 @@ export const groups: Record<string, Item[]> = {
     ["borders", "Feature borders"],
     ["circles", "Circles"],
     ["services", "Services"],
+    ["build", "Build for a server"],
+    ["container", "Container"],
     ["modules", "Modules"],
     ["native-extensions", "Native extensions"],
   ],
@@ -111,7 +113,6 @@ export const groups: Record<string, Item[]> = {
     ["profiler", "Profiler"],
     ["dashboard", "Dashboard"],
     ["decision", "Decisions"],
-    ["container", "Container"],
   ],
   "Editor & help": [
     ["performance", "Performance"],

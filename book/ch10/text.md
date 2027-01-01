@@ -49,9 +49,11 @@ The rest of loans:
 
 {{file app/features/loans/dto.py}}
 
-`needs=("books",)` is not a comment: without it the app does not start. A call through a contract passes
-values, not objects. So loans cannot change a book by accident, and when you one day run the two features as
-separate services, the code stays.
+`needs=("books",)` writes down which features loans asks. While everything runs as one app, the app starts
+without it too. It becomes a rule when you run the features as separate services: then a service may call a
+contract only when one of its features names the feature that owns it. Write it from the start. A call
+through a contract passes values, not objects, so loans cannot change a book by accident, and the code stays
+when the features move apart.
 
 {{seen "check"}}
 

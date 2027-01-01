@@ -1,0 +1,129 @@
+hashes = true
+
+[[before]]
+name = "check"
+run = "vector2 check"
+has = ["ok"]
+
+[[before]]
+name = "tests"
+show = "pytest -q"
+run = "rm -rf /tmp/vecto-book-ch11 && cp -r . /tmp/vecto-book-ch11 && cd /tmp/vecto-book-ch11 && python -m pytest -q -p no:cacheprovider"
+has = ["4 passed"]
+
+[[before]]
+name = "nounique-check"
+app = "app_nounique"
+run = "vector2 check"
+has = ["ok"]
+
+# A PostgreSQL of its own for this chapter, on a socket in /tmp.
+[[before]]
+name = "pg-start"
+show = "start PostgreSQL"
+run = '''D=/tmp/vecto-book-pg; rm -rf $D; mkdir -p $D/data && chmod 755 $D && chown nobody: $D/data $D && runuser -u nobody -- initdb -D $D/data -U postgres --auth=trust >/dev/null && runuser -u nobody -- pg_ctl -D $D/data -o "-p 18650 -k $D -c listen_addresses=''" -l $D/data/log -w start >/dev/null && psql -q -h $D -p 18650 -U postgres -c "create database desk_a_test" -c "create database desk_b_test"'''
+
+[[call]]
+name = "sink"
+run = "(python sink.py > ../sink.log 2>&1 &) ; sleep 0.5"
+
+[[call]]
+name = "room"
+method = "POST"
+path = "/rooms"
+token = "ann-token"
+body = '{"name":"Blue"}'
+status = 201
+
+[[call]]
+name = "book"
+method = "POST"
+path = "/bookings"
+token = "ann-token"
+body = '{"room_id":1,"day":"2027-03-14","hour":10,"email":"ann@example.com"}'
+status = 201
+answers = ["location"]
+
+[[call]]
+name = "again"
+method = "POST"
+path = "/bookings"
+token = "bob-token"
+body = '{"room_id":1,"day":"2027-03-14","hour":10,"email":"bob@example.com"}'
+status = 409
+
+[[call]]
+name = "eve"
+method = "POST"
+path = "/bookings"
+token = "eve-token"
+body = '{"room_id":1,"day":"2027-03-14","hour":11,"email":"eve@example.com"}'
+status = 404
+
+[[call]]
+name = "eve-rooms"
+path = "/rooms"
+token = "eve-token"
+
+[[call]]
+name = "bob-cancel"
+method = "DELETE"
+path = "/bookings/1"
+token = "bob-token"
+status = 403
+
+[[call]]
+name = "race"
+run = "python race.py"
+
+[[call]]
+name = "mails"
+wait = 2
+run = "cat ../sink.log; pkill -f '[s]ink.py' || true"
+
+[[call]]
+app = "app_nounique"
+name = "room2"
+method = "POST"
+path = "/rooms"
+token = "ann-token"
+body = '{"name":"Blue"}'
+status = 201
+
+[[call]]
+app = "app_nounique"
+name = "race-nounique"
+run = "python race.py"
+
+[[call]]
+app = "app_pg_nounique"
+name = "pg-room"
+method = "POST"
+path = "/rooms"
+token = "ann-token"
+body = '{"name":"Blue"}'
+status = 201
+
+[[call]]
+app = "app_pg_nounique"
+name = "pg-race-nounique"
+run = "python race.py"
+
+[[call]]
+app = "app_pg"
+name = "pg-room2"
+method = "POST"
+path = "/rooms"
+token = "ann-token"
+body = '{"name":"Blue"}'
+status = 201
+
+[[call]]
+app = "app_pg"
+name = "pg-race"
+run = "python race.py"
+
+[[after]]
+name = "pg-stop"
+show = "stop PostgreSQL"
+run = "runuser -u nobody -- pg_ctl -D /tmp/vecto-book-pg/data stop -m fast"

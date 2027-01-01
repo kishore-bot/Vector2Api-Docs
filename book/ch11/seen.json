@@ -1,0 +1,158 @@
+[
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 0,
+  "out": "POST    /rooms -> Rooms.add\nGET     /rooms -> Rooms.all\nPOST    /bookings -> Bookings.book\nDELETE  /bookings/{id} -> Bookings.cancel\nGET     /bookings -> Bookings.of_day\nok",
+  "name": "check"
+ },
+ {
+  "say": "",
+  "run": "pytest -q",
+  "status": 0,
+  "out": "....                                                                     [100%]\n4 passed in 0.49s",
+  "name": "tests"
+ },
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 0,
+  "out": "POST    /rooms -> Rooms.add\nGET     /rooms -> Rooms.all\nPOST    /bookings -> Bookings.book\nDELETE  /bookings/{id} -> Bookings.cancel\nGET     /bookings -> Bookings.of_day\nok",
+  "name": "nounique-check"
+ },
+ {
+  "say": "",
+  "run": "start PostgreSQL",
+  "status": 0,
+  "out": "",
+  "name": "pg-start"
+ },
+ {
+  "say": "",
+  "run": "(python sink.py > ../sink.log 2>&1 &) ; sleep 0.5",
+  "status": 0,
+  "out": "",
+  "name": "sink"
+ },
+ {
+  "say": "",
+  "run": "POST /rooms",
+  "status": 201,
+  "out": "{\"id\":1,\"name\":\"Blue\"}",
+  "name": "room",
+  "body": "{\"name\":\"Blue\"}",
+  "token": "ann-token"
+ },
+ {
+  "say": "",
+  "run": "POST /bookings",
+  "status": 201,
+  "out": "location: /bookings/1\n{\"id\":1,\"room_id\":1,\"day\":\"2027-03-14\",\"hour\":10,\"user_id\":\"ann\"}",
+  "name": "book",
+  "body": "{\"room_id\":1,\"day\":\"2027-03-14\",\"hour\":10,\"email\":\"ann@example.com\"}",
+  "token": "ann-token"
+ },
+ {
+  "say": "",
+  "run": "POST /bookings",
+  "status": 409,
+  "out": "{\"error\":{\"code\":\"E_CONFLICT\",\"message\":\"room_id, day, hour is taken\",\"fields\":[{\"in\":\"body\",\"field\":\"room_id\",\"rule\":\"unique\",\"message\":\"is taken\"},{\"in\":\"body\",\"field\":\"day\",\"rule\":\"unique\",\"message\":\"is taken\"},{\"in\":\"body\",\"field\":\"hour\",\"rule\":\"unique\",\"message\":\"is taken\"}]}}",
+  "name": "again",
+  "body": "{\"room_id\":1,\"day\":\"2027-03-14\",\"hour\":10,\"email\":\"bob@example.com\"}",
+  "token": "bob-token"
+ },
+ {
+  "say": "",
+  "run": "POST /bookings",
+  "status": 404,
+  "out": "{\"error\":{\"code\":\"E_NOT_FOUND\",\"message\":\"Room not found\"}}",
+  "name": "eve",
+  "body": "{\"room_id\":1,\"day\":\"2027-03-14\",\"hour\":11,\"email\":\"eve@example.com\"}",
+  "token": "eve-token"
+ },
+ {
+  "say": "",
+  "run": "GET /rooms",
+  "status": 200,
+  "out": "[]",
+  "name": "eve-rooms",
+  "token": "eve-token"
+ },
+ {
+  "say": "",
+  "run": "DELETE /bookings/1",
+  "status": 403,
+  "out": "{\"error\":{\"code\":\"E_FORBIDDEN\",\"message\":\"this is not your booking\"}}",
+  "name": "bob-cancel",
+  "token": "bob-token"
+ },
+ {
+  "say": "",
+  "run": "python race.py",
+  "status": 0,
+  "out": "1 answers with 201\n9 answers with 409",
+  "name": "race"
+ },
+ {
+  "say": "",
+  "run": "cat ../sink.log; pkill -f '[s]ink.py' || true",
+  "status": 0,
+  "out": "To: ann@example.com\nSubject: Booking confirmed\nTo: ann@example.com\nSubject: Booking confirmed",
+  "name": "mails"
+ },
+ {
+  "say": "",
+  "run": "POST /rooms",
+  "status": 201,
+  "out": "{\"id\":1,\"name\":\"Blue\"}",
+  "name": "room2",
+  "body": "{\"name\":\"Blue\"}",
+  "token": "ann-token"
+ },
+ {
+  "say": "",
+  "run": "python race.py",
+  "status": 0,
+  "out": "1 answers with 201\n9 answers with 409",
+  "name": "race-nounique"
+ },
+ {
+  "say": "",
+  "run": "POST /rooms",
+  "status": 201,
+  "out": "{\"id\":1,\"name\":\"Blue\"}",
+  "name": "pg-room",
+  "body": "{\"name\":\"Blue\"}",
+  "token": "ann-token"
+ },
+ {
+  "say": "",
+  "run": "python race.py",
+  "status": 0,
+  "out": "6 answers with 201\n4 answers with 409",
+  "name": "pg-race-nounique"
+ },
+ {
+  "say": "",
+  "run": "POST /rooms",
+  "status": 201,
+  "out": "{\"id\":1,\"name\":\"Blue\"}",
+  "name": "pg-room2",
+  "body": "{\"name\":\"Blue\"}",
+  "token": "ann-token"
+ },
+ {
+  "say": "",
+  "run": "python race.py",
+  "status": 0,
+  "out": "1 answers with 201\n9 answers with 409",
+  "name": "pg-race"
+ },
+ {
+  "say": "",
+  "run": "stop PostgreSQL",
+  "status": 0,
+  "out": "waiting for server to shut down..... done\nserver stopped",
+  "name": "pg-stop"
+ }
+]

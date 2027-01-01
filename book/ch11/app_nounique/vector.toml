@@ -1,0 +1,27 @@
+[app]
+name = "desk"
+
+[server]
+http_tcp = true
+
+[modules]
+use = ["db", "sqlite", "jobs", "mail"]
+
+[db]
+kind = "sqlite"
+name = "desk.db"
+
+[jobs]
+poll = "200ms"
+
+[mail]
+host = "127.0.0.1"
+port = 18641
+tls = "none"
+sender = "desk@example.com"
+
+[flavors.dev.modules]
+use = ["db", "sqlite", "jobs", "mail", "testing"]
+
+[flavors.dev.db]
+name = "desk_test.db"

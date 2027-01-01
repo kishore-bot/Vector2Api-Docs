@@ -1,0 +1,30 @@
+[app]
+name = "desk"
+
+[server]
+http_tcp = true
+
+[modules]
+use = ["db", "postgres", "jobs", "mail"]
+
+[db]
+kind = "postgres"
+host = "/tmp/vecto-book-pg"
+port = 18650
+user = "postgres"
+name = "desk_a"
+
+[jobs]
+poll = "200ms"
+
+[mail]
+host = "127.0.0.1"
+port = 18641
+tls = "none"
+sender = "desk@example.com"
+
+[flavors.dev.modules]
+use = ["db", "postgres", "jobs", "mail", "testing"]
+
+[flavors.dev.db]
+name = "desk_a_test"

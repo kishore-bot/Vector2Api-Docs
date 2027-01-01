@@ -80,6 +80,8 @@ introduces = ["Feature, needs=", "api.py, @contract", "Unique()", "border rules"
 number = "11"
 page = "11-booking"
 title = "Project: a booking desk with tests"
+ready = true
+introduces = ["@job and later (first look)", "mail (first look)", "client.run_jobs, client.mails", "test on the production database"]
 
 [[chapter]]
 number = "12"

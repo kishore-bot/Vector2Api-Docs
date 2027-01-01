@@ -14,6 +14,7 @@ import { block } from "../features/guides/view/diagram";
 import { GuideView } from "../features/guides/view/GuideView";
 import { Layers } from "../features/guides/view/Layers";
 import { Releases } from "../features/guides/view/Releases";
+import { NotFoundView } from "../features/guides/view/NotFoundView";
 import { guide } from "../features/guides/viewmodel/guide";
 import { quickstart } from "../features/home/model/home";
 import { probes } from "../features/home/model/probes";
@@ -39,6 +40,7 @@ const copies = {
   "title.css": "src/features/book/view/title.css",
   "layers.css": "src/features/guides/view/layers.css",
   "releases.css": "src/features/guides/view/releases.css",
+  "diagram.css": "src/features/guides/view/diagram.css",
   "workspace.css": "src/app/shell/workspace.css",
   "motion.css": "src/app/shell/motion.css",
   "plot.css": "src/features/performance/view/plot.css",
@@ -86,6 +88,16 @@ async function home(pages: Page[], scene: string) {
   return <HomeView start={start} snippets={snippets} probes={await probes()} pages={pages} scene={scene} />;
 }
 
+/** A picture keeps its place before it arrives, and is fetched when the reader comes near it. */
+async function sized(article: string) {
+  for (const [tag, name] of article.matchAll(/<img src="([\w-]+\.png)"/g)) {
+    // The width and the height stand at the start of a PNG file.
+    const head = new DataView(await Bun.file(OUT + name).slice(16, 24).arrayBuffer());
+    article = article.replace(tag, `${tag} width="${head.getUint32(0)}" height="${head.getUint32(4)}" loading="lazy" decoding="async"`);
+  }
+  return article;
+}
+
 /** What other features add below the article of a guide. */
 const extras: Record<string, ReactNode> = {
   reference: <ReferenceView />,
@@ -123,11 +135,12 @@ async function build() {
       drawn.article = drawn.article.replace("<h2", html(<ChartView />) + "<h2");
     if (page.id === "architecture") drawn.article = drawn.article.replace("<h2", html(<Layers />) + "<h2");
     if (page.id === "releases") drawn.article = drawn.article.replace("<h2", html(<Releases />) + "<h2");
+    drawn.article = await sized(drawn.article);
     const chapter = chapters.find((one) => one.id === page.id);
     if (chapter?.listings) drawn.article = captions(drawn.article, chapter.number!, chapter.listings);
     const contents = chapter && <Contents page={page.id} chapters={chapters} sections={drawn.toc} />;
     const view = (
-      <PageView page={page} pages={pages} chart={chart} version={version} contents={contents}>
+      <PageView page={page} pages={pages} chart={chart} diagrams={drawn.article.includes('class="diagram"')} version={version} contents={contents}>
         {isHome ? (
           await home(pages, version("scene.js"))
         ) : chapter?.planned ? (
@@ -148,6 +161,7 @@ async function build() {
     );
     await Bun.write(OUT + url, "<!doctype html>" + html(view));
   }
+  await notFound(pages, version);
   await Bun.write(OUT + "search.js", sectionsFile(sections));
   await bundle({
     entrypoints: ["./src/features/docs_mcp/server.ts"],
@@ -162,6 +176,18 @@ async function build() {
     target: "node",
   });
   console.log(pages.length, "pages,", sections.length, "search entries");
+}
+
+/** The page for an address that has none. It is asked for from any folder, so its links start at the top. */
+async function notFound(pages: Page[], version: (name: string) => string) {
+  const page = { id: "404", title: "Page not found", group: "" };
+  const view = (
+    <PageView page={page} pages={pages} chart={false} diagrams={false} version={version}>
+      <NotFoundView />
+    </PageView>
+  );
+  const text = "<!doctype html>" + html(view).replace("<head>", '<head><base href="/">').replace('href="#main"', 'href="404.html#main"');
+  await Bun.write(OUT + "404.html", text);
 }
 
 function symbolSection({ title }: Page, url: string): Section {

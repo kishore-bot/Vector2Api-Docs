@@ -14,14 +14,14 @@ const server = Bun.serve({
         headers: { "Cache-Control": "no-store" },
       });
     const file = path === "/" ? "index.html" : path.slice(1);
-    if (!/^[\w-]+\.(html|css|js|woff2|svg|png|json|txt)$/.test(file))
-      return new Response("Page not found", { status: 404 });
+    const missing = () => new Response(Bun.file("dist/404.html"), { status: 404 });
+    if (!/^[\w-]+\.(html|css|js|woff2|svg|png|json|txt)$/.test(file)) return missing();
     const asset = Bun.file(join("dist", file));
     return asset.size
       ? new Response(asset, {
           headers: { "X-Content-Type-Options": "nosniff" },
         })
-      : new Response("Page not found", { status: 404 });
+      : missing();
   },
 });
 console.log("Docs available at", server.url.href);

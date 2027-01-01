@@ -1,0 +1,74 @@
+/* Diagrams as a map: stations and lines in the colour of the page, every word as text. No script, no picture. */
+.diagram { margin: 32px 0; container-type: inline-size; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+
+/* A flowchart: one line downwards, other ways in tracks at its side. */
+.map { --mid: 12px; display: grid; max-width: 35em; }
+.station { position: relative; padding: 1px 0 24px 40px; font-weight: 800; color: var(--text); }
+.station:last-of-type { padding-bottom: 2px; }
+.station::before { content: ""; position: absolute; z-index: 1; top: 3px; left: 5px; width: 18px; height: 18px; border: 4px solid var(--rim, var(--c)); border-radius: 50%; background: var(--bg); }
+.spine { position: relative; justify-self: center; width: 6px; margin: var(--mid) 0 calc(-1 * var(--mid)); background: var(--c); }
+.spine.dotted { width: 0; background: none; border-left: 4px dashed var(--rim, var(--c)); }
+/* The head of the step, just above the next station. */
+.spine::after { content: ""; position: absolute; bottom: 10px; left: 50%; translate: -50%; border: 7px solid transparent; border-bottom: 0; border-top: 8px solid var(--rim, var(--c)); }
+.side { position: relative; margin: calc(var(--mid) + (var(--top) - 1) * 6px) 23px calc(-1 * (var(--mid) + (var(--bottom) - 1) * 6px)) 9px; border: 2px solid var(--rim, var(--c)); border-right: 0; border-radius: 10px 0 0 10px; }
+.side.dotted { border-style: dashed; }
+.side::after { content: ""; position: absolute; right: -2px; bottom: -6px; border: 5px solid transparent; border-right: 0; border-left: 8px solid var(--rim, var(--c)); }
+.side.up::after { top: -6px; bottom: auto; }
+.step { position: relative; z-index: 1; padding: 0 0 12px 12px; font-size: 14px; color: var(--soft); }
+.step.mute { padding: 0; }
+.step .leader { position: absolute; top: 0.7em; right: calc(100% - 8px); width: calc(28px + var(--back) * 20px + 16px); border-top: 2px dotted var(--edge); z-index: -1; }
+.step .way { position: absolute; top: 0.25em; left: calc(-28px - var(--back) * 20px - 15px); border: 5px solid transparent; border-bottom: 0; border-top: 8px solid var(--rim, var(--c)); }
+.step .way.up { border-top: 0; border-bottom: 8px solid var(--rim, var(--c)); }
+
+/* A plain row of stations lies flat where there is room. */
+.diagram ol.across { display: flex; max-width: none; margin: 0; padding: 0; list-style: none; }
+.diagram .across li { position: relative; flex: 1; min-width: 0; margin: 0; padding: 30px 5px 0; text-align: center; font-weight: 800; font-size: 14px; color: var(--text); }
+.across li + li::before { content: ""; position: absolute; top: 8px; right: 50%; width: 100%; height: 6px; background: var(--c); }
+.across li::after { content: ""; position: absolute; top: 2px; left: 50%; translate: -50%; width: 18px; height: 18px; border: 4px solid var(--rim, var(--c)); border-radius: 50%; background: var(--bg); }
+
+/* Parts that have no line between them. */
+.groups { display: grid; gap: 14px; }
+.group { padding: 12px 14px 14px; border: 2px dashed var(--edge); border-radius: 4px; }
+.group > strong { display: block; margin-bottom: 12px; font-size: 15px; font-weight: 850; color: var(--ink); }
+
+/* A sequence: who takes part on top, their lines downwards, each word above its arrow. */
+.sequence { display: grid; grid-template-columns: repeat(var(--actors), minmax(0, 1fr)); }
+.actor { align-self: end; padding: 0 3px 6px; border-bottom: 5px solid var(--c); border-radius: 3px; text-align: center; font-size: 13.5px; font-weight: 800; color: var(--text); }
+.life { justify-self: center; width: 2px; background: var(--line); }
+.says, .note { position: relative; z-index: 1; display: flex; padding-top: 14px; font-size: 14px; text-align: center; color: var(--text); }
+.says::before, .note::before { content: ""; flex: var(--at, 0) 1 0; }
+.says::after, .note::after { content: ""; flex: calc(1 - var(--at, 0)) 1 0; }
+.says > span:last-child, .note > span:last-child { min-width: 0; padding: 0 6px; background: var(--bg); }
+.note > span:last-child { padding: 5px 10px; border: 1px solid var(--edge); border-radius: 4px; background: var(--solid); }
+.arrow { position: relative; z-index: 1; height: 12px; margin: 0 calc(50% / var(--span)); }
+.arrow::before { content: ""; position: absolute; top: 5px; right: 0; left: 0; border-top: 2px solid var(--text); }
+.arrow.dotted::before { border-top-style: dashed; }
+.arrow::after { content: ""; position: absolute; top: 1px; right: 0; border: 5px solid transparent; border-right: 0; border-left: 9px solid var(--text); }
+.arrow.back::after { right: auto; left: 0; border-left: 0; border-right: 9px solid var(--text); }
+/* A step of one alone turns back to its own line. */
+.arrow.self { justify-self: center; width: 22px; height: 18px; margin: 2px 0 0 22px; border: 2px solid var(--text); border-left: 0; border-radius: 0 8px 8px 0; }
+.arrow.self::before { content: none; }
+.arrow.self::after { top: auto; right: auto; bottom: -6px; left: 0; border-left: 0; border-right: 9px solid var(--text); }
+.frame { margin: 8px -1px -2px; border: 2px solid var(--edge); border-radius: 4px; pointer-events: none; }
+.choice { position: relative; z-index: 1; justify-self: start; margin: 10px 0 0 6px; padding: 1px 8px 0; background: var(--bg); font-size: 14px; color: var(--soft); }
+.choice.alt { margin-top: 12px; }
+.choice b { color: var(--text); font-weight: 850; margin-right: 6px; }
+.choice.else { padding-top: 6px; }
+
+.across i { position: absolute; z-index: 1; top: 4px; left: -2px; border: 7px solid transparent; border-right: 0; border-left: 8px solid var(--rim, var(--c)); }
+@container (min-width: 640px) {
+  .groups { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+}
+@container (max-width: 520px) {
+  .diagram ol.across { flex-direction: column; }
+  .diagram .across li { min-height: 44px; padding: 0 0 20px 40px; text-align: left; font-size: 15px; }
+  .diagram .across li:last-child { padding-bottom: 0; }
+  .across li + li::before { top: -34px; right: auto; left: 11px; width: 6px; height: 46px; }
+  .across li::after { top: 2px; left: 5px; translate: none; }
+  .across i { top: -10px; left: 7px; border: 7px solid transparent; border-bottom: 0; border-top: 8px solid var(--rim, var(--c)); }
+  .actor { font-size: 12px; }
+  .says, .note, .choice { font-size: 13px; }
+}
+@media (forced-colors: active) {
+  .spine, .across li::before { background: CanvasText; }
+}

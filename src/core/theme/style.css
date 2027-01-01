@@ -93,6 +93,8 @@ svg { width: 18px; height: 18px; flex: none; stroke-width: 2; }
 :focus-visible { outline: 3px solid var(--rim, var(--c)); outline-offset: 2px; }
 h1, h2, h3, h4 { line-height: 1.15; text-wrap: balance; }
 code { font-family: var(--mono); }
+/* Said to a screen reader only. */
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip { position: fixed; left: -500px; z-index: 9; padding: 12px; background: var(--solid); }
 .skip:focus { left: 16px; top: 8px; }
 
@@ -134,13 +136,13 @@ article li::marker { color: var(--c); font-weight: 800; }
 article a { color: var(--text); text-decoration: underline; text-decoration-color: var(--edge); }
 article a:hover { color: var(--ink); text-decoration-color: currentColor; text-decoration-thickness: 2px; }
 article blockquote { padding: 2px 0 2px 18px; border-left: 6px solid var(--c); border-radius: 3px; }
-article table { display: block; overflow-x: auto; border-collapse: collapse; margin: 28px 0; font-size: 0.92em; line-height: 1.5; }
+article table { display: block; overflow-x: auto; border-collapse: collapse; margin: 28px 0; font-size: 0.92em; line-height: 1.5; overflow-wrap: break-word; }
 th, td { text-align: left; vertical-align: top; padding: 10px 18px 10px 0; border-bottom: 1px solid var(--line); min-width: 130px; }
 td { color: var(--soft); }
 td:first-child { color: var(--text); }
 td:first-child code { white-space: nowrap; }
 th { border-bottom: 2px solid var(--text); font-weight: 800; }
-article img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 4px; }
+article img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 4px; }
 :not(pre) > code { font-size: 0.87em; background: var(--solid); border-radius: 3px; padding: 2px 5px; overflow-wrap: anywhere; }
 
 /* To the station before and the one after */
@@ -152,11 +154,6 @@ article img { max-width: 100%; height: auto; border: 1px solid var(--line); bord
 .paper footer small { font-size: 14px; font-weight: 400; color: var(--muted); }
 
 .reading { position: fixed; top: var(--height); left: 0; z-index: 6; width: 100%; height: 3px; background: var(--c); transform-origin: left; display: none; }
-
-/* Diagrams are drawn with dark lines: turned round in the dark. */
-.diagram { margin: 28px 0; padding: 18px; overflow-x: auto; border: 1px solid var(--line); border-radius: 4px; text-align: center; }
-.diagram > svg { width: 100% !important; height: auto !important; filter: grayscale(1) invert(0.92); }
-.light .diagram > svg { filter: grayscale(1); }
 
 /* Code. Its bar stays in sight, and the lines pass under it. */
 .code { margin: 24px 0; border-radius: 4px; background: var(--solid); overflow: clip; }
@@ -179,6 +176,16 @@ pre { overflow: auto; padding: 10px 18px 16px; font: 13.5px/1.7 var(--mono); tab
 .code.came { border-left: 6px solid var(--ok); }
 .code.came.refused { border-left-color: var(--no); }
 
+/* No page at this address: the line ends at a buffer. */
+.lost { flex: 1; max-width: 720px; padding-block: 24px; }
+.lost h1 { font-size: clamp(2.2em, 6vw, 3.4em); letter-spacing: -0.03em; margin-bottom: 16px; }
+.lost p { max-width: 32em; color: var(--soft); }
+.lost .end { position: relative; height: 44px; margin: 0 0 40px; }
+.lost .end::before { content: ""; position: absolute; top: 19px; left: 0; width: 70%; height: 6px; border-radius: 3px; background: var(--c); }
+.lost .end i { position: absolute; top: 13px; left: calc(var(--at) * 1%); width: 18px; height: 18px; border: 4px solid var(--c); border-radius: 50%; background: var(--bg); }
+.lost .end b { position: absolute; top: 6px; left: 70%; width: 8px; height: 32px; border-radius: 3px; background: var(--no); }
+.lost .ways { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+
 /* The chart in its guide */
 article .chart h2 { margin-top: 32px; }
 
@@ -189,7 +196,7 @@ article .chart h2 { margin-top: 32px; }
 .symbols a { display: grid; grid-template-columns: 180px 1fr auto; gap: 16px; align-items: baseline; padding: 13px 0; border-bottom: 1px solid var(--line); text-decoration: none; }
 .symbols a:hover { background: var(--solid); color: var(--text); }
 .symbols a:hover code { color: var(--ink); }
-.symbols code { font-weight: 700; overflow-wrap: anywhere; }
+.symbols code { justify-self: start; font-weight: 700; overflow-wrap: anywhere; }
 .symbols small { font-size: 13px; color: var(--muted); }
 
 /* The Orders simulation */
@@ -219,6 +226,7 @@ article .chart h2 { margin-top: 32px; }
   article h2 { font-size: 1.45em; }
   .symbols a { grid-template-columns: 1fr; gap: 2px; }
   .symbols small { display: none; }
-  th, td { min-width: 104px; padding-right: 14px; }
+  th, td { min-width: 0; padding-right: 10px; }
+  article table { font-size: 0.86em; }
   pre { font-size: 13px; padding-inline: 14px; }
 }

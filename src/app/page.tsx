@@ -14,6 +14,7 @@ export function PageView({
   page,
   pages,
   chart,
+  diagrams,
   version,
   contents,
   children,
@@ -21,6 +22,7 @@ export function PageView({
   page: Page;
   pages: Page[];
   chart: boolean;
+  diagrams: boolean;
   /** The name of a file with the mark of what is in it. */
   version: (name: string) => string;
   /** The contents of the book: a page with them is in the reader of the book, not in the site. */
@@ -44,6 +46,7 @@ export function PageView({
         {page.id === "book" && <link rel="stylesheet" href={version("title.css")} />}
         {page.id === "architecture" && <link rel="stylesheet" href={version("layers.css")} />}
         {page.id === "releases" && <link rel="stylesheet" href={version("releases.css")} />}
+        {diagrams && <link rel="stylesheet" href={version("diagram.css")} />}
         {home && <link rel="stylesheet" href={version("home.css")} />}
         {chart && (
           <>

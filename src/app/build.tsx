@@ -52,7 +52,9 @@ async function bundle(options: Parameters<typeof Bun.build>[0]) {
 
 async function assets() {
   for (const [name, from] of Object.entries(copies))
-    await copyFile(from, OUT + name);
+    // The comments of a style sheet are for us, not for the reader's line.
+    if (name.endsWith(".css")) await Bun.write(OUT + name, (await Bun.file(from).text()).replace(/\/\*[\s\S]*?\*\/\s*/g, ""));
+    else await copyFile(from, OUT + name);
   await Bun.write(
     OUT + "logo.svg",
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><style>path{stroke:#000}' +

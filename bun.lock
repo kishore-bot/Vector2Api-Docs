@@ -13,10 +13,8 @@
         "@codemirror/legacy-modes": "^6.5.5",
         "@codemirror/state": "^6.7.6",
         "@codemirror/view": "^6.44.5",
-        "@fontsource-variable/hanken-grotesk": "6.0.2",
         "@fontsource-variable/jetbrains-mono": "latest",
         "@fontsource-variable/overpass": "^6.0.2",
-        "@fontsource-variable/overpass-mono": "^6.0.2",
         "@lezer/highlight": "1.2.5",
         "@modelcontextprotocol/sdk": "1",
         "codemirror": "^6.0.2",
@@ -60,13 +58,9 @@
 
     "@codemirror/view": ["@codemirror/view@6.44.5", "", { "dependencies": { "@codemirror/state": "^6.7.0", "crelt": "^1.0.6", "style-mod": "^4.1.0", "w3c-keyname": "^2.2.4" } }, "sha512-mFVeR1A4126S6l/N6kaCLENrbXu3JhLRC1ClR62l1vG8YtS8ACL5YM3WGvIM7SBezmFcrNvBVB+rnThHNM5iJQ=="],
 
-    "@fontsource-variable/hanken-grotesk": ["@fontsource-variable/hanken-grotesk@6.0.2", "", {}, "sha512-+Gfh8xjP4Tn5gUDwGA10Bi/eA15Wr31ywQFbDasXr15nxsHOnLVivy6BghXwZvsNLNP+L2t4HVSi4igkV0nxdA=="],
-
     "@fontsource-variable/jetbrains-mono": ["@fontsource-variable/jetbrains-mono@6.0.1", "", {}, "sha512-pEUszzkFWBr/FrxImOcZTdfCiTFD1iZZzgQUfz78UpTJdCBpvJvixxseHjzBzlwPRW31JtKlJ8xT7jCurnUqOg=="],
 
     "@fontsource-variable/overpass": ["@fontsource-variable/overpass@6.0.2", "", {}, "sha512-V5ONyycHkeiC7CNfNcwSgjhVP3FXiMSEu9x+mI8bRKkH5SE/fDh2tBpK5wx8vtgyw94ZnkWZ4ZWlh5I1+nGsow=="],
-
-    "@fontsource-variable/overpass-mono": ["@fontsource-variable/overpass-mono@6.0.2", "", {}, "sha512-wYBdZvm5Ksms9asRWBkGFUeZ0sSciRlK3Phr9aHl5fnVoizGi10YZmZXbcnHEqoVdShZZ9n5IuUonMdPzVh3mQ=="],
 
     "@hono/node-server": ["@hono/node-server@2.2.0", "", { "peerDependencies": { "hono": "^4 || ^5.0.0-0" } }, "sha512-eRiJ2DMgLE5RPSUmU/MApJpXf5TqK3RnGdqXldPExzX/90FdXN4o92r4TDSXowMSEJ6HSNJB6XfBiuiGsqdP4g=="],
 

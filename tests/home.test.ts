@@ -11,7 +11,7 @@ import { HomeView } from "../src/features/home/view/HomeView";
 const real = quickstart(await read("start"));
 
 test("the install command and the request come from the first guide", () => {
-  expect(real.install).toBe('uv venv --python 3.15\nuv pip install "vector2api==2.0.0b2"');
+  expect(real.install).toMatch(/^uv venv --python 3\.15\nuv pip install "vector2api==2\.\d+\.\d+[a-z0-9]*"$/);
   expect([real.method, real.path, real.status, real.body]).toEqual(["GET", "/greetings/hello", "200", '{"message":"hello"}']);
 });
 

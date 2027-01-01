@@ -1,0 +1,21 @@
+[app]
+name = "tickets"
+
+[server]
+http_tcp = true
+
+[modules]
+use = ["pulse"]
+
+[pulse]
+enabled = true
+health = true
+metrics = true
+
+[gateway]
+# the settings of this app; its key is a secret, not a line here
+url = "https://pay.example.com"
+
+[flavors.release.server]
+cert = "certs/server.pem"
+key = "certs/server.key"

@@ -1,0 +1,64 @@
+hashes = true
+
+# Everything happens in a copy, so that the keys and certificates stay outside the book.
+[[before]]
+name = "ca"
+show = '''
+mkdir certs
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -keyout certs/ca.key -out certs/ca.pem -days 30 -subj "/CN=My test authority"
+openssl req -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -keyout certs/server.key -out certs/server.csr -subj "/CN=localhost"
+openssl x509 -req -in certs/server.csr -CA certs/ca.pem -CAkey certs/ca.key -CAcreateserial -days 30 -extfile san.txt -out certs/server.pem'''
+run = '''rm -rf /tmp/vecto-book-ch20 && cp -r . /tmp/vecto-book-ch20 && cd /tmp/vecto-book-ch20 && mkdir certs && echo "subjectAltName=DNS:localhost,IP:127.0.0.1" > san.txt && openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -keyout certs/ca.key -out certs/ca.pem -days 30 -subj "/CN=My test authority" 2>/dev/null && openssl req -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -keyout certs/server.key -out certs/server.csr -subj "/CN=localhost" 2>/dev/null && openssl x509 -req -in certs/server.csr -CA certs/ca.pem -CAkey certs/ca.key -CAcreateserial -days 30 -extfile san.txt -out certs/server.pem 2>&1 | grep -v Certificate'''
+any_code = true
+
+[[before]]
+name = "nosecret"
+show = "vector2 check --flavor release"
+run = '''cd /tmp/vecto-book-ch20 && vector2 check --flavor release'''
+code = 1
+
+[[before]]
+name = "secret"
+show = '''
+vector2 secrets init --flavor release
+echo "sk_live_4242424242" | vector2 secrets set gateway.key --flavor release'''
+run = '''cd /tmp/vecto-book-ch20 && vector2 secrets init --flavor release && echo "sk_live_4242424242" | vector2 secrets set gateway.key --flavor release'''
+
+[[before]]
+name = "check"
+show = "vector2 check --flavor release"
+run = '''cd /tmp/vecto-book-ch20 && vector2 check --flavor release'''
+has = ["ok"]
+
+[[before]]
+name = "config"
+show = "vector2 config show --flavor release"
+run = '''cd /tmp/vecto-book-ch20 && vector2 config show --flavor release'''
+any_code = true
+
+[[before]]
+name = "start"
+show = "vector2 run --flavor release --port 18645"
+run = '''cd /tmp/vecto-book-ch20 && (nohup vector2 run --flavor release --port 18645 > server.log 2>&1 & echo $! > server.pid) ; sleep 2; cat server.log'''
+
+[[before]]
+name = "curl"
+show = "curl --cacert certs/ca.pem https://localhost:18645/tickets/gateway-url"
+run = '''cd /tmp/vecto-book-ch20 && curl -s --cacert certs/ca.pem https://localhost:18645/tickets/gateway-url'''
+has = ["pay.example.com"]
+
+[[before]]
+name = "health"
+show = "curl --cacert certs/ca.pem -i https://localhost:18645/healthz"
+run = '''cd /tmp/vecto-book-ch20 && curl -s -i --cacert certs/ca.pem https://localhost:18645/healthz | grep -v "^x-\|^date\|^alt\|^referrer"'''
+
+[[before]]
+name = "metrics"
+show = "curl --cacert certs/ca.pem -i https://localhost:18645/metrics"
+run = '''cd /tmp/vecto-book-ch20 && curl -s -i --cacert certs/ca.pem https://localhost:18645/metrics | grep -v "^x-\|^date\|^alt\|^referrer"'''
+any_code = true
+
+[[before]]
+name = "stop"
+show = "kill -TERM $(cat server.pid)"
+run = '''cd /tmp/vecto-book-ch20 && kill -TERM $(cat server.pid) && sleep 2 && cat server.log'''

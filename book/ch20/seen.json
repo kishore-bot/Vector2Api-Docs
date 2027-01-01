@@ -1,0 +1,72 @@
+[
+ {
+  "say": "",
+  "run": "mkdir certs\nopenssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -keyout certs/ca.key -out certs/ca.pem -days 30 -subj \"/CN=My test authority\"\nopenssl req -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -keyout certs/server.key -out certs/server.csr -subj \"/CN=localhost\"\nopenssl x509 -req -in certs/server.csr -CA certs/ca.pem -CAkey certs/ca.key -CAcreateserial -days 30 -extfile san.txt -out certs/server.pem",
+  "status": 0,
+  "out": "subject=CN=localhost",
+  "name": "ca"
+ },
+ {
+  "say": "",
+  "run": "vector2 check --flavor release",
+  "status": 1,
+  "out": "error: Gateway needs the secret gateway.key. Use `vector2 secrets set gateway.key --flavor release`\nTickets.gateway needs Gateway\n  app.py:5\n  |\n5 | class Gateway:\n  |       ^^^^^^^",
+  "name": "nosecret"
+ },
+ {
+  "say": "",
+  "run": "vector2 secrets init --flavor release\necho \"sk_live_4242424242\" | vector2 secrets set gateway.key --flavor release",
+  "status": 0,
+  "out": "made the key for release: .vector/keys/release.key\nKeep a copy in a safe place: without it the secrets of release are lost. Never commit it\nstored gateway.key for release in secrets.toml",
+  "name": "secret"
+ },
+ {
+  "say": "",
+  "run": "vector2 check --flavor release",
+  "status": 0,
+  "out": "GET     /tickets/gateway-url -> Tickets.gateway_url\napp.py:15: info: GET /tickets/gateway-url (Tickets.gateway_url) is open to everybody: public=True\nok",
+  "name": "check"
+ },
+ {
+  "say": "",
+  "run": "vector2 config show --flavor release",
+  "status": 0,
+  "out": "flavor release\n\n[app]\n  name = \"tickets\"  (vector.toml line 2)\n\n[compression]\n  codings = [\"zstd\", \"br\", \"gzip\"]  (default)\n  enabled = true  (default)\n  threshold = 1024  (default)\n\n[cors]\n  credentials = false  (default)\n  expose = []  (default)\n  headers = not set  (default)\n  max_age = 600  (default)\n  methods = not set  (default)\n  origins = []  (default)\n\n[gateway]  (of the app or a module: only what the files say, their defaults are not known here)\n  key = <REDACTED>  (vault (secrets.toml))\n  url = \"https://pay.example.com\"  (vector.toml line 17)\n\n[limits]  (App(limits=...) in the code can change a default; the app is not started here)\n  drain = 10  (default)\n  handshake_timeout = 10  (default)\n  idle_timeout = 30  (default)\n  max_body_bytes = 1048576  (default)\n  max_connections = 10000  (default)\n  max_header_bytes = 16384  (default)\n  max_inflight = 1024  (default)\n  max_live = 64  (default)\n  max_memory = not set  (default)\n  max_queue = 4096  (default)\n  max_states = 1024  (default)\n  max_streams_per_connection = 100  (default)\n  max_wait = 5  (default)\n  max_work = 64  (default)\n  once_answer_bytes = 262144  (default)\n  once_hours = 24  (default)\n  once_key = 255  (default)\n  rates = \"local\"  (default)\n  request_deadline = 30  (default)\n  session_send_bytes = 1048576  (default)\n  session_send_messages = 64  (default)\n  slow_step = 0.1  (default)\n  state_readers = 256  (default)\n  tcp_connections = 1024  (default)\n  tcp_connections_per_address = 256  (default)\n  tenant_burst = 20  (default)\n  tenant_inflight = not set  (default)\n  tenant_rate = not set  (default)\n  write_timeout = 10  (default)\n\n[modules]  (of the app or a module: only what the files say, their defaults are not known here)\n  use = [\"pulse\"]  (vector.toml line 8)\n\n[pulse]\n  agent_texts = false  (default)\n  enabled = true  (vector.toml line 11)\n  health = true  (vector.toml line 12)\n  keep = 1024  (default)\n  local = false  (default)\n  metrics = true  (vector.toml line 13)\n  permission = \"pulse.read\"  (default)\n  ready_timeout = 2  (default)\n  sample_every = 0  (default)\n  slow_ms = 100  (default)\n  trust = []  (default)\n\n[security]  (hsts_seconds not set: none in dev, one year in uat and release)\n  content_security_policy = not set  (default)\n  dpop_nonce = false  (default)\n  dpop_origins = []  (default)\n  frame_options = \"DENY\"  (default)\n  fresh = []  (default)\n  headers = true  (default)\n  hsts_seconds = not set  (default)\n  hsts_subdomains = false  (default)\n  referrer_policy = \"no-referrer\"  (default)\n  session_cookie = not set  (default)\n\n[server]\n  cert = \"certs/server.pem\"  (flavor, vector.toml line 20)\n  errors = \"vector\"  (default)\n  host = \"127.0.0.1\"  (default)\n  http_tcp = true  (vector.toml line 5)\n  key = \"certs/server.key\"  (flavor, vector.toml line 21)\n  log = \"text\"  (default)\n  loop = \"uvloop\"  (default)\n  port = 8443  (default)\n  workers = 1  (default)\n\n[shape]\n  kind = not set  (default)",
+  "name": "config"
+ },
+ {
+  "say": "",
+  "run": "vector2 run --flavor release --port 18645",
+  "status": 0,
+  "out": "listening on https://127.0.0.1:18645",
+  "name": "start"
+ },
+ {
+  "say": "",
+  "run": "curl --cacert certs/ca.pem https://localhost:18645/tickets/gateway-url",
+  "status": 0,
+  "out": "\"https://pay.example.com\"",
+  "name": "curl"
+ },
+ {
+  "say": "",
+  "run": "curl --cacert certs/ca.pem -i https://localhost:18645/healthz",
+  "status": 0,
+  "out": "HTTP/2 200 \ncontent-type: text/plain; charset=utf-8\nstrict-transport-security: max-age=31536000\ncontent-length: 3\n\nok",
+  "name": "health"
+ },
+ {
+  "say": "",
+  "run": "curl --cacert certs/ca.pem -i https://localhost:18645/metrics",
+  "status": 0,
+  "out": "HTTP/2 401 \ncontent-type: text/plain\nwww-authenticate: Bearer\nstrict-transport-security: max-age=31536000\ncontent-length: 18\n\na token is needed",
+  "name": "metrics"
+ },
+ {
+  "say": "",
+  "run": "kill -TERM $(cat server.pid)",
+  "status": 0,
+  "out": "listening on https://127.0.0.1:18645\nstopped, 0 requests cut off",
+  "name": "stop"
+ }
+]

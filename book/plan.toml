@@ -143,6 +143,8 @@ introduces = ["@cached", "measuring", "profiler, replicas, shared cache (named)"
 number = "20"
 page = "20-production"
 title = "To production"
+ready = true
+introduces = ["Secret, vector2 secrets", "release flavor, certificates", "config show", "healthz, metrics", "graceful stop", "audit, doctor, container (named)"]
 
 [[chapter]]
 number = "21"

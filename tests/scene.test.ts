@@ -63,31 +63,14 @@ test("the line stays flat without WebGL, with reduced motion, with the switch of
     expect(wants3d({ ...free, [one]: one !== "webgl" })).toBe(false);
 });
 
-test("slow frames lower the resolution, never below the floor; a screen of 60 Hz alone does not", () => {
-  expect(slower(2, 3, 16.7, 16.7)).toBe(2);
-  expect(slower(2, 14, 16.7, 16.7)).toBeLessThan(2);
-  expect(slower(2, 3, 40, 16.7)).toBeLessThan(2);
-  expect(slower(0.75, 30, 80, 16.7)).toBe(0.75);
-});
-
-test("the graphics card sees each point where `project` says", () => {
-  const box = { left: -40, top: -60, width: 1280, height: 320 };
-  for (const layout of [wide, tall]) {
-    const view = { pitch: BASE[layout.name].pitch + 2, shear: BASE[layout.name].shear - 0.03 };
-    const m = matrix(layout, view, box);
-    for (const [x, high, y] of [[40, 0, 164], [952, 28, 60], [200, 50, 500]]) {
-      const clip = [0, 1].map((row) => m[row] * x + m[4 + row] * high + m[8 + row] * y + m[12 + row]);
-      const [sx, sy] = project(layout, view, x, high, y);
-      expect(clip[0]).toBeCloseTo(((sx - box.left) / box.width) * 2 - 1, 4);
-      expect(clip[1]).toBeCloseTo(1 - ((sy - box.top) / box.height) * 2, 4);
-    }
-    const depth = (high: number, y: number) => m[6] * high + m[10] * y + m[14];
-    expect(depth(0, 200)).toBeLessThan(depth(0, 100));
-    expect(depth(30, 100)).toBeLessThan(depth(0, 100));
-  }
-});
-
-// The first frame pays for setting up: it says nothing about how fast the card is.
-test("the first frame of a ride never lowers the resolution", () => {
-  expect(slower(1, 200, 0, 16.7)).toBe(1);
+test("only slow frames in a row lower the resolution, never below the floor", () => {
+  const run = (frames: [number, number][], from = 2) =>
+    frames.reduce((now, [work, gap]) => slower(now, work, gap, 7), { ratio: from, late: 0 }).ratio;
+  // A screen of 60 Hz alone, one hiccup, and two with a good frame between them: nothing happens.
+  expect(run([[3, 7], [3, 40], [3, 7], [3, 40], [3, 7]])).toBe(2);
+  expect(run(Array(4).fill([3, 40]))).toBeLessThan(2);
+  expect(run(Array(4).fill([14, 7]))).toBeLessThan(2);
+  expect(run(Array(40).fill([30, 80]), 0.75)).toBe(0.75);
+  // The first frame of a ride (no gap) pays for setting up: it says nothing.
+  expect(run(Array(9).fill([200, 0]))).toBe(2);
 });

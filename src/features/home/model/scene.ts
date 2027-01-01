@@ -129,9 +129,11 @@ export function wants3d(reader: { webgl: boolean; reduce: boolean; still: boolea
   return reader.webgl && !reader.reduce && !reader.still && !reader.save;
 }
 
-/** The resolution for the next frame. `work`: time to draw, `gap`: time since the last frame, `refresh`: the shortest
- *  gap seen, so that a screen of 60 Hz does not count as slow. */
-export function slower(ratio: number, work: number, gap: number, refresh: number) {
+/** The resolution for the next frame, and how many slow ones came in a row. `work`: time to draw, `gap`: time since
+ *  the last frame, `refresh`: the shortest gap seen, so that a screen of 60 Hz does not count as slow. */
+export function slower({ ratio, late }: { ratio: number; late: number }, work: number, gap: number, refresh: number) {
   // The first frame (`gap` 0) pays for setting up: it says nothing.
-  return gap && (work > 12 || (gap > refresh * 1.8 && gap < 200)) ? Math.max(0.75, ratio * 0.8) : ratio;
+  if (!gap || !(work > 12 || (gap > refresh * 1.8 && gap < 200))) return { ratio, late: 0 };
+  // One missed frame is a hiccup of the computer, not of the scene.
+  return late < 3 ? { ratio, late: late + 1 } : { ratio: Math.max(0.75, ratio * 0.8), late: 0 };
 }

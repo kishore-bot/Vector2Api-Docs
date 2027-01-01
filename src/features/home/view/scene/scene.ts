@@ -51,12 +51,12 @@ export const mount: Mount = async (stage, first, lost) => {
   let run: { start: number; time: number; at: number[] } | undefined;
   const aim = [0, 0], view = [0, 0];
   let frame = 0, last = 0, refresh = 16.7, seen = true, dead = false;
-  let ratio = Math.min(devicePixelRatio || 1, 2);
+  let sharp = { ratio: Math.min(devicePixelRatio || 1, 2), late: 0 };
   const labels = [...stage.querySelectorAll<HTMLElement>("[data-station]")];
   let placed = "";
 
   function size() {
-    const width = Math.round((stage.clientWidth * box.width * ratio) / layout.width);
+    const width = Math.round((stage.clientWidth * box.width * sharp.ratio) / layout.width);
     const height = Math.round((width * box.height) / box.width);
     if (width && (canvas.width !== width || canvas.height !== height)) [canvas.width, canvas.height] = [width, height];
   }
@@ -129,7 +129,7 @@ export const mount: Mount = async (stage, first, lost) => {
     if (run && since > run.time + 340) run = undefined;
     const more = run || turning;
     last = more ? now : 0;
-    ratio = slower(ratio, performance.now() - started, gap, refresh);
+    sharp = slower(sharp, performance.now() - started, gap, refresh);
     if (more) ask();
   }
 

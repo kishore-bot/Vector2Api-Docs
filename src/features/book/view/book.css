@@ -44,9 +44,9 @@
 .listing .lit { position: absolute; top: calc(10px + var(--n) * 1.7em); right: 0; left: 0; height: 1.7em; box-shadow: inset 4px 0 var(--c); pointer-events: none; }
 .listing .lit::after { content: ""; position: absolute; inset: 0; background: var(--c); opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  :root:not(.still) .listing.seen .lit::after { animation: light 0.9s ease-out; }
+  :root:not(.still) .listing.seen .lit::after { animation: light 0.3s ease-in; }
 }
-@keyframes light { 0%, 35% { opacity: 0.3; } }
+@keyframes light { from { opacity: 0.35; } }
 
 /* Code of a chapter: numbered, with its file. */
 .listing { margin: 30px 0 24px; }

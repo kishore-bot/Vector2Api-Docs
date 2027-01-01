@@ -2,6 +2,15 @@ import { all } from "../../../core/dom";
 
 /** A chapter keeps its place; the title page offers to go on there. Its button has its room from the start. */
 function bindPlace() {
+  // A page that is only made ready behind a link was not read: it waits until it is shown. And a page that comes back
+  // asks again, because the reader has been elsewhere since.
+  const later = () => addEventListener("pageshow", (e: PageTransitionEvent) => e.persisted && keepPlace());
+  if ((document as { prerendering?: boolean }).prerendering)
+    document.addEventListener("prerenderingchange", () => (keepPlace(), later()), { once: true });
+  else (keepPlace(), later());
+}
+
+function keepPlace() {
   const page = location.pathname.split("/").pop()!.replace(".html", "");
   const resume = document.querySelector<HTMLAnchorElement>("[data-resume]");
   try {

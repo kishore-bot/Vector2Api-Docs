@@ -16,12 +16,15 @@
 .light .tome .back { box-shadow: 26px 22px 0 rgb(20 32 43 / 0.06); }
 /* The edges of the pages: fine lines, drawn once. */
 .tome :is(.fore, .head-edge, .foot-edge) { background: repeating-linear-gradient(var(--to, 90deg), #f4f1ea 0 2px, #c9c5bb 2px 3px); }
-.tome .fore { top: 5px; left: 220px; width: 44px; height: 330px; transform: rotateY(90deg); }
-.tome :is(.head-edge, .foot-edge) { left: 0; width: 242px; height: 44px; --to: 0deg; }
-.tome .head-edge { top: -17px; transform: rotateX(90deg); }
-.tome .foot-edge { top: 313px; transform: rotateX(-90deg); }
-.tome .leaf { top: 5px; left: 0; width: 242px; height: 330px; border-radius: 0 3px 3px 0; background: #fbfaf7; color: #14202b; transform-origin: left; }
+.tome .fore { top: 7px; left: 222px; width: 38px; height: 326px; transform: rotateY(90deg); }
+.tome :is(.head-edge, .foot-edge) { left: 0; width: 241px; height: 38px; --to: 0deg; }
+.tome .head-edge { top: -12px; transform: rotateX(90deg); }
+.tome .foot-edge { top: 314px; transform: rotateX(-90deg); }
+.tome .leaf { top: 7px; left: 0; width: 241px; height: 326px; border-radius: 0 3px 3px 0; background: #fbfaf7; color: #14202b; transform-origin: left; }
 .tome :is(.under, .turning) { padding: 40px 26px; font-size: 27px; line-height: 1.2; }
+/* Shut, the book has no leaves to show: so none of them can shine through the cover. */
+.tome .leaf { visibility: hidden; transition: visibility 0s 0.3s; }
+.tome:is(:hover, :focus-visible, .opening) .leaf { visibility: visible; transition-delay: 0s; }
 .tome .under { transform: translateZ(20px); }
 .tome .turning { transform: translateZ(21px); backface-visibility: hidden; }
 .tome .cover { inset: 0; transform-origin: left; transform-style: preserve-3d; transform: translateZ(23px); }
@@ -47,7 +50,7 @@
     .tome .cover { transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
     .tome:hover .cover, .tome:focus-visible .cover { transform: translateZ(23px) rotateY(-26deg); }
     .tome.opening .cover { transform: translateZ(23px) rotateY(-158deg); transition-duration: 0.34s; }
-    .tome.opening .turning { transform: translateZ(22px) rotateY(-148deg); transition: transform 0.26s 0.1s cubic-bezier(0.4, 0, 0.2, 1); }
+    .tome.opening .turning { transform: translateZ(22px) rotateY(-148deg); transition: transform 0.26s 0.1s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s; }
   }
 }
 

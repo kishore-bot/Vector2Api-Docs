@@ -36,7 +36,23 @@ function bindLine() {
     }
   }
 
-  function send(button: HTMLElement, move: boolean) {
+  /** A run that nobody could see waits until the line is looked at, and is then made once. */
+  let waiting: IntersectionObserver | undefined;
+  function hold(button: HTMLElement, stage: HTMLElement) {
+    waiting = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        waiting!.disconnect();
+        send(button, true, true);
+      },
+      { threshold: 0.3 },
+    );
+    waiting.observe(stage);
+  }
+
+  /** `again`: the answer is on the page already, only the line is still to run. */
+  function send(button: HTMLElement, move: boolean, again = false) {
+    waiting?.disconnect();
     for (const one of running) one.cancel();
     running = [];
     settle(button);
@@ -61,6 +77,11 @@ function bindLine() {
     });
     const scene = solid.scene();
     if (still || !stage || !train) return scene?.park(asked(button));
+    const room = stage.getBoundingClientRect();
+    if (Math.min(room.bottom, innerHeight) - Math.max(room.top, 0) < 0.3 * room.height) {
+      scene?.park(asked(button));
+      return hold(button, stage);
+    }
 
     const refused = status >= 400;
     const { layout, way, end } = drawn[stages.indexOf(stage)];
@@ -100,7 +121,7 @@ function bindLine() {
     if (refused)
       for (const [query, from, to] of [[".off", 1, 0.22], [".unreached .far", 0, 1], [".unreached b", 1, 0.5]] as const)
         for (const part of stage.querySelectorAll(scene && query !== ".unreached b" ? ":not(*)" : query)) play(part, [{ opacity: from }, { opacity: to }], { delay: time, duration: 250 });
-    play(result, [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], {
+    if (!again) play(result, [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], {
       delay: Math.round(time * (refused ? 0.82 : 0.95)), duration: 200, easing: "ease-out",
     });
   }

@@ -158,10 +158,14 @@
   .home { padding: 0 18px; }
   .live { display: flex; flex-direction: column; }
   .stage.wide { display: none; }
-  .stage.tall { display: block; order: 1; max-width: 340px; margin: 22px 0 6px; }
+  /* The buttons, what came back, then the line: so the answer is in sight of the button that asked for it. */
+  .stage.tall { display: block; order: 2; max-width: 340px; margin: 26px 0 0; }
   .sends { display: grid; grid-template-columns: 1fr 1fr; margin: 0; }
   .sends button { justify-content: flex-start; padding-inline: 10px; font-size: 14.5px; line-height: 1.15; text-align: left; }
-  .results { order: 2; }
+  .results { order: 1; }
+  /* Below the answer the line may move, so the other answers need no room kept for them. */
+  .result[hidden] { display: none !important; }
+  .got { order: -1; }
   .result { grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; }
   .got { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .status { margin: 0; font-size: 52px; }
@@ -178,8 +182,7 @@
   .tall .train span::after { display: none; }
 
   .request, .strip { margin-top: 84px; }
-  /* The room of the longest answer already lies above the map. */
-  .network { margin-top: 24px; }
+  .network { margin-top: 56px; }
   .hub, .fan { display: none; }
   .columns { grid-template-columns: minmax(0, 1fr); margin-top: -12px; }
   .map-line, .map-line + .map-line { margin: 0; border-bottom: 1px solid var(--line); }

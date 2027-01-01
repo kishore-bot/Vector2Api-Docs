@@ -106,7 +106,14 @@ function bindLine() {
   }
 
   let touched = false;
-  for (const button of buttons) button.onclick = () => ((touched = true), send(button, true));
+  const narrow = matchMedia("(max-width: 760px)");
+  for (const button of buttons)
+    button.onclick = () => {
+      touched = true;
+      send(button, true);
+      // On a phone a button at the foot of the window has its answer below it: bring it in, as little as it takes.
+      if (narrow.matches) document.querySelector(`[data-result="${button.dataset.send}"] .got`)!.scrollIntoView({ block: "nearest" });
+    };
   // Once by itself, when the page is really shown: then it waits for the reader.
   const first = () => touched || send(buttons[0], true);
   // It waits a moment for the scene, so that the wagon does not change its shape on the way.

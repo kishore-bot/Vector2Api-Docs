@@ -128,10 +128,14 @@ second a path that nothing serves:
 
 Every error of the engine has the same form: an object `error` with a `code` and a `message`.
 
-When you save a `.py` or `.toml` file, `dev` loads the app again. If the new code has a mistake, the old
-version keeps running and the terminal shows what is wrong. There is one exception: when the new version
-passes the load and then fails while it starts, for example because code that runs at the start raises an
-error, nothing serves until your next change.
+When you save a `.py` or `.toml` file, `dev` loads the app again. If the new code has a mistake, or a start
+hook of the new version fails, the old version keeps running and the terminal shows what is wrong. Two things
+leave nothing serving until your next change: the last step, which opens the port and starts the jobs, and a
+hook marked `alone=True` (below) when it fails.
+
+`@on_start` of the new version runs while the old one still serves. A hook that must not run twice at once,
+such as one that opens a port of its own, or whose stop undoes its start, says so with `@on_start(alone=True)`.
+The old version then stops first. One such hook is enough for the whole app. More in [dev.md](dev.md).
 
 Stop the server with Ctrl+C.
 

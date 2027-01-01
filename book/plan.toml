@@ -10,7 +10,7 @@ ready = true
 number = "1"
 page = "01-start"
 title = "Getting started"
-introduces = ["uv install", "App, @unit, @query", "dataclass answers", "public=True", "check, dev, new", "422 405 404", "features and services (first look)"]
+introduces = ["uv install", "App, @unit, @query", "dataclass answers", "public=True", "check, dev, new", "422 405 404", "features and services (first look)", "@on_start(alone=True)"]
 ready = true
 
 [[chapter]]
@@ -67,7 +67,7 @@ number = "9"
 page = "09-access"
 title = "Who may do what"
 ready = true
-introduces = ["Caller", "tenant=True", "allow=, roles, Access", "rule with only", "module login, sign-up", "SIGNED_IN (named in a message)"]
+introduces = ["Caller", "tenant=True", "allow=, roles, Access", "rule with only", "module login, sign-up", "SIGNED_IN (named in a message)", "module oauth: clients, redirect, tenant"]
 
 [[chapter]]
 number = "10"
@@ -109,7 +109,7 @@ number = "15"
 page = "15-others"
 title = "Talking to others"
 ready = true
-introduces = ["module http, profiles, Refused", "notify.send", "client.answer", "webhooks and payments (named, not run)"]
+introduces = ["module http, profiles, Refused", "[http.NAME] issuer, client_id", "notify.send", "client.answer", "webhooks and payments (named, not run)"]
 
 [[chapter]]
 number = "16"

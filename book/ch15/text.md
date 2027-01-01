@@ -26,6 +26,11 @@ is refused, so a value from a user cannot walk out of it. There is one time limi
 and calls at once. A token of your own is stored with `vector2 secrets` and never put into the address. The
 token of your caller is never passed on.
 
+The profile needs three lines in `vector.toml`: the address, and, for a token of your own, the login server
+that gives it (`issuer`) and the name of this app there (`client_id`). The secret goes into `vector2 secrets`,
+never into the file. The address for tokens comes from the login server itself, so `issuer` must be exactly
+its text. The rules are in [http.md](http.md#your-app-signs-in-by-itself) and [oauth.md](oauth.md).
+
 When the service says no, `Refused` is raised with the status. Caught, you turn it into your own answer; not
 caught, your client gets 503.
 

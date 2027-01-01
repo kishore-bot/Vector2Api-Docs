@@ -13,11 +13,14 @@ export function PageView({
   page,
   pages,
   chart,
+  version,
   children,
 }: {
   page: Page;
   pages: Page[];
   chart: boolean;
+  /** The name of a file with the mark of what is in it. */
+  version: (name: string) => string;
   children: ReactNode;
 }) {
   const home = page.id === "index";
@@ -29,18 +32,26 @@ export function PageView({
         <title>{page.title + " | Vector2API 2.0"}</title>
         <link rel="icon" href="logo.svg" />
         <script dangerouslySetInnerHTML={{ __html: early }} />
-        <link rel="stylesheet" href="style.css" />
-        <link rel="stylesheet" href="workspace.css" />
-        <link rel="stylesheet" href="motion.css" />
-        <link rel="stylesheet" href="assistant.css" />
-        {home && <link rel="stylesheet" href="home.css" />}
+        <link rel="preload" as="font" type="font/woff2" href="hanken.woff2" crossOrigin="" />
+        <link rel="stylesheet" href={version("style.css")} />
+        <link rel="stylesheet" href={version("workspace.css")} />
+        <link rel="stylesheet" href={version("motion.css")} />
+        <link rel="stylesheet" href={version("assistant.css")} />
+        {home && <link rel="stylesheet" href={version("home.css")} />}
         {chart && (
           <>
-            <link rel="stylesheet" href="plot.css" />
-            <script defer src="graphs.js" />
+            <link rel="stylesheet" href={version("plot.css")} />
+            <script defer src={version("graphs.js")} />
           </>
         )}
-        <script defer src="client.js" />
+        <script defer src={version("client.js")} />
+        {/* The page behind a link is made ready while the pointer rests on the link. */}
+        <script
+          type="speculationrules"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({ prerender: [{ where: { href_matches: "/*.html" }, eagerness: "moderate" }] }),
+          }}
+        />
       </head>
       <body className={home ? "landing" : "document"}>
         <a className="skip" href="#main">

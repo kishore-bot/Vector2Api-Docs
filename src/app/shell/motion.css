@@ -44,18 +44,6 @@
 .solid :is(.glass, .glass-button, .controls button)::before { display: none; }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* From page to page: the header stays, the chosen entry glides, the text changes. */
-  @view-transition { navigation: auto; }
-  /* The names stand on the panes: a named parent would hide from them what they bend. */
-  .head { view-transition-name: head; }
-  .wall { view-transition-name: wall; }
-  .primary .selected { view-transition-name: chosen; }
-  #nav { view-transition-name: menu; }
-  .paper { view-transition-name: page; }
-  ::view-transition-group(*) { animation-duration: 0.42s; animation-timing-function: cubic-bezier(0.3, 0.9, 0.3, 1); }
-  ::view-transition-old(page) { animation: leave 0.2s ease-in both; }
-  ::view-transition-new(page) { animation: come 0.42s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-
   :root:not(.still) {
     /* The arrival, once. */
     .landing .tube { animation: grow-tube 1.3s cubic-bezier(0.2, 0.7, 0.1, 1) backwards; }
@@ -86,10 +74,8 @@
 }
 @keyframes grow-tube { from { clip-path: inset(0 0 100% 0 round 99vw); } to { clip-path: inset(0 0 0 0 round 99vw); } }
 @keyframes travel { 0% { transform: translateY(-100%); opacity: 0; } 12% { opacity: 1; } 46% { opacity: 1; } 55%, 100% { transform: translateY(200%); opacity: 0; } }
-@keyframes focus { from { opacity: 0; filter: blur(14px); transform: translateY(26px); } }
+@keyframes focus { from { opacity: 0; transform: translateY(26px); } }
 @keyframes rise { from { opacity: 0; transform: translateY(90px) scale(0.94); } }
 @keyframes sink { to { opacity: 0.36; transform: translateY(-14%) scale(1.22); } }
 @keyframes cross { 50% { transform: translateX(-3px) rotate(6deg); } }
-@keyframes open { from { opacity: 0; transform: translateY(18px) scale(0.94); filter: blur(6px); } }
-@keyframes leave { to { opacity: 0; transform: translateY(-14px); } }
-@keyframes come { from { opacity: 0; transform: translateY(22px); } }
+@keyframes open { from { opacity: 0; transform: translateY(18px) scale(0.94); } }

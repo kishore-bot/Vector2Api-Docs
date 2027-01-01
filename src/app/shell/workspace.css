@@ -36,16 +36,17 @@ kbd { margin-left: auto; font: 12px Mono, monospace; }
 
 .shell { display: flex; max-width: 1560px; margin: auto; }
 .landing #nav { display: none; }
-#nav, .reader nav {
-  position: sticky;
-  top: var(--height);
-  flex: none;
-  height: calc(100dvh - var(--height) - 16px);
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--line) transparent;
+#nav, .reader nav { position: sticky; top: var(--height); flex: none; height: calc(100dvh - var(--height) - 16px); }
+#nav { width: 264px; margin-left: 16px; border-radius: 28px; }
+.pages { height: calc(100% - 28px); margin: 14px 5px 14px 0; padding: 8px 9px 20px 12px; }
+.pages, .reader nav { overflow-y: auto; overscroll-behavior: contain; }
+/* A narrow bar without arrows, seen only while the pointer is on the list. */
+.pages::-webkit-scrollbar, .reader nav::-webkit-scrollbar { width: 6px; }
+:is(.pages, .reader nav)::-webkit-scrollbar-thumb { border-radius: 6px; background: transparent; }
+:is(.pages, .reader nav):hover::-webkit-scrollbar-thumb { background: var(--edge); }
+@supports not selector(::-webkit-scrollbar) {
+  .pages, .reader nav { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 }
-#nav { width: 256px; margin-left: 16px; padding: 22px 12px 40px; border-radius: 28px; }
 #nav div + div { margin-top: 24px; }
 h4 { margin: 0 12px 6px; font-size: 14px; font-weight: 800; }
 #nav a { display: block; padding: 5px 12px; border-radius: 99px; font-size: 15px; color: var(--muted); text-decoration: none; }

@@ -94,6 +94,11 @@ async function build() {
   const steps = await tutorial();
   const pages = catalog(await files(), steps);
   const sections: Section[] = [];
+  // The name of a file says what is in it, so a browser may keep it for good.
+  const marks = new Map<string, string>();
+  for (const name of [...Object.keys(copies), "client.js", "graphs.js"].filter((name) => /\.(css|js)$/.test(name)))
+    marks.set(name, Bun.hash(await Bun.file(OUT + name).bytes()).toString(36));
+  const version = (name: string) => `${name}?v=${marks.get(name)}`;
   for (const [i, page] of pages.entries()) {
     const isHome = page.id === "index";
     const url = page.id + ".html";
@@ -106,7 +111,7 @@ async function build() {
     if (chart)
       made.article = made.article.replace("<h2", html(<ChartView />) + "<h2");
     const view = (
-      <PageView page={page} pages={pages} chart={chart}>
+      <PageView page={page} pages={pages} chart={chart} version={version}>
         {isHome ? (
           await home(steps)
         ) : (

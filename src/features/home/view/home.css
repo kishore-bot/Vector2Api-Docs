@@ -78,7 +78,7 @@
 .got pre { padding: 12px 16px; border-radius: 4px; background: var(--solid); font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* The map */
-.network { margin-top: 64px; content-visibility: auto; contain-intrinsic-size: auto 900px; }
+.network { margin-top: 64px; }
 .map { margin-top: 36px; }
 .hub { display: flex; justify-content: center; }
 .hub a { padding: 10px 44px 6px; border: 5px solid var(--text); border-radius: 99px; background: var(--bg); font-size: 19px; font-weight: 850; text-decoration: none; }

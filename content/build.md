@@ -1,5 +1,7 @@
 # vector2 build
 
+> **New in 2.0.0b3, which is not on PyPI yet.** With 2.0.0b2 this does not work.
+
 One command makes one file of your app for a server. In it are Python, the engine, the
 modules in use, your libraries and your code. The server needs no Python, no pip and no
 compiler. It is a module for your own computer: `vector2 install build`.

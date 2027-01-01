@@ -6,11 +6,11 @@ writes the answers.
 
 ## Install
 
-Python 3.15, 3.14 or 3.13 on Linux or Windows, x86-64:
+Python 3.15 on Linux or Windows, x86-64:
 
 ```bash
 uv venv --python 3.15
-uv pip install "vector2api==2.0.0b3"
+uv pip install "vector2api==2.0.0b2"
 ```
 
 This is a test version; [PyPI](https://pypi.org/project/vector2api/#history) shows whether
@@ -18,7 +18,11 @@ it is out. Without the exact number uv and pip give you an older version that wo
 another way. Run the commands below with `uv run --no-project vector2 ...`, or
 activate `.venv` first.
 
-3.15 is the best choice for a new app. On the older two:
+> **These pages already describe 2.0.0b3, which comes next.** 2.0.0b2 does not have all of
+> it: [`oauth`](oauth.md), [`vector2 build`](build.md), Python 3.13 and 3.14, our own event
+> loop, `vector2 connect` and the debugger come with 2.0.0b3.
+
+3.15 is the best choice for a new app. On the older two, from 2.0.0b3:
 
 | | 3.14 | 3.13 |
 | --- | --- | --- |

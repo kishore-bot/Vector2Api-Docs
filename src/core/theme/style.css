@@ -235,10 +235,12 @@ article .chart h2 { margin-top: 32px; }
   .symbols small { display: none; }
   th, td { min-width: 0; padding-right: 10px; }
   /* The last column is the one with sentences: it keeps room for a few words in a line. */
-  article table td:last-child { min-width: 150px; }
+  article table:not([class]) td:last-child { min-width: 150px; }
   /* Many columns are columns of numbers and short words. */
   article table:has(th:nth-child(4)) td:last-child { min-width: 0; }
   td:first-child code { white-space: normal; }
+  /* Of two columns the first may be broken anywhere, so the second is not pushed out of sight. */
+  article table:not([class]):not(:has(th:nth-child(3))) td:first-child code { overflow-wrap: anywhere; }
   article td code { font-size: 0.82em; }
   article table td:last-child code { overflow-wrap: anywhere; }
   pre { font-size: 13px; padding-inline: 14px; }

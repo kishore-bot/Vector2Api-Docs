@@ -9,6 +9,7 @@ const FORM = 0.8;
 const SAME = 0.55;
 /** A word of the title counts like several words of the text. */
 const TITLE = 4;
+const BOOK = 0.8;
 
 export type Options = {
   /** Hits in all. */
@@ -73,7 +74,12 @@ export class Index {
   }
 
   private choose(all: { i: number; score: number }[], most: number, perPage: number): Section[] {
-    const scored = all.filter(({ score }) => score > 0).sort((a, b) => b.score - a.score || a.i - b.i);
+    // The book explains what the guides say: to look something up, the guide comes first.
+    const weigh = (i: number) => (this.sections[i].url.startsWith("book") ? BOOK : 1);
+    const scored = all
+      .filter(({ score }) => score > 0)
+      .map(({ i, score }) => ({ i, score: score * weigh(i) }))
+      .sort((a, b) => b.score - a.score || a.i - b.i);
     const pages = new Map<string, number>();
     const chosen: Section[] = [];
     for (const { i } of scored) {

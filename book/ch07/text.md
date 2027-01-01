@@ -138,7 +138,7 @@ two databases, so keep rows that must change together in one.
 The words cover reading and writing rows, filters, pages, groups and relations. A query with window
 functions, a recursive tree or a report over many tables is often clearer as SQL. Do not twist the words into
 doing it; see what [database.md](database.md) offers for your database, or keep such a report in a tool that
-is made for it.
+is made for it. For lists, search and changes in one app, see [queries.md](queries.md).
 
 ## What it costs
 

@@ -151,3 +151,8 @@ test("a section with more of the words comes before one that repeats one of them
   expect(new Index([one, both, ...rest]).find("lease report")[0].url).toBe("b.html");
   expect(new Index([{ ...one, body: "two queries" }]).find("query").length).toBe(1);
 });
+
+test("a guide comes before a chapter of the book that says the same", () => {
+  const same = (url: string) => ({ url, title: "Locks", section: "", body: "a lease may be renewed" });
+  expect(new Index([same("book-12-later.html"), same("locks.html")]).find("lease")[0].url).toBe("locks.html");
+});

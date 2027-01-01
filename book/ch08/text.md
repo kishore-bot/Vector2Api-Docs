@@ -130,6 +130,8 @@ client.
 
 ## When not to use these
 
+A limit on how often a caller may call is a different tool: [rates.md](rates.md).
+
 `once=True` costs a row in the database for each key. Use it where doing something twice is harmful: payments,
 orders, bookings. A read needs none.
 

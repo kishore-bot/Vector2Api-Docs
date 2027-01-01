@@ -56,7 +56,9 @@ class Guides:
 
     def find(self, question: str) -> list[Guide]:
         asked = set(words(question))
-        scored = [(self._score(asked, i), i) for i in range(len(self.sections))]
+        # The book explains what the guides say: to look something up, the guide comes first.
+        scored = [(self._score(asked, i) * (0.8 if self.sections[i]["url"].startswith("book") else 1), i)
+                  for i in range(len(self.sections))]
         chosen: list[Guide] = []
         pages: Counter[str] = Counter()
         for score, i in sorted(scored, key=lambda one: (-one[0], one[1])):

@@ -82,7 +82,7 @@ function bindSeen() {
     { threshold: 0.2 },
   );
   // Without this script nothing waits: the drawing is whole.
-  for (const drawing of all(".releases table")) {
+  for (const drawing of all(".releases table, .listing")) {
     drawing.classList.add("waiting");
     watcher.observe(drawing);
   }

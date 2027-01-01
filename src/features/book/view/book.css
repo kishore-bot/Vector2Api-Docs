@@ -39,6 +39,15 @@
 .folded #nav.contents { display: none; }
 .folded .edge.before { left: 10px; }
 
+/* Lines that are new since the chapter last showed the file: a bar at their side, and they light up once. */
+.listing pre { position: relative; }
+.listing .lit { position: absolute; top: calc(10px + var(--n) * 1.7em); right: 0; left: 0; height: 1.7em; box-shadow: inset 4px 0 var(--c); pointer-events: none; }
+.listing .lit::after { content: ""; position: absolute; inset: 0; background: var(--c); opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.still) .listing.seen .lit::after { animation: light 0.9s ease-out; }
+}
+@keyframes light { 0%, 35% { opacity: 0.3; } }
+
 /* Code of a chapter: numbered, with its file. */
 .listing { margin: 30px 0 24px; }
 .listing figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding-bottom: 8px; font-size: 15px; font-weight: 750; }

@@ -5,7 +5,7 @@
  */
 import { createHash } from "node:crypto";
 import { block, entry, LANGUAGES, read as fileOf, type Seen } from "../../../core/seen";
-import type { Listing } from "./listings";
+import { changed, type Listing } from "./listings";
 import type { Planned } from "./parts";
 
 /** `number` and `listings` belong to a chapter; the page of the contents has the plan of all and its opening words. */
@@ -55,7 +55,7 @@ async function fileBlock(folder: string, ran: Ran, path: string, lines?: string)
     text = all.slice(from - 1, to).join("\n");
     label += `, lines ${from} to ${to}`;
   }
-  return `${label}\n\n${block(LANGUAGES[path.split(".").pop()!] ?? "text", text)}`;
+  return { made: `${label}\n\n${block(LANGUAGES[path.split(".").pop()!] ?? "text", text)}`, shown: text };
 }
 
 /** The folders of a chapter whose code is wrong on purpose, and how it shows: `try.toml` says that the command fails. */
@@ -77,13 +77,19 @@ async function body(folder: string) {
   const made: string[] = [];
   const wrong = await wrongIn(folder);
   const listings: Listing[] = [];
+  // Each file of the app as the chapter last showed it, to mark what is new in it.
+  const shown = new Map<string, string>();
   for (const line of text.split("\n")) {
     const file = /^\{\{file (\S+?)(?: lines=(\d+-\d+))?\}\}$/.exec(line);
     const seen = /^\{\{seen "([^"]+)"\}\}$/.exec(line);
     if (file) {
-      made.push(await fileBlock(folder, ran, file[1], file[2]));
+      const one = await fileBlock(folder, ran, file[1], file[2]);
+      made.push(one.made);
       const [app, ...rest] = file[1].split("/");
-      listings.push({ file: rest.join("/"), mark: wrong.get(app) });
+      const name = rest.join("/");
+      listings.push({ file: name, mark: wrong.get(app), changed: changed(shown.get(name), one.shown) });
+      // A part of a file, or code that is wrong on purpose, is not what the next one builds on.
+      if (!file[2] && !wrong.get(app)) shown.set(name, one.shown);
     }
     else if (seen) {
       const one = ran?.names.get(seen[1]);

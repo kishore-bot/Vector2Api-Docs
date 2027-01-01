@@ -24,6 +24,8 @@ introduces = ["modules and vector.toml", "Model and key()", "dataclasses as inpu
 number = "3"
 page = "03-classes"
 title = "Classes that answer"
+ready = true
+introduces = ["unit paths, path=", "@command method=", "success=, Ok/Created/NoContent/Accepted", "query and body parameters, defaults", "return type filters fields", "NotFound", "plain def and async def"]
 
 [[chapter]]
 number = "4"

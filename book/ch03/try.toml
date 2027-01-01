@@ -1,0 +1,82 @@
+hashes = true
+
+[[before]]
+name = "check"
+run = "vector2 check"
+has = ["ok", "/reading-list/count"]
+
+[[before]]
+name = "check-clash"
+app = "app_clash"
+run = "vector2 check"
+code = 1
+has = ["{id}"]
+
+[[before]]
+name = "check-name"
+app = "app_name"
+run = "vector2 check"
+code = 1
+
+[[call]]
+name = "add"
+method = "POST"
+path = "/books"
+body = '{"title":"Emma","author":"Austen"}'
+answers = ["location"]
+status = 201
+not = ["note"]
+
+[[call]]
+name = "add2"
+method = "POST"
+path = "/books"
+body = '{"title":"Dubliners","author":"Joyce"}'
+status = 201
+
+[[call]]
+name = "one"
+path = "/books/1"
+not = ["note"]
+
+[[call]]
+name = "filter"
+path = "/books?author=Joyce"
+
+[[call]]
+name = "limit"
+path = "/books?limit=abc"
+status = 422
+
+[[call]]
+name = "missing"
+path = "/books/99"
+status = 404
+
+[[call]]
+name = "put"
+method = "PUT"
+path = "/books/1"
+body = '{"title":"Persuasion","author":"Austen"}'
+
+[[call]]
+name = "delete"
+method = "DELETE"
+path = "/books/1"
+status = 204
+
+[[call]]
+name = "patch"
+method = "PATCH"
+path = "/books/2"
+body = '{"title":"x"}'
+status = 405
+
+[[call]]
+name = "count"
+path = "/reading-list/count"
+
+[[call]]
+name = "nothing"
+path = "/books/all"
+status = 422

@@ -52,11 +52,13 @@ export const mount: Mount = async (stage, first, lost) => {
   const aim = [0, 0], view = [0, 0];
   let frame = 0, last = 0, refresh = 16.7, seen = true, dead = false;
   let sharp = { ratio: Math.min(devicePixelRatio || 1, 2), late: 0 };
+  // At rest nothing is drawn, so the last frame may take its time: it is drawn with fine edges on every computer.
+  let fine = false;
   const labels = [...stage.querySelectorAll<HTMLElement>("[data-station]")];
   let placed = "";
 
   function size() {
-    const width = Math.round((stage.clientWidth * box.width * sharp.ratio) / layout.width);
+    const width = Math.round((stage.clientWidth * box.width * (fine ? 2 : sharp.ratio)) / layout.width);
     const height = Math.round((width * box.height) / box.width);
     if (width && (canvas.width !== width || canvas.height !== height)) [canvas.width, canvas.height] = [width, height];
   }
@@ -107,6 +109,7 @@ export const mount: Mount = async (stage, first, lost) => {
       else turning = true;
     }
 
+    if (run || turning) fine = false;
     size();
     const eye = turned(gone);
     const lit = lamps(request.stations, request.status, way.stops, gone, !run || t >= (refused ? 0.82 : 1));
@@ -129,8 +132,12 @@ export const mount: Mount = async (stage, first, lost) => {
     if (run && since > run.time + 340) run = undefined;
     const more = run || turning;
     last = more ? now : 0;
-    sharp = slower(sharp, performance.now() - started, gap, refresh);
+    if (!fine) sharp = slower(sharp, performance.now() - started, gap, refresh);
     if (more) ask();
+    else if (!fine) {
+      fine = true;
+      ask();
+    }
   }
 
   function ask() {

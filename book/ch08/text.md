@@ -75,7 +75,7 @@ The supplier of the warehouse is another system. When it fails, the client shoul
 and not a message with an internal address. The handler raises a plain exception with whatever is useful for
 you:
 
-{{file app/app.py lines=49-51}}
+{{file app/app.py lines=49-52}}
 
 and `@on_error` turns it into an answer:
 

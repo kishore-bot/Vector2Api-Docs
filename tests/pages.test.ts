@@ -21,16 +21,21 @@ test("no group is a wall", () => {
   for (const [name, items] of Object.entries(groups)) if (name !== "Tutorial") expect([name, items.length <= 12]).toEqual([name, true]);
 });
 
-test("no page links to a page or a heading that is not there", async () => {
+test("no page links to a page, a heading or a file that is not there", async () => {
   const names = [...new Bun.Glob("*.html").scanSync("dist")];
   const text = new Map(await Promise.all(names.map(async (n) => [n, await Bun.file("dist/" + n).text()] as const)));
   const dead: string[] = [];
-  for (const [name, html] of text)
-    for (const [, target] of html.matchAll(/href="([^":]+\.html(?:#[^"]*)?)"/g)) {
+  for (const [name, html] of text) {
+    // Code blocks show links as text: they are not links.
+    const links = html.replace(/<pre[\s\S]*?<\/pre>/g, "");
+    for (const [, target] of links.matchAll(/<a\b[^>]*? href="([^":]*)"/g)) {
       const [page, id] = target.split("#");
       const there = text.get(page || name);
       if (!there || (id && !there.includes(`id="${id}"`))) dead.push(name + " -> " + target);
     }
+    for (const [, source] of links.matchAll(/<img\b[^>]*? src="([^":]*)"/g))
+      if (!(await Bun.file("dist/" + source.split("?")[0]).exists())) dead.push(name + " -> " + source);
+  }
   expect([...new Set(dead)]).toEqual([]);
 });
 

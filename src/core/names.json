@@ -1,5 +1,5 @@
 {
- "vector2": ["Accepted", "AdaptiveLimit", "App", "Call", "Caller", "ClientAddress", "Conflict", "Cookie", "CookieSession", "Created", "DeadlineExceeded", "Download", "Email", "Feature", "File", "Flow", "Forbidden", "Form", "Header", "Html", "Inject", "Invalid", "IsSuccess", "Json", "LastEventId", "MaxLen", "MaxSize", "Media", "MessageText", "MinLen", "Named", "NoContent", "NotFound", "Ok", "Pattern", "Plain", "Problem", "Query", "Range", "Rate", "RateLimited", "Redirect", "Reply", "Request", "Schemes", "Secret", "Send", "Server", "Session", "SessionClosed", "SetCookie", "StartupError", "Stats", "Text", "TooLarge", "Types", "Unauthorized", "Unavailable", "Uncertain", "Upload", "Url", "VectorError", "Wrapped", "around", "command", "contract", "event", "guard", "on_error", "on_start", "on_stop", "on_success", "provider", "query", "raw", "repo", "service", "session", "settings", "state", "stream", "together", "unit", "versioned"],
+ "vector2": ["Accepted", "AdaptiveLimit", "App", "Call", "Caller", "ClientAddress", "Conflict", "Cookie", "CookieSession", "Created", "DeadlineExceeded", "Download", "Email", "Feature", "File", "Flow", "Forbidden", "Form", "Header", "Html", "Inject", "Invalid", "IsSuccess", "Json", "LastEventId", "MaxLen", "MaxSize", "Media", "MessageText", "MinLen", "Named", "NoContent", "NotFound", "Ok", "Pattern", "Plain", "Problem", "Query", "Range", "Rate", "RateLimited", "Redirect", "Reply", "Request", "Schemes", "Secret", "Send", "Server", "Session", "SessionClosed", "SetCookie", "StartupError", "Stats", "Text", "TooLarge", "Types", "Unauthorized", "Unavailable", "Uncertain", "Upload", "Url", "VectorError", "Wrapped", "around", "blocking", "combine", "command", "contract", "cpu", "event", "guard", "merge", "on", "on_error", "on_start", "on_stop", "on_success", "provider", "query", "raw", "repo", "scope", "service", "session", "settings", "state", "stream", "together", "unit", "versioned"],
  "vector2.a2a": ["Remote", "RemoteAnswer"],
  "vector2.a2ui": ["Button", "Column", "Image", "Row", "Surface", "Text", "surface"],
  "vector2.after": ["on_success"],
@@ -37,6 +37,7 @@
  "vector2.otel": [],
  "vector2.outs": ["Download", "File", "Html", "Media", "Redirect", "Reply", "SetCookie", "Text"],
  "vector2.payments": ["paid"],
+ "vector2.pools": ["Any", "Callable", "Coroutine", "Final", "Pool", "blocking", "cpu", "dataclass", "on", "on_pool"],
  "vector2.postgres": [],
  "vector2.pulse": [],
  "vector2.rag": ["Answer", "Context", "Passage", "Put", "Question", "Rag", "Source", "SourceText", "Usage", "cag", "rag"],

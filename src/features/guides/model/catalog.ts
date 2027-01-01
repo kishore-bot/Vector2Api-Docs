@@ -63,6 +63,7 @@ export const groups: Record<string, Item[]> = {
     ["brokers", "Brokers"],
     ["mqtt", "MQTT"],
     ["locks", "Locks"],
+    ["threads", "Threads & CPU"],
     ["flags", "Flags"],
   ],
   Integrations: [
@@ -106,6 +107,9 @@ export const groups: Record<string, Item[]> = {
     ["performance", "Performance"],
     ["studio", "Vector Studio"],
     ["vscode", "VS Code"],
+    ["debugger", "Debugger"],
+    ["coding-agents", "Coding agents"],
+    ["pypi", "PyPI page"],
     ["windows", "Windows"],
     ["advisor", "AI advisor"],
     ["report", "Report a failure"],

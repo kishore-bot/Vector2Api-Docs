@@ -7,6 +7,7 @@ The book uses it too: `try_step.py FOLDER` runs the `try.toml` of another folder
 which files and answers belong together. `TRY_PORT` is the port to serve on; what is written down says 8443."""
 
 import hashlib
+import itertools
 import json
 import os
 import re
@@ -55,6 +56,8 @@ def curl(call: dict) -> list[str]:
         line += ["-H", f"Authorization: Bearer {token}"]
     if "body" in call:
         line += ["-H", "Content-Type: application/json", "-d", call["body"]]
+    for header in call.get("headers", []):
+        line += ["-H", header]
     return [*line, URL + call["path"]]
 
 
@@ -66,6 +69,64 @@ def wrong(call: dict, said: str) -> str:
         if part in said:
             return f"must not contain: {part}"
     return ""
+
+
+def serve(app: str, calls: list, plan: dict, note, seen: list, bad: list) -> bool:
+    """Starts `vector2 dev` in one app folder, sends its calls, and stops it. False: it did not start."""
+    log = (HERE / "server.log").open("w+")
+    port = ["--port", PORT] if "TRY_PORT" in os.environ else []
+    server = subprocess.Popen(["vector2", "dev", *port], cwd=HERE / app, stdout=log, stderr=log)
+    try:
+        for _ in range(150):
+            text = (HERE / "server.log").read_text()
+            if READY.search(text) or server.poll() is not None:
+                break
+            time.sleep(0.1)
+        if not READY.search(text):
+            print(f"`vector2 dev` did not start:\n{COLOURS.sub('', text)[-4000:]}")
+            return False
+        kept: dict[str, str] = {}
+        for call in calls:
+            for name, value in kept.items():
+                call = {k: v.replace("{" + name + "}", value) if isinstance(v, str) else v for k, v in call.items()}
+            time.sleep(call.get("wait", 0))
+            # In the background: what a stream shows while the other calls run.
+            if call.get("during"):
+                stream = subprocess.Popen(curl(call), stdout=subprocess.PIPE, text=True)
+                time.sleep(0.7)
+                done = subprocess.run(curl(call["during"]), capture_output=True, text=True)
+                said, status = stream.communicate()[0].strip(), 200
+            else:
+                head = HERE / "head.txt"
+                done = subprocess.run([*curl(call), "-D", str(head), "-w", "\n%{http_code}"], capture_output=True, text=True)
+                said, _, code = done.stdout.rpartition("\n")
+                status = int(code or 0)
+                # `answers = ["location"]`: headers of the answer that a reader should see, above the body.
+                if wanted := call.get("answers"):
+                    lines = [one for one in head.read_text().splitlines() if one.partition(":")[0].lower() in wanted]
+                    said = "\n".join([*lines, said]).strip()
+            said = clean(said)
+            call["show"] = f"{call.get('method', 'GET')} {call['path']}"
+            fault = wrong(call, said) or ("" if status == call.get("status", 200) else f"expected status {call.get('status', 200)}")
+            note(call, said, status, fault)
+            seen[-1] |= {key: call[key] for key in ("body", "token", "during", "headers") if key in call}
+            if found := call.get("keep") and re.search(call["keep"]["find"], said):
+                kept[call["keep"]["name"]] = found[1]
+        text = clean((HERE / "server.log").read_text())
+        if app == "app" and (name := plan.get("ready")):
+            lines = "\n".join(line for line in text.splitlines() if READY.match(line))
+            note({"name": name, "show": "vector2 dev"}, lines, 0, "")
+        if app == "app" and (fault := wrong(plan.get("log", {}), text)):
+            bad.append(f"the output of the server: {fault}\n{text[-2500:]}")
+        if bad:
+            bad.append(f"the output of the server:\n{text[-3000:]}")
+    finally:
+        server.terminate()
+        try:
+            server.wait(10)
+        except subprocess.TimeoutExpired:
+            server.kill()
+    return True
 
 
 def main() -> int:
@@ -96,55 +157,10 @@ def main() -> int:
     if "serve" in plan:
         seen.append({"say": "A second program, in a terminal of its own. Leave it running", "run": plan["serve"], "status": 0, "out": ""})
     beside = subprocess.Popen(["bash", "-c", plan["serve"]], cwd=APP) if "serve" in plan else None
-    if plan.get("call"):
-        log = (HERE / "server.log").open("w+")
-        port = ["--port", PORT] if "TRY_PORT" in os.environ else []
-        server = subprocess.Popen(["vector2", "dev", *port], cwd=APP, stdout=log, stderr=log)
-        try:
-            for _ in range(150):
-                text = (HERE / "server.log").read_text()
-                if READY.search(text) or server.poll() is not None:
-                    break
-                time.sleep(0.1)
-            if not READY.search(text):
-                print(f"`vector2 dev` did not start:\n{COLOURS.sub('', text)[-4000:]}")
-                return 1
-            kept: dict[str, str] = {}
-            for call in plan["call"]:
-                for name, value in kept.items():
-                    call = {k: v.replace("{" + name + "}", value) if isinstance(v, str) else v for k, v in call.items()}
-                time.sleep(call.get("wait", 0))
-                # In the background: what a stream shows while the other calls run.
-                if call.get("during"):
-                    stream = subprocess.Popen(curl(call), stdout=subprocess.PIPE, text=True)
-                    time.sleep(0.7)
-                    done = subprocess.run(curl(call["during"]), capture_output=True, text=True)
-                    said, status = stream.communicate()[0].strip(), 200
-                else:
-                    done = subprocess.run([*curl(call), "-w", "\n%{http_code}"], capture_output=True, text=True)
-                    said, _, code = done.stdout.rpartition("\n")
-                    status = int(code or 0)
-                said = clean(said)
-                call["show"] = f"{call.get('method', 'GET')} {call['path']}"
-                fault = wrong(call, said) or ("" if status == call.get("status", 200) else f"expected status {call.get('status', 200)}")
-                note(call, said, status, fault)
-                seen[-1] |= {key: call[key] for key in ("body", "token", "during") if key in call}
-                if found := call.get("keep") and re.search(call["keep"]["find"], said):
-                    kept[call["keep"]["name"]] = found[1]
-            text = clean((HERE / "server.log").read_text())
-            if name := plan.get("ready"):
-                lines = "\n".join(line for line in text.splitlines() if READY.match(line))
-                note({"name": name, "show": "vector2 dev"}, lines, 0, "")
-            if fault := wrong(plan.get("log", {}), text):
-                bad.append(f"the output of the server: {fault}\n{text[-2500:]}")
-            if bad:
-                bad.append(f"the output of the server:\n{text[-3000:]}")
-        finally:
-            server.terminate()
-            try:
-                server.wait(10)
-            except subprocess.TimeoutExpired:
-                server.kill()
+    # Calls that stand one after the other with the same `app` go to one server of that folder.
+    for app, group in itertools.groupby(plan.get("call", []), lambda one: one.get("app", "app")):
+        if not serve(app, list(group), plan, note, seen, bad):
+            return 1
 
     if beside:
         beside.kill()

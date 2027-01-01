@@ -130,8 +130,8 @@ Every error of the engine has the same form: an object `error` with a `code` and
 
 When you save a `.py` or `.toml` file, `dev` loads the app again. If the new code has a mistake, the old
 version keeps running and the terminal shows what is wrong. There is one exception: when the new version
-passes the load and then fails while it starts, for example because a database cannot be opened, nothing
-serves until your next change.
+passes the load and then fails while it starts, for example because code that runs at the start raises an
+error, nothing serves until your next change.
 
 Stop the server with Ctrl+C.
 

@@ -3,6 +3,7 @@ import { EditorViewModel } from "../src/features/editor/viewmodel/editor";
 import { guide } from "../src/features/guides/viewmodel/guide";
 import { activeSection } from "../src/features/guides/viewmodel/reading";
 import { chart, ChartViewModel } from "../src/features/performance/viewmodel/chart";
+import { early } from "../src/features/preferences/model/preferences";
 import { PreferencesViewModel } from "../src/features/preferences/viewmodel/preferences";
 import { filterSymbols } from "../src/features/reference/viewmodel/filter";
 import { SearchViewModel } from "../src/features/search/viewmodel/search";
@@ -86,4 +87,11 @@ test("symbols, preferences and the editor", () => {
   editor.took("rust");
   expect(editor.fileName).toBe("example.txt");
   expect([editor.mustAsk("", "a"), editor.mustAsk("a", "a"), editor.mustAsk("b", "a")]).toEqual([false, false, true]);
+});
+
+// The class must be on the page before the first paint: set later, the chapter jumps to the side.
+test("a folded contents of the book is folded before the page is drawn", () => {
+  const html = { className: "" };
+  new Function("document", "localStorage", early)({ documentElement: html }, { folded: "1", large: "0" });
+  expect(html.className).toBe("folded");
 });

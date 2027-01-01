@@ -9,7 +9,8 @@ export function save(name: Preference, on: boolean) {
     // Storage can be off. The choice then lasts for this page.
   }
 }
-/** Runs in the head of each page, before anything is drawn: no flash of the other theme. */
-export const early = `try{document.documentElement.className=[${names
+/** Runs in the head of each page, before anything is drawn: no flash of the other theme, and the contents of the book
+ *  that were put away do not show for a moment. */
+export const early = `try{document.documentElement.className=[${[...names, "folded"]
   .map((name) => `'${name}'`)
   .join(",")}].filter(x=>localStorage[x]==='1').join(' ')}catch{}`;

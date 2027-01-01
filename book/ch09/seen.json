@@ -1,0 +1,144 @@
+[
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 0,
+  "out": "POST    /notes -> Notes.add\nGET     /notes -> Notes.everything\nGET     /notes/mine -> Notes.mine\nGET     /notes/{id} -> Notes.one\napp.py:34: warning: Notes.everything can reach Note (NoteRepo.all reads the table notes), which has a rule of only, without allow= notes:mine: every row of the tenant is seen there. Name the permission in allow= if the rule should count\nok, 1 warning(s)",
+  "name": "check"
+ },
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 1,
+  "out": "error: OwnNotes is a rule for \"notes:mine\", but it is not in Access(rules=...). Add it there.\n   access.py:22\n   |\n22 | class OwnNotes:\n   |       ^^^^^^^^",
+  "name": "unlisted"
+ },
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 1,
+  "out": "error: Notes.mine does not say who may call it. Set allow=..., such as OrderCan.READ, allow=SIGNED_IN for everybody with a token, or public=True\n   app.py:30\n   |\n30 |     async def mine(self) -> list[NoteOut]:\n   |               ^^^^\n1 problem(s)",
+  "name": "open"
+ },
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 1,
+  "out": "POST    /notes -> Notes.add\nGET     /notes -> Notes.everything\nGET     /notes/mine -> Notes.mine\nGET     /notes/{id} -> Notes.one\nerror: Note needs a tenant column tenant_id: str\n  model.py:4\n  |\n4 | class Note(Model, tenant=True):\n  |       ^^^^\nerror: Note needs a tenant column tenant_id: str\n  model.py:4\n  |\n4 | class Note(Model, tenant=True):\n  |       ^^^^\nerror: Note needs a tenant column tenant_id: str\n  model.py:4\n  |\n4 | class Note(Model, tenant=True):\n  |       ^^^^\n3 problem(s)",
+  "name": "tenant"
+ },
+ {
+  "say": "",
+  "run": "POST /notes",
+  "status": 200,
+  "out": "{\"id\":1,\"owner\":\"ann\",\"text\":\"ann: call the bank\"}",
+  "name": "add-ann",
+  "body": "{\"text\":\"ann: call the bank\"}",
+  "token": "ann-token"
+ },
+ {
+  "say": "",
+  "run": "POST /notes",
+  "status": 200,
+  "out": "{\"id\":2,\"owner\":\"bob\",\"text\":\"bob: buy paper\"}",
+  "name": "add-bob",
+  "body": "{\"text\":\"bob: buy paper\"}",
+  "token": "bob-token"
+ },
+ {
+  "say": "",
+  "run": "GET /notes/mine",
+  "status": 200,
+  "out": "[{\"id\":1,\"owner\":\"ann\",\"text\":\"ann: call the bank\"}]",
+  "name": "ann-mine",
+  "token": "ann-token"
+ },
+ {
+  "say": "",
+  "run": "GET /notes/2",
+  "status": 404,
+  "out": "{\"error\":{\"code\":\"E_NOT_FOUND\",\"message\":\"Note not found\"}}",
+  "name": "ann-one-bob",
+  "token": "ann-token"
+ },
+ {
+  "say": "",
+  "run": "GET /notes",
+  "status": 403,
+  "out": "{\"error\":{\"code\":\"E_FORBIDDEN\",\"message\":\"request the permission required for this operation\"}}",
+  "name": "ann-all",
+  "token": "ann-token"
+ },
+ {
+  "say": "",
+  "run": "GET /notes",
+  "status": 200,
+  "out": "[{\"id\":1,\"owner\":\"ann\",\"text\":\"ann: call the bank\"},{\"id\":2,\"owner\":\"bob\",\"text\":\"bob: buy paper\"}]",
+  "name": "lea-all",
+  "token": "lea-token"
+ },
+ {
+  "say": "",
+  "run": "GET /notes",
+  "status": 200,
+  "out": "[]",
+  "name": "eve-all",
+  "token": "eve-token"
+ },
+ {
+  "say": "",
+  "run": "GET /notes",
+  "status": 401,
+  "out": "{\"error\":{\"code\":\"E_UNAUTHORIZED\",\"message\":\"send one valid bearer token\"}}",
+  "name": "nobody"
+ },
+ {
+  "say": "",
+  "run": "POST /notes",
+  "status": 200,
+  "out": "{\"id\":1,\"owner\":\"ann\",\"text\":\"I never wrote this\"}",
+  "name": "forged",
+  "body": "{\"owner\":\"ann\",\"text\":\"I never wrote this\"}",
+  "token": "bob-token"
+ },
+ {
+  "say": "",
+  "run": "GET /notes",
+  "status": 200,
+  "out": "[{\"id\":1,\"owner\":\"ann\",\"text\":\"I never wrote this\"}]",
+  "name": "forged-list",
+  "token": "bob-token"
+ },
+ {
+  "say": "",
+  "run": "POST /auth/sign-up",
+  "status": 200,
+  "out": "{\"expires_in\":900,\"access_token\":\"eyJhbGciOiJFUzI1NiIsInR5cCI6ImF0K2p3dCIsImtpZCI6ImU4MzM0N2M3MDYxOTZhNTEifQ.eyJpc3MiOiJ2ZWN0b3IyLWxvZ2luIiwiYXVkIjoidmVjdG9yMiIsInN1YiI6ImMxODAyODQxZWI3OWU5NGY5NmE0Y2RiY2QzZDcxOWFjIiwidGVuYW50IjoiaG9tZSIsImVwb2NoIjowLCJzaWQiOiI3NGM2ZjgwNmQwNjNkYjY4MDU2MjhiZGY4Yzk0YTQzMCIsImlhdCI6MTc5ODgwNzg1MywiZXhwIjoxNzk4ODA4NzUzLCJhdXRoX3RpbWUiOjE3OTg4MDc4NTMsInBlcm1pc3Npb25zIjpbImRpYXJ5OnJlYWQiXX0.zKT--XtQ6tQg_ZOFK6Xhbya5hylq8-VCBBxJFJY6KixJb7IFyh_7gAxqdioQuvx5GDziu6vZKNCfsgpTr9z1Vg\",\"refresh_token\":\"bf19743064e13e54159177e72e3dd8bd.UmcIs0l2ffJ-A9Fpim9NBCFikpDvZTapb41MbQH47SE\"}",
+  "name": "sign-up",
+  "body": "{\"username\":\"ann\",\"password\":\"correct horse battery\"}"
+ },
+ {
+  "say": "",
+  "run": "GET /diary/whoami",
+  "status": 200,
+  "out": "[\"home\",\"c1802841eb79e94f96a4cdbcd3d719ac\"]",
+  "name": "me",
+  "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6ImF0K2p3dCIsImtpZCI6ImU4MzM0N2M3MDYxOTZhNTEifQ.eyJpc3MiOiJ2ZWN0b3IyLWxvZ2luIiwiYXVkIjoidmVjdG9yMiIsInN1YiI6ImMxODAyODQxZWI3OWU5NGY5NmE0Y2RiY2QzZDcxOWFjIiwidGVuYW50IjoiaG9tZSIsImVwb2NoIjowLCJzaWQiOiI3NGM2ZjgwNmQwNjNkYjY4MDU2MjhiZGY4Yzk0YTQzMCIsImlhdCI6MTc5ODgwNzg1MywiZXhwIjoxNzk4ODA4NzUzLCJhdXRoX3RpbWUiOjE3OTg4MDc4NTMsInBlcm1pc3Npb25zIjpbImRpYXJ5OnJlYWQiXX0.zKT--XtQ6tQg_ZOFK6Xhbya5hylq8-VCBBxJFJY6KixJb7IFyh_7gAxqdioQuvx5GDziu6vZKNCfsgpTr9z1Vg"
+ },
+ {
+  "say": "",
+  "run": "POST /auth/login",
+  "status": 403,
+  "out": "{\"error\":{\"code\":\"E_FORBIDDEN\",\"message\":\"The username or password is wrong, or the account is locked. Try again later.\"}}",
+  "name": "wrong-password",
+  "body": "{\"username\":\"ann\",\"password\":\"wrong horse battery\"}"
+ },
+ {
+  "say": "",
+  "run": "POST /auth/login",
+  "status": 200,
+  "out": "{\"expires_in\":900,\"access_token\":\"eyJhbGciOiJFUzI1NiIsInR5cCI6ImF0K2p3dCIsImtpZCI6ImU4MzM0N2M3MDYxOTZhNTEifQ.eyJpc3MiOiJ2ZWN0b3IyLWxvZ2luIiwiYXVkIjoidmVjdG9yMiIsInN1YiI6ImMxODAyODQxZWI3OWU5NGY5NmE0Y2RiY2QzZDcxOWFjIiwidGVuYW50IjoiaG9tZSIsImVwb2NoIjowLCJzaWQiOiJlNTM3ZmU4ZjQ3ZjJmNzFlNTVmZjlhNTc5MjQ5MGM5MCIsImlhdCI6MTc5ODgwNzg1MywiZXhwIjoxNzk4ODA4NzUzLCJhdXRoX3RpbWUiOjE3OTg4MDc4NTMsInBlcm1pc3Npb25zIjpbImRpYXJ5OnJlYWQiXX0.jyuENtgau4OBVwYkgB72FyraqoPp54Q5blvm_l9lLRfWgwyNXZ67Ds7jhz0_NSbIn48rIsuPga-5BtwkbmupCQ\",\"refresh_token\":\"6ca844d57a7a7adfc2f30df95714f3b5.oq713B2g_PkM5SN5TAF8zHV0ajrTkp3Bpe9StmzAPRA\"}",
+  "name": "login",
+  "body": "{\"username\":\"ann\",\"password\":\"correct horse battery\"}"
+ }
+]

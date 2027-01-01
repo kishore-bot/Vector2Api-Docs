@@ -1,0 +1,118 @@
+hashes = true
+
+[[before]]
+name = "check"
+run = "vector2 check"
+has = ["ok"]
+
+[[before]]
+name = "unlisted"
+app = "app_unlisted"
+run = "vector2 check"
+code = 1
+has = ["not in Access"]
+
+[[before]]
+name = "open"
+app = "app_open"
+run = "vector2 check"
+code = 1
+
+[[before]]
+name = "tenant"
+app = "app_tenant"
+run = "vector2 check"
+code = 1
+has = ["tenant_id"]
+
+[[call]]
+name = "add-ann"
+method = "POST"
+path = "/notes"
+token = "ann-token"
+body = '{"text":"ann: call the bank"}'
+
+[[call]]
+name = "add-bob"
+method = "POST"
+path = "/notes"
+token = "bob-token"
+body = '{"text":"bob: buy paper"}'
+
+[[call]]
+name = "ann-mine"
+path = "/notes/mine"
+token = "ann-token"
+not = ["bob:"]
+
+[[call]]
+name = "ann-one-bob"
+path = "/notes/2"
+token = "ann-token"
+status = 404
+
+[[call]]
+name = "ann-all"
+path = "/notes"
+token = "ann-token"
+status = 403
+
+[[call]]
+name = "lea-all"
+path = "/notes"
+token = "lea-token"
+has = ["ann:", "bob:"]
+
+[[call]]
+name = "eve-all"
+path = "/notes"
+token = "eve-token"
+has = ["[]"]
+
+[[call]]
+name = "nobody"
+path = "/notes"
+status = 401
+
+[[call]]
+app = "app_trust"
+name = "forged"
+method = "POST"
+path = "/notes"
+token = "bob-token"
+body = '{"owner":"ann","text":"I never wrote this"}'
+
+[[call]]
+app = "app_trust"
+name = "forged-list"
+path = "/notes"
+token = "bob-token"
+
+[[call]]
+app = "app_login"
+name = "sign-up"
+method = "POST"
+path = "/auth/sign-up"
+body = '{"username":"ann","password":"correct horse battery"}'
+keep = { name = "token", find = '"access_token":"([^"]+)"' }
+
+[[call]]
+app = "app_login"
+name = "me"
+path = "/diary/whoami"
+token = "{token}"
+
+[[call]]
+app = "app_login"
+name = "wrong-password"
+method = "POST"
+path = "/auth/login"
+body = '{"username":"ann","password":"wrong horse battery"}'
+status = 403
+
+[[call]]
+app = "app_login"
+name = "login"
+method = "POST"
+path = "/auth/login"
+body = '{"username":"ann","password":"correct horse battery"}'

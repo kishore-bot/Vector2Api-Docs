@@ -1,0 +1,17 @@
+[app]
+name = "diary"
+
+[server]
+http_tcp = true
+
+[modules]
+use = ["db", "sqlite", "login"]
+
+[db]
+kind = "sqlite"
+name = "diary.db"
+
+[login]
+sign_up = true
+tenant = "home"
+permissions = ["diary:read"]

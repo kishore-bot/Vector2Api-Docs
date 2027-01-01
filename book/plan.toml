@@ -66,6 +66,8 @@ introduces = ["VectorError subclasses", "check, lock=True", "once=True, Idempote
 number = "9"
 page = "09-access"
 title = "Who may do what"
+ready = true
+introduces = ["Caller", "tenant=True", "allow=, roles, Access", "rule with only", "module login, sign-up", "SIGNED_IN (named in a message)"]
 
 [[chapter]]
 number = "10"

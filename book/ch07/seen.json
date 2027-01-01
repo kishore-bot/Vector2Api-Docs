@@ -17,7 +17,7 @@
   "say": "",
   "run": "echo '{\"title\":\"Pancakes\",\"minutes\":20}' | vector2 call POST /recipes",
   "status": 0,
-  "out": "201 in 147.6 ms\ncontent-type: application/json\nlocation: /recipes/1\nx-content-type-options: nosniff\nreferrer-policy: no-referrer\nx-frame-options: DENY\n\n{\"id\":1,\"title\":\"Pancakes\",\"minutes\":20,\"ingredients\":[],\"count\":0}",
+  "out": "201 in 149.3 ms\ncontent-type: application/json\nlocation: /recipes/1\nx-content-type-options: nosniff\nreferrer-policy: no-referrer\nx-frame-options: DENY\n\n{\"id\":1,\"title\":\"Pancakes\",\"minutes\":20,\"ingredients\":[],\"count\":0}",
   "name": "first-row"
  },
  {

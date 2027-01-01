@@ -123,8 +123,6 @@ never part of the body. Take it from `caller.user_id`, as the good app does.
 
 {{seen "tenant"}}
 
-The same message appears once for each function that touches the table.
-
 ## Real accounts
 
 Fixed tokens are for development. The module `login` keeps accounts in your database, with passwords that

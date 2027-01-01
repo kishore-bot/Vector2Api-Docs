@@ -30,7 +30,7 @@
   "say": "",
   "run": "POST /help/ask",
   "status": 200,
-  "out": "{\"run\":\"01a2d162-e073-73e5-b399-46f27a752344\",\"agent\":\"Help.ask\",\"state\":\"done\",\"text\":\"The order is on its way.\",\"steps\":[{\"tool\":\"Orders.get\",\"status\":\"done\"}],\"usage\":{\"input\":20,\"output\":10,\"calls\":2},\"waiting\":null}",
+  "out": "{\"run\":\"01a2d174-067d-7221-9494-66e75770a8cf\",\"agent\":\"Help.ask\",\"state\":\"done\",\"text\":\"The order is on its way.\",\"steps\":[{\"tool\":\"Orders.get\",\"status\":\"done\"}],\"usage\":{\"input\":20,\"output\":10,\"calls\":2},\"waiting\":null}",
   "name": "where",
   "body": "{\"question\":\"Where is order 7?\"}",
   "token": "bob-token"
@@ -39,7 +39,7 @@
   "say": "",
   "run": "POST /help/ask",
   "status": 200,
-  "out": "{\"run\":\"01a2d162-e0b7-7459-8a43-15f3c9f54a78\",\"agent\":\"Help.ask\",\"state\":\"done\",\"text\":\"I cannot do that. I was offered: Orders__get.\",\"steps\":[],\"usage\":{\"input\":10,\"output\":5,\"calls\":1},\"waiting\":null}",
+  "out": "{\"run\":\"01a2d174-06d1-706a-8b97-5c7bc5a9caf3\",\"agent\":\"Help.ask\",\"state\":\"done\",\"text\":\"I cannot do that. I was offered: Orders__get.\",\"steps\":[],\"usage\":{\"input\":10,\"output\":5,\"calls\":1},\"waiting\":null}",
   "name": "bob-cancel",
   "body": "{\"question\":\"Cancel order 7\"}",
   "token": "bob-token"

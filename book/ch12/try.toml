@@ -17,6 +17,12 @@ app = "app_undo"
 run = "vector2 check"
 code = 1
 
+[[before]]
+name = "unnamed"
+app = "app_unnamed"
+run = "vector2 check"
+code = 1
+
 [[call]]
 name = "place"
 method = "POST"

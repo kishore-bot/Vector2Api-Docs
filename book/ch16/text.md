@@ -67,7 +67,7 @@ take a path from the request without looking at it.
 
 {{seen "noform"}}
 
-The message says that `Upload` is not supported here; the repair is `Annotated[NewNote, Form()]`.
+The message says what to do: take the body as `Annotated[NewNote, Form()]`.
 
 **A folder that is not declared.** The method names `guides`, but only `manuals` is in `[answers]`:
 

@@ -22,6 +22,13 @@
  },
  {
   "say": "",
+  "run": "vector2 check",
+  "status": 1,
+  "out": "POST    /orders/{order}/labels -> Orders.labels\nPOST    /orders/{order} -> Orders.place\nPOST    /checkout/buy -> Checkout.buy\nGET     /log -> History.all\nerror: Notices.tell is marked @listen, but the app never makes Notices, so it never runs. Ask for Notices in a unit or a service, list it in App(..., provide=[Notices]) or in its Feature, or remove the mark. If a @provider function makes it, write Notices as its return type.\napp.py:13: info: GET /log (History.all) is open to everybody: public=True\n1 problem(s)",
+  "name": "unnamed"
+ },
+ {
+  "say": "",
   "run": "POST /orders/7",
   "status": 200,
   "out": "7",
@@ -32,7 +39,7 @@
   "say": "",
   "run": "POST /orders/7/labels",
   "status": 200,
-  "out": "\"f46ff261-15ab-405d-8606-0a34f32d98bc\"",
+  "out": "\"b967811d-e53c-416b-93d8-2ef54b836cab\"",
   "name": "labels",
   "token": "ann-token"
  },
@@ -40,7 +47,7 @@
   "say": "",
   "run": "POST /checkout/buy?order=8&card=good",
   "status": 200,
-  "out": "\"a4f92ee4-3d70-472a-9fcc-a323189496c5\"",
+  "out": "\"5f982f64-876a-4040-b92e-ff79075c17df\"",
   "name": "buy",
   "token": "ann-token"
  },
@@ -48,7 +55,7 @@
   "say": "",
   "run": "POST /checkout/buy?order=9&card=empty",
   "status": 200,
-  "out": "\"b06c18a4-e911-4edf-98e9-f7d5b1ae5ac0\"",
+  "out": "\"aeb06041-8869-4fd8-8009-f32f2139c5b1\"",
   "name": "buy-bad",
   "token": "ann-token"
  },
@@ -56,14 +63,14 @@
   "say": "",
   "run": "GET /log",
   "status": 200,
-  "out": "[{\"text\":\"packed 7\"},{\"text\":\"told the shop about 7\"},{\"text\":\"reserved stock for 8\"},{\"text\":\"reserved stock for 9\"},{\"text\":\"charged 8\"},{\"text\":\"tick\"},{\"text\":\"released R-9\"},{\"text\":\"batch: 0 done, 1 dead of 1\"},{\"text\":\"tick\"},{\"text\":\"tick\"},{\"text\":\"tick\"},{\"text\":\"tick\"},{\"text\":\"tick\"},{\"text\":\"tick\"},{\"text\":\"tick\"}]",
+  "out": "[{\"text\":\"told the shop about 7\"},{\"text\":\"packed 7\"},{\"text\":\"reserved stock for 8\"},{\"text\":\"reserved stock for 9\"},{\"text\":\"charged 8\"},{\"text\":\"tick\"},{\"text\":\"released R-9\"},{\"text\":\"batch: 0 done, 1 dead of 1\"},{\"text\":\"tick\"},{\"text\":\"tick\"},{\"text\":\"tick\"},{\"text\":\"tick\"},{\"text\":\"tick\"},{\"text\":\"tick\"},{\"text\":\"tick\"}]",
   "name": "log"
  },
  {
   "say": "",
   "run": "vector2 jobs dead",
   "status": 0,
-  "out": "98adc326-4a67-895e-aa10-4e0699d33d1a  Checkout.charge  dead  tries 2 left 0  due 2027-01-01T13:02:54Z  ValueError: the work failed; the traceback is in the log\n587cdea2-49d8-89e9-a7e4-48a3a3d0279f  Orders.label  dead  tries 2 left 0  due 2027-01-01T13:02:54Z  ConnectionError: the work failed; the traceback is in the log",
+  "out": "6677c597-3adc-843d-932f-cf47df68227d  Checkout.charge  dead  tries 2 left 0  due 2027-01-01T13:32:35Z  ValueError: the work failed; the traceback is in the log\n95d07ac0-6463-849a-8444-4faf574f0ca1  Orders.label  dead  tries 2 left 0  due 2027-01-01T13:32:35Z  ConnectionError: the work failed; the traceback is in the log",
   "name": "dead"
  },
  {

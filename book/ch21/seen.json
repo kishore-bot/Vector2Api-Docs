@@ -17,7 +17,7 @@
   "say": "",
   "run": "pytest -q",
   "status": 0,
-  "out": "...                                                                      [100%]\n3 passed in 0.47s",
+  "out": "...                                                                      [100%]\n3 passed in 0.62s",
   "name": "tests"
  },
  {
@@ -99,7 +99,7 @@
   "say": "",
   "run": "POST /helper/ask",
   "status": 200,
-  "out": "{\"run\":\"01a2d167-4932-7474-b620-be631aa982d8\",\"agent\":\"Helper.ask\",\"state\":\"done\",\"text\":\"Found: nothing.\",\"steps\":[{\"tool\":\"Tickets.listed\",\"status\":\"done\"}],\"usage\":{\"input\":20,\"output\":10,\"calls\":2},\"waiting\":null}",
+  "out": "{\"run\":\"01a2d174-2576-75d5-ba03-db916e306210\",\"agent\":\"Helper.ask\",\"state\":\"done\",\"text\":\"Found: nothing.\",\"steps\":[{\"tool\":\"Tickets.listed\",\"status\":\"done\"}],\"usage\":{\"input\":20,\"output\":10,\"calls\":2},\"waiting\":null}",
   "name": "eve-helper",
   "body": "{\"question\":\"List the tickets\"}",
   "token": "eve-token"
@@ -108,7 +108,7 @@
   "say": "",
   "run": "POST /helper/ask",
   "status": 200,
-  "out": "{\"run\":\"01a2d167-4972-72e1-8340-9a1160554c2d\",\"agent\":\"Helper.ask\",\"state\":\"done\",\"text\":\"Found: Printer is broken.\",\"steps\":[{\"tool\":\"Tickets.listed\",\"status\":\"done\"}],\"usage\":{\"input\":20,\"output\":10,\"calls\":2},\"waiting\":null}",
+  "out": "{\"run\":\"01a2d174-25b5-7287-adba-2d90f8c10e29\",\"agent\":\"Helper.ask\",\"state\":\"done\",\"text\":\"Found: Printer is broken.\",\"steps\":[{\"tool\":\"Tickets.listed\",\"status\":\"done\"}],\"usage\":{\"input\":20,\"output\":10,\"calls\":2},\"waiting\":null}",
   "name": "sam-helper",
   "body": "{\"question\":\"List the tickets\"}",
   "token": "sam-token"
@@ -117,7 +117,7 @@
   "say": "",
   "run": "POST /helper/ask",
   "status": 200,
-  "out": "{\"run\":\"01a2d167-49ab-70a2-9f86-a79fe95322a3\",\"agent\":\"Helper.ask\",\"state\":\"done\",\"text\":\"I am not able to do that for you.\",\"steps\":[],\"usage\":{\"input\":10,\"output\":5,\"calls\":1},\"waiting\":null}",
+  "out": "{\"run\":\"01a2d174-25f1-7365-8dd8-a86f8d65603e\",\"agent\":\"Helper.ask\",\"state\":\"done\",\"text\":\"I am not able to do that for you.\",\"steps\":[],\"usage\":{\"input\":10,\"output\":5,\"calls\":1},\"waiting\":null}",
   "name": "ann-helper",
   "body": "{\"question\":\"Close ticket 1\"}",
   "token": "ann-token"

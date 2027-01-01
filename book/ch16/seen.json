@@ -10,7 +10,7 @@
   "say": "",
   "run": "vector2 check",
   "status": 1,
-  "out": "error: NewNote.file: Upload is not supported yet. Use int, float, str, Secret, bool, bytes, date, datetime, time, timedelta, UUID, Decimal, an Enum, a Literal, a dataclass, a list, a tuple or a set of these, one of them with `| None`, or a union of them.\n   app.py:11\n   |\n11 |     file: Annotated[Upload, MaxSize(\"100 KB\")]\n   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1 problem(s)",
+  "out": "error: NewNote.file: a file comes in a form, and this class is read as JSON. Write Annotated[NewNote, Form()] where the handler takes it.\n   app.py:11\n   |\n11 |     file: Annotated[Upload, MaxSize(\"100 KB\")]\n   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1 problem(s)",
   "name": "noform"
  },
  {

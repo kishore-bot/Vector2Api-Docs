@@ -45,7 +45,7 @@
   "say": "",
   "run": "vector2 dev",
   "status": 0,
-  "out": "ready  https://127.0.0.1:8443 in 0.16 s\nWork.wrong (app.py:57) held up all requests for at least 936 ms. Put the slow call into a method with @on(blocking), or @on(cpu) for a calculation, and await it.\nstopped",
+  "out": "ready  https://127.0.0.1:8443 in 0.09 s\nWork.wrong (app.py:57) held up all requests for at least 921 ms. Put the slow call into a method with @on(blocking), or @on(cpu) for a calculation, and await it.\nstopped",
   "name": "server"
  }
 ]

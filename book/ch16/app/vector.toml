@@ -1,0 +1,15 @@
+[app]
+name = "files"
+
+[server]
+http_tcp = true
+
+[modules]
+use = ["local"]
+
+[storage]
+kind = "local"
+max_size = 5242880
+
+[answers]
+folders = { manuals = "manuals" }

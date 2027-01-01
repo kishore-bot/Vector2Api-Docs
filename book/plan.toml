@@ -115,6 +115,8 @@ introduces = ["module http, profiles, Refused", "notify.send", "client.answer", 
 number = "16"
 page = "16-files"
 title = "Files"
+ready = true
+introduces = ["module local, Storage", "Download, File, [answers] folders", "uploads (named)"]
 
 [[chapter]]
 number = "17"

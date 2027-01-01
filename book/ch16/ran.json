@@ -1,0 +1,13 @@
+{
+ "app/app.py": "0d4c1074c35fa4ae7813aecf58c4494d3c8dde661ed1492b6c79f06cdfe33b41",
+ "app/manuals/start.txt": "47f79f04667fdf6d91f0bab59af274db6ab497186ea037d2e60bbcd0ddf572d8",
+ "app/vector.toml": "97725849cea5ac99039ca4a4ec5c19132ff2261bfc9c2ce01cb521df755c9ff3",
+ "app_folder/app.py": "94c6ba3b5faccd988fbd5dd941449c66a0e703cd627ad888e03bacf59cc7dc40",
+ "app_folder/manuals/start.txt": "47f79f04667fdf6d91f0bab59af274db6ab497186ea037d2e60bbcd0ddf572d8",
+ "app_folder/vector.toml": "97725849cea5ac99039ca4a4ec5c19132ff2261bfc9c2ce01cb521df755c9ff3",
+ "app_noform/app.py": "9326262d98dedbf20b5414d48f131f76cda0718014c5759da700838e7b91f9f8",
+ "app_noform/manuals/start.txt": "47f79f04667fdf6d91f0bab59af274db6ab497186ea037d2e60bbcd0ddf572d8",
+ "app_noform/vector.toml": "97725849cea5ac99039ca4a4ec5c19132ff2261bfc9c2ce01cb521df755c9ff3",
+ "seen.json": "d1a8ff2012fe6087794615806d84c4202536dde9ee75d758d52a464b5298c478",
+ "try.toml": "8befc21e9675c8b12b3851fc3d9d20b990118657f335b8d2e8e8d99090945c9f"
+}

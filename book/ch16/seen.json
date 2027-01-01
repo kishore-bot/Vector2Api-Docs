@@ -1,0 +1,118 @@
+[
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 0,
+  "out": "POST    /notes -> Notes.add\nGET     /notes -> Notes.names\nGET     /notes/{name} -> Notes.read\nGET     /docs/export -> Docs.export\nGET     /docs/{name} -> Docs.manual\napp.py:35: info: GET /docs/export (Docs.export) is open to everybody: public=True\napp.py:39: info: GET /docs/{name} (Docs.manual) is open to everybody: public=True\nok",
+  "name": "check"
+ },
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 1,
+  "out": "error: NewNote.file: Upload is not supported yet. Use int, float, str, Secret, bool, bytes, date, datetime, time, timedelta, UUID, Decimal, an Enum, a Literal, a dataclass, a list, a tuple or a set of these, one of them with `| None`, or a union of them.\n   app.py:11\n   |\n11 |     file: Annotated[Upload, MaxSize(\"100 KB\")]\n   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1 problem(s)",
+  "name": "noform"
+ },
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 0,
+  "out": "POST    /notes -> Notes.add\nGET     /notes -> Notes.names\nGET     /notes/{name} -> Notes.read\nGET     /docs/export -> Docs.export\nGET     /docs/{name} -> Docs.manual\napp.py:35: info: GET /docs/export (Docs.export) is open to everybody: public=True\napp.py:39: info: GET /docs/{name} (Docs.manual) is open to everybody: public=True\nok",
+  "name": "folder-check"
+ },
+ {
+  "say": "",
+  "run": "echo 'buy milk' > ../list.txt; head -c 200000 /dev/zero > ../big.txt",
+  "status": 0,
+  "out": "",
+  "name": "make"
+ },
+ {
+  "say": "",
+  "run": "POST /notes",
+  "status": 200,
+  "out": "\"notes/list.txt\"",
+  "name": "add",
+  "token": "ann-token",
+  "form": [
+   "name=list.txt",
+   "file=@list.txt"
+  ]
+ },
+ {
+  "say": "",
+  "run": "POST /notes",
+  "status": 422,
+  "out": "{\"error\":{\"code\":\"E_VALIDATION\",\"message\":\"the request is not valid\",\"fields\":[{\"in\":\"form\",\"field\":\"file\",\"rule\":\"max_bytes\",\"limit\":102400,\"message\":\"must have at most 102400 bytes\"}]}}",
+  "name": "big",
+  "token": "ann-token",
+  "form": [
+   "name=big.txt",
+   "file=@big.txt"
+  ]
+ },
+ {
+  "say": "",
+  "run": "POST /notes",
+  "status": 422,
+  "out": "{\"error\":{\"code\":\"E_VALIDATION\",\"message\":\"the request is not valid\",\"fields\":[{\"in\":\"form\",\"field\":\"name\",\"rule\":\"pattern\",\"message\":\"does not have the expected form\"}]}}",
+  "name": "bad-name",
+  "token": "ann-token",
+  "form": [
+   "name=../x.txt",
+   "file=@list.txt"
+  ]
+ },
+ {
+  "say": "",
+  "run": "GET /notes/list.txt",
+  "status": 200,
+  "out": "content-type: text/plain; charset=utf-8\ncontent-disposition: attachment; filename=\"list.txt\"\nbuy milk",
+  "name": "read",
+  "token": "ann-token"
+ },
+ {
+  "say": "",
+  "run": "GET /notes/list.txt",
+  "status": 404,
+  "out": "{\"error\":{\"code\":\"E_NOT_FOUND\",\"message\":\"nothing is served here\"}}",
+  "name": "eve-read",
+  "token": "eve-token"
+ },
+ {
+  "say": "",
+  "run": "GET /notes",
+  "status": 200,
+  "out": "[]",
+  "name": "eve-list",
+  "token": "eve-token"
+ },
+ {
+  "say": "",
+  "run": "GET /docs/export",
+  "status": 200,
+  "out": "content-type: text/csv; charset=utf-8\ncontent-disposition: attachment; filename=\"people.csv\"\nid,name\n1,ann",
+  "name": "export"
+ },
+ {
+  "say": "",
+  "run": "GET /docs/start.txt",
+  "status": 200,
+  "out": "Read this first.",
+  "name": "manual"
+ },
+ {
+  "say": "",
+  "run": "GET /docs/..%2Fapp.py",
+  "status": 404,
+  "out": "{\"error\":{\"code\":\"E_NOT_FOUND\",\"message\":\"nothing is served here\"}}",
+  "name": "escape"
+ },
+ {
+  "say": "",
+  "run": "GET /docs/start.txt",
+  "status": 500,
+  "out": "{\"error\":{\"code\":\"E_INTERNAL\",\"message\":\"internal error\"}}",
+  "name": "folder"
+ }
+]

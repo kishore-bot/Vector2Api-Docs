@@ -1,0 +1,82 @@
+hashes = true
+
+[[before]]
+name = "check"
+run = "vector2 check"
+has = ["ok"]
+
+[[before]]
+name = "noform"
+app = "app_noform"
+run = "vector2 check"
+code = 1
+
+[[before]]
+name = "folder-check"
+app = "app_folder"
+run = "vector2 check"
+has = ["ok"]
+
+[[before]]
+name = "make"
+run = "echo 'buy milk' > ../list.txt; head -c 200000 /dev/zero > ../big.txt"
+
+[[call]]
+name = "add"
+method = "POST"
+path = "/notes"
+token = "ann-token"
+form = ["name=list.txt", "file=@list.txt"]
+
+[[call]]
+name = "big"
+method = "POST"
+path = "/notes"
+token = "ann-token"
+form = ["name=big.txt", "file=@big.txt"]
+status = 422
+
+[[call]]
+name = "bad-name"
+method = "POST"
+path = "/notes"
+token = "ann-token"
+form = ["name=../x.txt", "file=@list.txt"]
+status = 422
+
+[[call]]
+name = "read"
+path = "/notes/list.txt"
+token = "ann-token"
+answers = ["content-type", "content-disposition"]
+
+[[call]]
+name = "eve-read"
+path = "/notes/list.txt"
+token = "eve-token"
+status = 404
+
+[[call]]
+name = "eve-list"
+path = "/notes"
+token = "eve-token"
+
+[[call]]
+name = "export"
+path = "/docs/export"
+answers = ["content-type", "content-disposition"]
+
+[[call]]
+name = "manual"
+path = "/docs/start.txt"
+
+[[call]]
+name = "escape"
+path = "/docs/..%2Fapp.py"
+status = 404
+
+[[call]]
+app = "app_folder"
+name = "folder"
+path = "/docs/start.txt"
+status = 500

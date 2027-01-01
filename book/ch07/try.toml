@@ -1,0 +1,95 @@
+hashes = true
+
+[[before]]
+name = "check"
+run = "vector2 check"
+has = ["ok"]
+
+# The same database, first with the old class and then with the new one.
+[[before]]
+name = "migrate"
+show = "vector2 migrate"
+run = '''rm -rf /tmp/vecto-book-ch07 && cp -r . /tmp/vecto-book-ch07 && cd /tmp/vecto-book-ch07 && vector2 migrate'''
+has = ["Applied"]
+
+[[before]]
+name = "first-row"
+show = """echo '{"title":"Pancakes","minutes":20}' | vector2 call POST /recipes"""
+run = """cd /tmp/vecto-book-ch07 && echo '{"title":"Pancakes","minutes":20}' | vector2 call POST /recipes"""
+has = ["201"]
+
+[[before]]
+name = "migrate-new-field"
+show = "vector2 migrate"
+run = "cp ../app_migrate/model.py ../app_migrate/repo.py /tmp/vecto-book-ch07/ && cd /tmp/vecto-book-ch07 && vector2 migrate"
+any_code = true
+
+[[before]]
+name = "migrate-default"
+show = """
+rm migrations/0002_models.json
+vector2 migrate"""
+run = "cd /tmp/vecto-book-ch07 && rm migrations/0002_models.json && sed -i 's/    servings: int$/    servings: int = 2/' model.py && vector2 migrate"
+has = ["add column"]
+
+[[call]]
+name = "add"
+method = "POST"
+path = "/recipes"
+body = '{"title":"Pancakes","minutes":20,"ingredients":[{"name":"flour","grams":200},{"name":"milk","grams":300},{"name":"egg","grams":60}]}'
+answers = ["location"]
+status = 201
+
+[[call]]
+name = "clash"
+method = "POST"
+path = "/recipes"
+body = '{"title":"Toast","minutes":5,"ingredients":[{"name":"bread","grams":80},{"name":"bread","grams":20}]}'
+status = 409
+
+[[call]]
+name = "after-clash"
+path = "/recipes?size=10"
+not = ["Toast"]
+
+[[call]]
+name = "add2"
+method = "POST"
+path = "/recipes"
+body = '{"title":"Porridge","minutes":10}'
+status = 201
+
+[[call]]
+name = "add3"
+method = "POST"
+path = "/recipes"
+body = '{"title":"Pancake stack","minutes":25}'
+status = 201
+
+[[call]]
+name = "page1"
+path = "/recipes?size=2"
+keep = { name = "next", find = '"next":"([^"]+)"' }
+
+[[call]]
+name = "page2"
+path = "/recipes?size=2&after={next}"
+
+[[call]]
+name = "search"
+path = "/recipes?text=pancake&size=10"
+
+[[call]]
+name = "one"
+path = "/recipes/1"
+
+[[call]]
+name = "delete"
+method = "DELETE"
+path = "/recipes/1"
+status = 204
+
+[[call]]
+name = "gone"
+path = "/recipes/1"
+status = 404

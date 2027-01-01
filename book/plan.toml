@@ -52,6 +52,8 @@ introduces = ["@provider, @service", "gives=, flavor=", "scope=request, Inject[]
 number = "7"
 page = "07-data"
 title = "Data"
+ready = true
+introduces = ["Ref, Index, unique", "optional, page, cursor", "load, Children, Count", "one transaction per command", "migrations and vector2 migrate", "vector2 call", "[db.NAME]"]
 
 [[chapter]]
 number = "8"

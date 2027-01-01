@@ -1,0 +1,118 @@
+[
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 0,
+  "out": "POST    /recipes -> Recipes.add\nDELETE  /recipes/{id} -> Recipes.delete\nGET     /recipes -> Recipes.listed\nGET     /recipes/{id} -> Recipes.one\napp.py:31: info: DELETE /recipes/{id} (Recipes.delete) is open to everybody: public=True\napp.py:25: info: GET /recipes (Recipes.listed) is open to everybody: public=True\napp.py:21: info: GET /recipes/{id} (Recipes.one) is open to everybody: public=True\napp.py:14: info: POST /recipes (Recipes.add) is open to everybody: public=True\nok",
+  "name": "check"
+ },
+ {
+  "say": "",
+  "run": "vector2 migrate",
+  "status": 0,
+  "out": "[db]\ndev: 0 applied, 0 pending\nGenerated 0001_models\n[safe] create table\n  CREATE TABLE \"ingredients\" (\"grams\" INTEGER NOT NULL, \"id\" INTEGER PRIMARY KEY AUTOINCREMENT, \"name\" TEXT NOT NULL, \"recipe_id\" INTEGER NOT NULL, CONSTRAINT \"ingredients_recipe_id_fkey\" FOREIGN KEY (\"recipe_id\") REFERENCES \"recipes\" (\"id\") ON DELETE CASCADE, CONSTRAINT \"ingredients_recipe_id_name_key\" UNIQUE (\"recipe_id\", \"name\"))\n[safe] build index\n  CREATE INDEX \"ingredients_recipe_id_idx\" ON \"ingredients\" (\"recipe_id\")\n[safe] create table\n  CREATE TABLE \"recipes\" (\"id\" INTEGER PRIMARY KEY AUTOINCREMENT, \"minutes\" INTEGER NOT NULL, \"title\" TEXT NOT NULL)\nApplied 1 migration(s)",
+  "name": "migrate"
+ },
+ {
+  "say": "",
+  "run": "echo '{\"title\":\"Pancakes\",\"minutes\":20}' | vector2 call POST /recipes",
+  "status": 0,
+  "out": "201 in 147.6 ms\ncontent-type: application/json\nlocation: /recipes/1\nx-content-type-options: nosniff\nreferrer-policy: no-referrer\nx-frame-options: DENY\n\n{\"id\":1,\"title\":\"Pancakes\",\"minutes\":20,\"ingredients\":[],\"count\":0}",
+  "name": "first-row"
+ },
+ {
+  "say": "",
+  "run": "vector2 migrate",
+  "status": 1,
+  "out": "[db]\ndev: 1 applied, 0 pending\nGenerated 0002_models\n[review] make the table new, ALTER cannot do this change\n  CREATE TABLE \"_v2_new_recipes\" (\"id\" INTEGER PRIMARY KEY AUTOINCREMENT, \"minutes\" INTEGER NOT NULL, \"servings\" INTEGER NOT NULL, \"title\" TEXT NOT NULL)\n[review] copies every row into the new table while writes wait, fails when servings has no value in a row\n  INSERT INTO \"_v2_new_recipes\" (\"id\", \"minutes\", \"title\") SELECT \"id\", \"minutes\", \"title\" FROM \"recipes\"\n  the old version of the app breaks. Two releases: 1) release with recipes.servings nullable, let the app fill it and fill the old rows; 2) make it required\n[review] keep the last number that was given out\n  UPDATE sqlite_sequence SET seq = max(seq, (SELECT seq FROM sqlite_sequence WHERE name = 'recipes')) WHERE name = '_v2_new_recipes' AND EXISTS (SELECT 1 FROM sqlite_sequence WHERE name = 'recipes')\n[review] keep the last number that was given out\n  INSERT INTO sqlite_sequence (name, seq) SELECT '_v2_new_recipes', seq FROM sqlite_sequence WHERE name = 'recipes' AND NOT EXISTS (SELECT 1 FROM sqlite_sequence WHERE name = '_v2_new_recipes')\n[review] remove the old table, its rows are copied\n  DROP TABLE \"recipes\"\n[review] give the new table its name\n  ALTER TABLE \"_v2_new_recipes\" RENAME TO \"recipes\"\n0002_models:\n[review] make the table new, ALTER cannot do this change\n  CREATE TABLE \"_v2_new_recipes\" (\"id\" INTEGER PRIMARY KEY AUTOINCREMENT, \"minutes\" INTEGER NOT NULL, \"servings\" INTEGER NOT NULL, \"title\" TEXT NOT NULL)\n[review] copies every row into the new table while writes wait, fails when servings has no value in a row\n  INSERT INTO \"_v2_new_recipes\" (\"id\", \"minutes\", \"title\") SELECT \"id\", \"minutes\", \"title\" FROM \"recipes\"\n  the old version of the app breaks. Two releases: 1) release with recipes.servings nullable, let the app fill it and fill the old rows; 2) make it required\n[review] keep the last number that was given out\n  UPDATE sqlite_sequence SET seq = max(seq, (SELECT seq FROM sqlite_sequence WHERE name = 'recipes')) WHERE name = '_v2_new_recipes' AND EXISTS (SELECT 1 FROM sqlite_sequence WHERE name = 'recipes')\n[review] keep the last number that was given out\n  INSERT INTO sqlite_sequence (name, seq) SELECT '_v2_new_recipes', seq FROM sqlite_sequence WHERE name = 'recipes' AND NOT EXISTS (SELECT 1 FROM sqlite_sequence WHERE name = '_v2_new_recipes')\n[review] remove the old table, its rows are copied\n  DROP TABLE \"recipes\"\n[review] give the new table its name\n  ALTER TABLE \"_v2_new_recipes\" RENAME TO \"recipes\"\nNot applied: these steps need a yes. Nothing was changed in the database. To apply exactly this plan:\n  vector2 migrate --approve 784947255c33f27b54d5e1d8cfd997852ae2df1b4fb937c1db30f3d33a08104e --database db --flavor dev\nIf a column or table was only renamed, delete the new file in migrations/ and run it again with --rename old=new",
+  "name": "migrate-new-field"
+ },
+ {
+  "say": "",
+  "run": "rm migrations/0002_models.json\nvector2 migrate",
+  "status": 0,
+  "out": "[db]\ndev: 1 applied, 0 pending\nGenerated 0002_models\n[safe] add column\n  ALTER TABLE \"recipes\" ADD COLUMN \"servings\" INTEGER NOT NULL DEFAULT 2\nApplied 1 migration(s)",
+  "name": "migrate-default"
+ },
+ {
+  "say": "",
+  "run": "POST /recipes",
+  "status": 201,
+  "out": "location: /recipes/1\n{\"id\":1,\"title\":\"Pancakes\",\"minutes\":20,\"ingredients\":[\"flour\",\"milk\",\"egg\"],\"count\":3}",
+  "name": "add",
+  "body": "{\"title\":\"Pancakes\",\"minutes\":20,\"ingredients\":[{\"name\":\"flour\",\"grams\":200},{\"name\":\"milk\",\"grams\":300},{\"name\":\"egg\",\"grams\":60}]}"
+ },
+ {
+  "say": "",
+  "run": "POST /recipes",
+  "status": 409,
+  "out": "{\"error\":{\"code\":\"E_CONFLICT\",\"message\":\"recipe_id, name is taken\"}}",
+  "name": "clash",
+  "body": "{\"title\":\"Toast\",\"minutes\":5,\"ingredients\":[{\"name\":\"bread\",\"grams\":80},{\"name\":\"bread\",\"grams\":20}]}"
+ },
+ {
+  "say": "",
+  "run": "GET /recipes?size=10",
+  "status": 200,
+  "out": "{\"recipes\":[{\"id\":1,\"title\":\"Pancakes\",\"minutes\":20}],\"next\":null}",
+  "name": "after-clash"
+ },
+ {
+  "say": "",
+  "run": "POST /recipes",
+  "status": 201,
+  "out": "{\"id\":2,\"title\":\"Porridge\",\"minutes\":10,\"ingredients\":[],\"count\":0}",
+  "name": "add2",
+  "body": "{\"title\":\"Porridge\",\"minutes\":10}"
+ },
+ {
+  "say": "",
+  "run": "POST /recipes",
+  "status": 201,
+  "out": "{\"id\":3,\"title\":\"Pancake stack\",\"minutes\":25,\"ingredients\":[],\"count\":0}",
+  "name": "add3",
+  "body": "{\"title\":\"Pancake stack\",\"minutes\":25}"
+ },
+ {
+  "say": "",
+  "run": "GET /recipes?size=2",
+  "status": 200,
+  "out": "{\"recipes\":[{\"id\":1,\"title\":\"Pancakes\",\"minutes\":20},{\"id\":2,\"title\":\"Porridge\",\"minutes\":10}],\"next\":\"WzJd\"}",
+  "name": "page1"
+ },
+ {
+  "say": "",
+  "run": "GET /recipes?size=2&after=WzJd",
+  "status": 200,
+  "out": "{\"recipes\":[{\"id\":3,\"title\":\"Pancake stack\",\"minutes\":25}],\"next\":null}",
+  "name": "page2"
+ },
+ {
+  "say": "",
+  "run": "GET /recipes?text=pancake&size=10",
+  "status": 200,
+  "out": "{\"recipes\":[{\"id\":1,\"title\":\"Pancakes\",\"minutes\":20},{\"id\":3,\"title\":\"Pancake stack\",\"minutes\":25}],\"next\":null}",
+  "name": "search"
+ },
+ {
+  "say": "",
+  "run": "GET /recipes/1",
+  "status": 200,
+  "out": "{\"id\":1,\"title\":\"Pancakes\",\"minutes\":20,\"ingredients\":[\"flour\",\"milk\",\"egg\"],\"count\":3}",
+  "name": "one"
+ },
+ {
+  "say": "",
+  "run": "DELETE /recipes/1",
+  "status": 204,
+  "out": "",
+  "name": "delete"
+ },
+ {
+  "say": "",
+  "run": "GET /recipes/1",
+  "status": 404,
+  "out": "{\"error\":{\"code\":\"E_NOT_FOUND\",\"message\":\"Recipe not found\"}}",
+  "name": "gone"
+ }
+]

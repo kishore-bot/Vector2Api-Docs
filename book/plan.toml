@@ -101,6 +101,8 @@ introduces = ["together, scope", "@on(blocking), @on(cpu), [pools]", "overload 5
 number = "14"
 page = "14-live"
 title = "Live"
+ready = true
+introduces = ["@stream", "Send and Flow, @event(keep=)", "@state", "@session, Session", "max_live"]
 
 [[chapter]]
 number = "15"

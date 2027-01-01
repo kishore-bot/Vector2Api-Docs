@@ -1,0 +1,45 @@
+hashes = true
+
+[[before]]
+name = "check"
+run = "vector2 check"
+has = ["ok"]
+
+[[before]]
+name = "sync"
+app = "app_sync"
+run = "vector2 check"
+code = 1
+
+[[call]]
+name = "countdown"
+path = "/countdown/run?start=3"
+
+[[call]]
+name = "live"
+path = "/board/live"
+token = "ann-token"
+seconds = 3
+has = ["lamp"]
+not = ["socks"]
+during = { path = "/shop/sell?item=lamp", method = "POST", token = "ann-token" }
+
+[[call]]
+name = "eve"
+path = "/board/live"
+token = "eve-token"
+seconds = 2
+not = ["socks"]
+during = { path = "/shop/sell?item=socks", method = "POST", token = "ann-token" }
+
+[[call]]
+name = "totals"
+path = "/board/totals"
+token = "ann-token"
+seconds = 3
+has = ['"sold":3']
+during = { path = "/shop/sell?item=mug", method = "POST", token = "ann-token" }
+
+[[call]]
+name = "chat"
+run = "python chat.py"

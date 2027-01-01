@@ -1,0 +1,69 @@
+[
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 0,
+  "out": "GET     /countdown/run -> Countdown.run\nPOST    /shop/sell -> Shop.sell\nGET     /board/live -> Board.live\nGET     /board/totals -> Board.totals\nGET     /chat/room -> Chat.room\napp.py:73: info: GET /chat/room (Chat.room) is open to everybody: public=True\napp.py:36: info: GET /countdown/run (Countdown.run) is open to everybody: public=True\nok",
+  "name": "check"
+ },
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 1,
+  "out": "error: Countdown.run: a handler cannot yield. Use @stream and async def.\n  app.py:7\n  |\n7 |     def run(self, start: int = 3):\n  |         ^^^\n1 problem(s)",
+  "name": "sync"
+ },
+ {
+  "say": "",
+  "run": "GET /countdown/run?start=3",
+  "status": 200,
+  "out": "3\n2\n1",
+  "name": "countdown"
+ },
+ {
+  "say": "",
+  "run": "GET /board/live",
+  "status": 200,
+  "out": "{\"item\":\"lamp\"}",
+  "name": "live",
+  "token": "ann-token",
+  "during": {
+   "path": "/shop/sell?item=lamp",
+   "method": "POST",
+   "token": "ann-token"
+  }
+ },
+ {
+  "say": "",
+  "run": "GET /board/live",
+  "status": 200,
+  "out": "",
+  "name": "eve",
+  "token": "eve-token",
+  "during": {
+   "path": "/shop/sell?item=socks",
+   "method": "POST",
+   "token": "ann-token"
+  }
+ },
+ {
+  "say": "",
+  "run": "GET /board/totals",
+  "status": 200,
+  "out": "{\"sold\":2}\n{\"sold\":3}",
+  "name": "totals",
+  "token": "ann-token",
+  "during": {
+   "path": "/shop/sell?item=mug",
+   "method": "POST",
+   "token": "ann-token"
+  }
+ },
+ {
+  "say": "",
+  "run": "python chat.py",
+  "status": 0,
+  "out": "{\"room\":\"blue\",\"text\":\"hello\"}\n{\"room\":\"blue\",\"text\":\"bye\"}\nclosed with 1007: txt: is not a known field",
+  "name": "chat"
+ }
+]

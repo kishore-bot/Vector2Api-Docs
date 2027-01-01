@@ -1,0 +1,130 @@
+[
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 0,
+  "out": "POST    /signups -> Signups.add\nPOST    /signups/open -> Signups.open\nPOST    /signups/photo -> Signups.photo\nGET     /signups/size -> Signups.size\napp.py:75: info: GET /signups/size (Signups.size) is open to everybody: public=True\napp.py:62: info: POST /signups (Signups.add) is open to everybody: public=True\napp.py:66: info: POST /signups/open (Signups.open) is open to everybody: public=True\napp.py:70: info: POST /signups/photo (Signups.photo) is open to everybody: public=True\nok",
+  "name": "check"
+ },
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 1,
+  "out": "error: NewSignup.age: MinLen does not apply to int\n  app.py:9\n  |\n9 |     age: Annotated[int, MinLen(2)]\n  |          ^^^^^^^^^^^^^^^^^^^^^^^^^\n1 problem(s)",
+  "name": "rule"
+ },
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 1,
+  "out": "error: Signups.add(new): dict is not supported yet. Use int, float, str, Secret, bool, bytes, date, datetime, time, timedelta, UUID, Decimal, an Enum, a Literal, a dataclass, a list, a tuple or a set of these, one of them with `| None`, or a union of them.\n  app.py:7\n  |\n7 |     async def add(self, new: dict) -> str:\n  |                              ^^^^\n1 problem(s)",
+  "name": "dict"
+ },
+ {
+  "say": "",
+  "run": "printf '\\211PNG\\r\\n\\032\\n' > ../cat.png",
+  "status": 0,
+  "out": "",
+  "name": "png"
+ },
+ {
+  "say": "",
+  "run": "echo hello > ../note.txt",
+  "status": 0,
+  "out": "",
+  "name": "text"
+ },
+ {
+  "say": "",
+  "run": "POST /signups",
+  "status": 200,
+  "out": "{\"email\":\"ann@example.com\",\"day\":\"2027-03-14\",\"meal\":\"veg\",\"people\":2}",
+  "name": "good",
+  "body": "{\"email\":\"ann@example.com\",\"day\":\"2027-03-14\",\"meal\":\"veg\",\"guests\":[{\"name\":\"Ben\",\"age\":30}]}"
+ },
+ {
+  "say": "",
+  "run": "POST /signups",
+  "status": 422,
+  "out": "{\"error\":{\"code\":\"E_VALIDATION\",\"message\":\"the request is not valid\",\"fields\":[{\"in\":\"body\",\"field\":\"email\",\"rule\":\"email\",\"message\":\"must be an e-mail address\"},{\"in\":\"body\",\"field\":\"day\",\"rule\":\"date\",\"message\":\"must be a date like 2026-12-20\"},{\"in\":\"body\",\"field\":\"meal\",\"rule\":\"one_of\",\"message\":\"must be one of: meat, veg\"},{\"in\":\"body\",\"field\":\"guests[0].name\",\"rule\":\"min_length\",\"limit\":1,\"message\":\"must have at least 1 character\"},{\"in\":\"body\",\"field\":\"guests[0].age\",\"rule\":\"min\",\"limit\":16,\"message\":\"must be at least 16\"},{\"in\":\"body\",\"field\":\"table\",\"rule\":\"unknown\",\"message\":\"is not a known field\"}]}}",
+  "name": "many",
+  "body": "{\"email\":\"nope\",\"day\":\"14.03.2027\",\"meal\":\"fish\",\"guests\":[{\"name\":\"\",\"age\":9}],\"table\":1}"
+ },
+ {
+  "say": "",
+  "run": "POST /signups",
+  "status": 422,
+  "out": "{\"error\":{\"code\":\"E_VALIDATION\",\"message\":\"the request is not valid\",\"fields\":[{\"in\":\"body\",\"field\":\"email\",\"rule\":\"required\",\"message\":\"is required\"},{\"in\":\"body\",\"field\":\"day\",\"rule\":\"required\",\"message\":\"is required\"},{\"in\":\"body\",\"field\":\"meal\",\"rule\":\"required\",\"message\":\"is required\"}]}}",
+  "name": "missing",
+  "body": "{}"
+ },
+ {
+  "say": "",
+  "run": "POST /signups",
+  "status": 422,
+  "out": "{\"error\":{\"code\":\"E_VALIDATION\",\"message\":\"the request is not valid\",\"fields\":[{\"in\":\"body\",\"field\":\"guests\",\"rule\":\"type\",\"message\":\"must be a list\"}]}}",
+  "name": "string",
+  "body": "{\"email\":\"ann@example.com\",\"day\":\"2027-03-14\",\"meal\":\"veg\",\"guests\":\"Ben\"}"
+ },
+ {
+  "say": "",
+  "run": "POST /signups",
+  "status": 400,
+  "out": "{\"error\":{\"code\":\"E_BAD_REQUEST\",\"message\":\"the request cannot be read\",\"fields\":[{\"in\":\"body\",\"field\":\"\",\"rule\":\"json\",\"message\":\"is not valid JSON (line 1, column 9)\"}]}}",
+  "name": "not-json",
+  "body": "{\"email\":"
+ },
+ {
+  "say": "",
+  "run": "POST /signups/open",
+  "status": 422,
+  "out": "{\"error\":{\"code\":\"E_VALIDATION\",\"message\":\"the request is not valid\",\"fields\":[{\"in\":\"body\",\"field\":\"\",\"rule\":\"check\",\"message\":\"last is before first\"}]}}",
+  "name": "period",
+  "body": "{\"first\":\"2027-03-15\",\"last\":\"2027-03-14\"}"
+ },
+ {
+  "say": "",
+  "run": "GET /signups/size?shirt=xl",
+  "status": 422,
+  "out": "{\"error\":{\"code\":\"E_VALIDATION\",\"message\":\"the request is not valid\",\"fields\":[{\"in\":\"query\",\"field\":\"shirt\",\"rule\":\"one_of\",\"message\":\"must be one of: s, m, l\"}]}}",
+  "name": "size"
+ },
+ {
+  "say": "",
+  "run": "POST /signups/photo",
+  "status": 200,
+  "out": "{\"caption\":\"cat\",\"bytes\":8}",
+  "name": "photo",
+  "form": [
+   "caption=cat",
+   "picture=@cat.png"
+  ]
+ },
+ {
+  "say": "",
+  "run": "POST /signups/photo",
+  "status": 422,
+  "out": "{\"error\":{\"code\":\"E_VALIDATION\",\"message\":\"the request is not valid\",\"fields\":[{\"in\":\"form\",\"field\":\"picture\",\"rule\":\"type\",\"message\":\"is not a file of image/png, image/jpeg\"}]}}",
+  "name": "photo-text",
+  "form": [
+   "caption=cat",
+   "picture=@note.txt;type=image/png"
+  ]
+ },
+ {
+  "say": "",
+  "run": "POST /members",
+  "status": 422,
+  "out": "{\"error\":{\"code\":\"E_VALIDATION\",\"message\":\"the request is not valid\",\"fields\":[{\"in\":\"body\",\"field\":\"nick\",\"rule\":\"required\",\"message\":\"is required\"}]}}",
+  "name": "optional",
+  "body": "{\"name\":\"Ann\"}"
+ },
+ {
+  "say": "",
+  "run": "POST /members",
+  "status": 200,
+  "out": "\"Ann\"",
+  "name": "optional-null",
+  "body": "{\"name\":\"Ann\",\"nick\":null}"
+ }
+]

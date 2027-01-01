@@ -38,6 +38,8 @@ introduces = ["start-time reading", "order of checks", "route without Python", "
 number = "5"
 page = "05-types"
 title = "Types are the checks"
+ready = true
+introduces = ["field rules", "Email, Url, Enum, Literal, date", "422 fields and 400", "__post_init__", "Form, Upload, MaxSize, Types", "| None needs a default"]
 
 [[chapter]]
 number = "6"

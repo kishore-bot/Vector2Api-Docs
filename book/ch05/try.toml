@@ -1,0 +1,100 @@
+hashes = true
+
+[[before]]
+name = "check"
+run = "vector2 check"
+has = ["ok"]
+
+[[before]]
+name = "rule"
+app = "app_rule"
+run = "vector2 check"
+code = 1
+
+[[before]]
+name = "dict"
+app = "app_dict"
+run = "vector2 check"
+code = 1
+
+[[before]]
+name = "png"
+run = "printf '\\211PNG\\r\\n\\032\\n' > ../cat.png"
+
+[[before]]
+name = "text"
+run = "echo hello > ../note.txt"
+
+[[call]]
+name = "good"
+method = "POST"
+path = "/signups"
+body = '{"email":"ann@example.com","day":"2027-03-14","meal":"veg","guests":[{"name":"Ben","age":30}]}'
+
+[[call]]
+name = "many"
+method = "POST"
+path = "/signups"
+body = '{"email":"nope","day":"14.03.2027","meal":"fish","guests":[{"name":"","age":9}],"table":1}'
+status = 422
+
+[[call]]
+name = "missing"
+method = "POST"
+path = "/signups"
+body = '{}'
+status = 422
+
+[[call]]
+name = "string"
+method = "POST"
+path = "/signups"
+body = '{"email":"ann@example.com","day":"2027-03-14","meal":"veg","guests":"Ben"}'
+status = 422
+
+[[call]]
+name = "not-json"
+method = "POST"
+path = "/signups"
+body = '{"email":'
+status = 400
+
+[[call]]
+name = "period"
+method = "POST"
+path = "/signups/open"
+body = '{"first":"2027-03-15","last":"2027-03-14"}'
+status = 422
+
+[[call]]
+name = "size"
+path = "/signups/size?shirt=xl"
+status = 422
+
+[[call]]
+name = "photo"
+method = "POST"
+path = "/signups/photo"
+form = ["caption=cat", "picture=@cat.png"]
+
+[[call]]
+name = "photo-text"
+method = "POST"
+path = "/signups/photo"
+form = ["caption=cat", "picture=@note.txt;type=image/png"]
+status = 422
+
+[[call]]
+app = "app_optional"
+name = "optional"
+method = "POST"
+path = "/members"
+body = '{"name":"Ann"}'
+status = 422
+
+[[call]]
+app = "app_optional"
+name = "optional-null"
+method = "POST"
+path = "/members"
+body = '{"name":"Ann","nick":null}'

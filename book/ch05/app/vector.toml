@@ -1,0 +1,5 @@
+[app]
+name = "meetup"
+
+[server]
+http_tcp = true

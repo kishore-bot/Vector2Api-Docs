@@ -53,7 +53,7 @@ export const mount: Mount = async (stage, first, lost) => {
   let frame = 0, last = 0, refresh = 16.7, seen = true, dead = false;
   let sharp = { ratio: Math.min(devicePixelRatio || 1, 2), late: 0 };
   // At rest nothing is drawn, so the last frame may take its time: it is drawn with fine edges on every computer.
-  let fine = false;
+  let fine = false, soon = 0;
   const labels = [...stage.querySelectorAll<HTMLElement>("[data-station]")];
   let placed = "";
 
@@ -109,6 +109,7 @@ export const mount: Mount = async (stage, first, lost) => {
       else turning = true;
     }
 
+    clearTimeout(soon);
     if (run || turning) fine = false;
     size();
     const eye = turned(gone);
@@ -134,10 +135,12 @@ export const mount: Mount = async (stage, first, lost) => {
     last = more ? now : 0;
     if (!fine) sharp = slower(sharp, performance.now() - started, gap, refresh);
     if (more) ask();
-    else if (!fine) {
-      fine = true;
-      ask();
-    }
+    // Not at once: the names and the answer still move in.
+    else if (!fine)
+      soon = window.setTimeout(() => {
+        fine = true;
+        ask();
+      }, 400);
   }
 
   function ask() {
@@ -179,6 +182,7 @@ export const mount: Mount = async (stage, first, lost) => {
   function drop(broken = false) {
     if (dead) return;
     dead = true;
+    clearTimeout(soon);
     cancelAnimationFrame(frame);
     looked.disconnect();
     sized.disconnect();

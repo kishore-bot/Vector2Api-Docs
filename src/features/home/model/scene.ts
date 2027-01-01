@@ -132,5 +132,6 @@ export function wants3d(reader: { webgl: boolean; reduce: boolean; still: boolea
 /** The resolution for the next frame. `work`: time to draw, `gap`: time since the last frame, `refresh`: the shortest
  *  gap seen, so that a screen of 60 Hz does not count as slow. */
 export function slower(ratio: number, work: number, gap: number, refresh: number) {
-  return work > 12 || (gap > refresh * 1.8 && gap < 200) ? Math.max(0.75, ratio * 0.8) : ratio;
+  // The first frame (`gap` 0) pays for setting up: it says nothing.
+  return gap && (work > 12 || (gap > refresh * 1.8 && gap < 200)) ? Math.max(0.75, ratio * 0.8) : ratio;
 }

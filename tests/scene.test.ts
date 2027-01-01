@@ -86,3 +86,8 @@ test("the graphics card sees each point where `project` says", () => {
     expect(depth(30, 100)).toBeLessThan(depth(0, 100));
   }
 });
+
+// The first frame pays for setting up: it says nothing about how fast the card is.
+test("the first frame of a ride never lowers the resolution", () => {
+  expect(slower(1, 200, 0, 16.7)).toBe(1);
+});

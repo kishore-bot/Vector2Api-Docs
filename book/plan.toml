@@ -150,6 +150,8 @@ introduces = ["Secret, vector2 secrets", "release flavor, certificates", "config
 number = "21"
 page = "21-helpdesk"
 title = "Project: a helpdesk for many companies"
+ready = true
+introduces = []
 
 [[chapter]]
 number = "A"

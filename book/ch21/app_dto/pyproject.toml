@@ -1,0 +1,6 @@
+[project]
+name = "helpdesk"
+version = "0.1.0"
+
+[tool.pytest.ini_options]
+vector2_app = "app:app"

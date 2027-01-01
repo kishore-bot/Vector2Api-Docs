@@ -1,0 +1,140 @@
+[
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 0,
+  "out": "POST    /tickets/{id}/close -> Tickets.close\nPOST    /tickets/{id}/comments -> Tickets.comment\nGET     /tickets -> Tickets.listed\nGET     /tickets/live -> Tickets.live\nGET     /tickets/{id} -> Tickets.one\nPOST    /tickets -> Tickets.open\nPOST    /helper/approve -> Helper.approve\nPOST    /helper/ask -> Helper.ask\nok",
+  "name": "check"
+ },
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 0,
+  "out": "POST    /tickets/{id}/close -> Tickets.close\nPOST    /tickets/{id}/comments -> Tickets.comment\nGET     /tickets -> Tickets.listed\nGET     /tickets/live -> Tickets.live\nGET     /tickets/{id} -> Tickets.one\nPOST    /tickets -> Tickets.open\nPOST    /helper/approve -> Helper.approve\nPOST    /helper/ask -> Helper.ask\nfeatures/tickets/dto.py:7: warning: the dto of tickets imports features.tickets.model.Comment: the order is unit, service, repo, model, and dto stands alone. Write the fields in dto.py: a class that names a table follows its columns\nok, 1 warning(s)",
+  "name": "dto"
+ },
+ {
+  "say": "",
+  "run": "pytest -q",
+  "status": 0,
+  "out": "...                                                                      [100%]\n3 passed in 0.47s",
+  "name": "tests"
+ },
+ {
+  "say": "A second program, in a terminal of its own. Leave it running",
+  "run": "python fake_model.py",
+  "status": 0,
+  "out": ""
+ },
+ {
+  "say": "",
+  "run": "POST /tickets",
+  "status": 201,
+  "out": "{\"id\":1,\"subject\":\"Printer is broken\",\"opened_by\":\"ann\",\"state\":\"open\"}",
+  "name": "open",
+  "body": "{\"subject\":\"Printer is broken\",\"text\":\"It only makes noise.\"}",
+  "token": "ann-token"
+ },
+ {
+  "say": "",
+  "run": "GET /tickets/live",
+  "status": 200,
+  "out": "{\"ticket\":1,\"what\":\"commented\"}",
+  "name": "live",
+  "token": "sam-token",
+  "during": {
+   "path": "/tickets/1/comments",
+   "method": "POST",
+   "token": "ann-token",
+   "body": "{\"text\":\"Still broken today.\"}"
+  }
+ },
+ {
+  "say": "",
+  "run": "GET /tickets/live",
+  "status": 200,
+  "out": "",
+  "name": "eve-live",
+  "token": "eve-token",
+  "during": {
+   "path": "/tickets/1/comments",
+   "method": "POST",
+   "token": "ann-token",
+   "body": "{\"text\":\"Please hurry.\"}"
+  }
+ },
+ {
+  "say": "",
+  "run": "GET /tickets/1",
+  "status": 200,
+  "out": "{\"id\":1,\"subject\":\"Printer is broken\",\"text\":\"It only makes noise.\",\"opened_by\":\"ann\",\"state\":\"open\",\"comments\":[\"Still broken today.\",\"Please hurry.\"]}",
+  "name": "one",
+  "token": "sam-token"
+ },
+ {
+  "say": "",
+  "run": "GET /tickets/1",
+  "status": 404,
+  "out": "{\"error\":{\"code\":\"E_NOT_FOUND\",\"message\":\"Ticket not found\"}}",
+  "name": "eve-one",
+  "token": "eve-token"
+ },
+ {
+  "say": "",
+  "run": "POST /tickets/1/close",
+  "status": 404,
+  "out": "{\"error\":{\"code\":\"E_NOT_FOUND\",\"message\":\"Ticket not found\"}}",
+  "name": "eve-close",
+  "token": "eve-token"
+ },
+ {
+  "say": "",
+  "run": "POST /tickets/1/close",
+  "status": 403,
+  "out": "{\"error\":{\"code\":\"E_FORBIDDEN\",\"message\":\"request the permission required for this operation\"}}",
+  "name": "ann-close",
+  "token": "ann-token"
+ },
+ {
+  "say": "",
+  "run": "POST /helper/ask",
+  "status": 200,
+  "out": "{\"run\":\"01a2d167-4932-7474-b620-be631aa982d8\",\"agent\":\"Helper.ask\",\"state\":\"done\",\"text\":\"Found: nothing.\",\"steps\":[{\"tool\":\"Tickets.listed\",\"status\":\"done\"}],\"usage\":{\"input\":20,\"output\":10,\"calls\":2},\"waiting\":null}",
+  "name": "eve-helper",
+  "body": "{\"question\":\"List the tickets\"}",
+  "token": "eve-token"
+ },
+ {
+  "say": "",
+  "run": "POST /helper/ask",
+  "status": 200,
+  "out": "{\"run\":\"01a2d167-4972-72e1-8340-9a1160554c2d\",\"agent\":\"Helper.ask\",\"state\":\"done\",\"text\":\"Found: Printer is broken.\",\"steps\":[{\"tool\":\"Tickets.listed\",\"status\":\"done\"}],\"usage\":{\"input\":20,\"output\":10,\"calls\":2},\"waiting\":null}",
+  "name": "sam-helper",
+  "body": "{\"question\":\"List the tickets\"}",
+  "token": "sam-token"
+ },
+ {
+  "say": "",
+  "run": "POST /helper/ask",
+  "status": 200,
+  "out": "{\"run\":\"01a2d167-49ab-70a2-9f86-a79fe95322a3\",\"agent\":\"Helper.ask\",\"state\":\"done\",\"text\":\"I am not able to do that for you.\",\"steps\":[],\"usage\":{\"input\":10,\"output\":5,\"calls\":1},\"waiting\":null}",
+  "name": "ann-helper",
+  "body": "{\"question\":\"Close ticket 1\"}",
+  "token": "ann-token"
+ },
+ {
+  "say": "",
+  "run": "python approve.py",
+  "status": 0,
+  "out": "state: waiting - wants to call Tickets.close {\"id\": 1}\nstate: done - Closed: Printer is broken.",
+  "name": "approve"
+ },
+ {
+  "say": "",
+  "run": "GET /tickets?state=closed",
+  "status": 200,
+  "out": "{\"tickets\":[{\"id\":1,\"subject\":\"Printer is broken\",\"opened_by\":\"ann\",\"state\":\"closed\"}],\"next\":null}",
+  "name": "closed",
+  "token": "sam-token"
+ }
+]

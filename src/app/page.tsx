@@ -4,6 +4,7 @@ import type { Page } from "../features/guides/model/catalog";
 import { PreferencesView } from "../features/preferences/view/PreferencesView";
 import { SearchView } from "../features/search/view/SearchView";
 import { lineOf } from "../core/lines";
+import { BookHeader } from "./shell/BookHeader";
 import { Header } from "./shell/Header";
 import { Nav } from "./shell/Nav";
 import { Workbench } from "./shell/Workbench";
@@ -14,6 +15,7 @@ export function PageView({
   pages,
   chart,
   version,
+  contents,
   children,
 }: {
   page: Page;
@@ -21,6 +23,8 @@ export function PageView({
   chart: boolean;
   /** The name of a file with the mark of what is in it. */
   version: (name: string) => string;
+  /** The contents of the book: a page with them is in the reader of the book, not in the site. */
+  contents?: ReactNode;
   children: ReactNode;
 }) {
   const home = page.id === "index";
@@ -37,6 +41,7 @@ export function PageView({
         <link rel="stylesheet" href={version("workspace.css")} />
         <link rel="stylesheet" href={version("motion.css")} />
         <link rel="stylesheet" href={version("assistant.css")} />
+        {contents && <link rel="stylesheet" href={version("book.css")} />}
         {home && <link rel="stylesheet" href={version("home.css")} />}
         {chart && (
           <>
@@ -53,19 +58,19 @@ export function PageView({
           }}
         />
       </head>
-      <body className={(home ? "landing line-start" : "document line-" + lineOf(page.group))}>
+      <body className={(home ? "landing line-start" : (contents ? "book" : "document") + " line-" + lineOf(page.group))}>
         <a className="skip" href="#main">
           Skip to content
         </a>
-        <Header id={page.id} />
+        {contents ? <BookHeader /> : <Header id={page.id} />}
         <div className="shell">
-          <Nav page={page} pages={pages} />
+          {contents ?? <Nav page={page} pages={pages} />}
           <div className="shade" />
           <main id="main" className={home ? "home" : "reader"}>
             {children}
           </main>
         </div>
-        <SearchView />
+        <SearchView of={contents ? "the book" : "guides, code and commands"} />
         <PreferencesView />
         <Workbench />
       </body>

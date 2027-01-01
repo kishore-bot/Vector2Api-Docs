@@ -2,12 +2,12 @@ import { closable, el } from "../../../core/dom";
 import { load } from "../model/index";
 import { SearchViewModel } from "../viewmodel/search";
 
-/** `allowed`: false while another dialog has the screen. */
-export function bindSearch(allowed: () => boolean) {
+/** `allowed`: false while another dialog has the screen. `within`: the reader of the book finds only its own pages. */
+export function bindSearch(allowed: () => boolean, within: (url: string) => boolean = () => true) {
   const dialog = el<HTMLDialogElement>("#find"),
     input = el<HTMLInputElement>("#find input"),
     results = el("#results");
-  const model = new SearchViewModel(load);
+  const model = new SearchViewModel(async () => (await load()).filter((one) => within(one.url)));
   closable(dialog);
   model.found.watch(({ hits, message }) => {
     results.replaceChildren(

@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup as html } from "react-dom/server";
 import { mark } from "../core/brand";
 import { book } from "../features/book/model/book";
+import { captions } from "../features/book/model/listings";
+import { Chapter, Contents } from "../features/book/view/BookView";
 import { write as sectionsFile, type Section } from "../core/sections";
 import { catalog, type Page } from "../features/guides/model/catalog";
 import { files, firstPython, read } from "../features/guides/model/content";
@@ -30,6 +32,7 @@ const copies = {
   "icons-license.txt": "node_modules/lucide-react/LICENSE",
   "style.css": "src/core/theme/style.css",
   "home.css": "src/features/home/view/home.css",
+  "book.css": "src/features/book/view/book.css",
   "workspace.css": "src/app/shell/workspace.css",
   "motion.css": "src/app/shell/motion.css",
   "assistant.css": "src/features/assistant/view/assistant.css",
@@ -111,10 +114,15 @@ async function build() {
     const chart = page.id === "performance";
     if (chart)
       drawn.article = drawn.article.replace("<h2", html(<ChartView />) + "<h2");
+    const chapter = chapters.find((one) => one.id === page.id);
+    if (chapter?.listings) drawn.article = captions(drawn.article, chapter.number!, chapter.listings);
+    const contents = chapter && <Contents page={page.id} chapters={chapters} sections={drawn.toc} />;
     const view = (
-      <PageView page={page} pages={pages} chart={chart} version={version}>
+      <PageView page={page} pages={pages} chart={chart} version={version} contents={contents}>
         {isHome ? (
           await home(pages)
+        ) : chapter ? (
+          <Chapter page={page.id} chapters={chapters} article={drawn.article} />
         ) : (
           <GuideView
             page={page}

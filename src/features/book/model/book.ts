@@ -5,8 +5,10 @@
  */
 import { createHash } from "node:crypto";
 import { block, entry, LANGUAGES, read as fileOf, type Seen } from "../../../core/seen";
+import type { Listing } from "./listings";
 
-export type BookPage = { id: string; title: string; text: string };
+/** `number` and `listings` belong to a chapter; the page of the contents has neither. */
+export type BookPage = { id: string; title: string; text: string; number?: string; listings?: Listing[] };
 /** `number` is "0" to "21" or a letter for an appendix. A chapter without `ready` is only named in the contents. */
 type Chapter = { number: string; page: string; title: string; menu?: string; ready?: boolean };
 
@@ -55,15 +57,33 @@ async function fileBlock(folder: string, ran: Ran, path: string, lines?: string)
   return `${label}\n\n${block(LANGUAGES[path.split(".").pop()!] ?? "text", text)}`;
 }
 
+/** The folders of a chapter whose code is wrong on purpose, and how it shows: `try.toml` says that the command fails. */
+async function wrongIn(folder: string) {
+  const file = Bun.file(folder + "try.toml");
+  if (!(await file.exists())) return new Map<string, Listing["mark"]>();
+  const plan = Bun.TOML.parse(await file.text()) as { before?: { app?: string; run: string; code?: number }[] };
+  return new Map(
+    (plan.before ?? [])
+      .filter((one) => one.code && one.app)
+      .map((one): [string, Listing["mark"]] => [one.app!, one.run === "vector2 check" ? "does not start" : "refused"]),
+  );
+}
+
 async function body(folder: string) {
   const text = await read(folder + "text.md");
   if (text.includes("```")) throw Error(`${folder}text.md: no code block written by hand, use {{file}} or {{seen}}`);
   const ran = (await Bun.file(folder + "try.toml").exists()) ? await ranIn(folder) : undefined;
   const made: string[] = [];
+  const wrong = await wrongIn(folder);
+  const listings: Listing[] = [];
   for (const line of text.split("\n")) {
     const file = /^\{\{file (\S+?)(?: lines=(\d+-\d+))?\}\}$/.exec(line);
     const seen = /^\{\{seen "([^"]+)"\}\}$/.exec(line);
-    if (file) made.push(await fileBlock(folder, ran, file[1], file[2]));
+    if (file) {
+      made.push(await fileBlock(folder, ran, file[1], file[2]));
+      const [app, ...rest] = file[1].split("/");
+      listings.push({ file: rest.join("/"), mark: wrong.get(app) });
+    }
     else if (seen) {
       const one = ran?.names.get(seen[1]);
       if (!one) throw Error(`${folder}text.md: seen.json has no call named ${seen[1]}`);
@@ -71,7 +91,7 @@ async function body(folder: string) {
     } else if (line.includes("{{")) throw Error(`${folder}text.md: not a directive: ${line}`);
     else made.push(line);
   }
-  return made.join("\n").trim() + "\n";
+  return { text: made.join("\n").trim() + "\n", listings };
 }
 
 function contents(chapters: Chapter[], intro: string) {
@@ -90,12 +110,17 @@ export async function book(folder = "book/"): Promise<BookPage[]> {
   const ready = await Promise.all(
     plan.chapter
       .filter((c) => c.ready)
-      .map(async (c) => ({
-        id: "book-" + c.page,
-        title: label(c, c.menu ?? c.title),
-        text: `# ${heading(c)}\n\n${await body(folder + folderOf(c) + "/")}`,
-      })),
+      .map(async (c) => {
+        const { text, listings } = await body(folder + folderOf(c) + "/");
+        return {
+          id: "book-" + c.page,
+          title: label(c, c.menu ?? c.title),
+          number: c.number,
+          listings,
+          text: `# ${heading(c)}\n\n${text}`,
+        };
+      }),
   );
   const intro = (await Bun.file(folder + "contents.md").exists()) ? await read(folder + "contents.md") : "";
-  return [{ id: "book", title: "Contents", text: contents(plan.chapter, intro) }, ...ready];
+  return [{ id: "book", title: "Contents", text: contents(plan.chapter, intro) } as BookPage, ...ready];
 }

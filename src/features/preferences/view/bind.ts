@@ -28,5 +28,5 @@ export function bindPreferences() {
   model.on.still.watch((on) => (still.checked = on));
   large.onchange = () => model.set("large", large.checked);
   still.onchange = () => model.set("still", still.checked);
-  return { isOpen: () => dialog.open };
+  return { isOpen: () => dialog.open, toggle: model.toggle.bind(model) };
 }

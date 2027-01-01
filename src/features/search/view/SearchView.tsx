@@ -1,6 +1,7 @@
 import { Search, X } from "lucide-react";
 
-export function SearchView() {
+/** `of`: what the field says it searches. */
+export function SearchView({ of }: { of: string }) {
   return (
     <dialog id="find">
       <label>
@@ -8,7 +9,7 @@ export function SearchView() {
         <input
           type="search"
           aria-label="Search documentation"
-          placeholder="Search guides, code and commands…"
+          placeholder={`Search ${of}…`}
         />
         <button aria-label="Close search">
           <X />

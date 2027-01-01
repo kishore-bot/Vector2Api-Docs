@@ -57,6 +57,8 @@
 .line-ai { --c: #c3d941; }
 .line-tools { --c: #e0a96d; }
 [class*="line-"]:not(.line-neutral) { --ink: var(--c); --on: #18212c; }
+/* Only a line that needs an edge has one: it is not handed down from the line of the page. */
+[class*="line-"] { --rim: initial; --plate: initial; }
 /* Yellow stays yellow on white: a warm one, with a darker edge (`--rim`) so that it is seen. */
 .light .line-start, .light.line-start { --c: #f5b50a; --ink: #8c5600; --rim: #93660a; }
 .light .line-tutorial, .light.line-tutorial { --c: #ee5f00; --ink: #ae4500; }
@@ -72,6 +74,8 @@
 .light .line-tools, .light.line-tools { --c: #b67024; --ink: #89541a; }
 .light [class*="line-"]:not(.line-neutral), .light[class*="line-"]:not(.line-neutral) { --on: #fff; }
 .light [class*="line-"]:not(.line-neutral) { --plate: var(--ink); }
+/* The yellow plate stays yellow, with dark words on it. */
+.light [class*="line-"].line-start, .light[class*="line-"].line-start { --plate: #f5b50a; --on: #14202b; }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-padding-top: calc(var(--height) + 20px); -webkit-text-size-adjust: 100%; }

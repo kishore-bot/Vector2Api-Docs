@@ -38,21 +38,21 @@ export const wide: Layout = {
 export const tall: Layout = {
   name: "tall",
   width: 340,
-  height: 566,
+  height: 612,
   stations: {
-    route: [36, 26], caller: [36, 86], rights: [36, 146], limits: [36, 206], types: [36, 266],
-    python: [188, 448], database: [36, 448], answer: [36, 540],
+    route: [36, 26], caller: [36, 98], rights: [36, 170], limits: [36, 242], types: [36, 314],
+    python: [188, 496], database: [36, 496], answer: [36, 588],
   },
   pieces: {
-    caller: [[36, 26], [36, 86]],
-    rights: [[36, 86], [36, 146]],
-    limits: [[36, 146], [36, 206]],
-    types: [[36, 206], [36, 266]],
-    switch: [[36, 266], [36, 282]],
-    python: [[36, 282], [36, 296], [188, 448]],
-    database: [[36, 282], [36, 448]],
-    "from-python": [[188, 448], [188, 456], [104, 540], [36, 540]],
-    "from-database": [[36, 448], [36, 540]],
+    caller: [[36, 26], [36, 98]],
+    rights: [[36, 98], [36, 170]],
+    limits: [[36, 170], [36, 242]],
+    types: [[36, 242], [36, 314]],
+    switch: [[36, 314], [36, 330]],
+    python: [[36, 330], [36, 344], [188, 496]],
+    database: [[36, 330], [36, 496]],
+    "from-python": [[188, 496], [188, 504], [104, 588], [36, 588]],
+    "from-database": [[36, 496], [36, 588]],
   },
 };
 

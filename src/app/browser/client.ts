@@ -1,4 +1,5 @@
 import { all, loadScript } from "../../core/dom";
+import { bindBook } from "../../features/book/view/bind";
 import { bindGuide } from "../../features/guides/view/bind";
 import { bindHome } from "../../features/home/view/bind";
 import { bindPreferences } from "../../features/preferences/view/bind";
@@ -9,11 +10,16 @@ import { bindDrawer } from "../shell/drawer";
 
 const preferences = bindPreferences();
 const drawer = bindDrawer();
-const search = bindSearch(() => {
-  if (preferences.isOpen()) return false;
-  drawer.close();
-  return true;
-});
+const inBook = document.body.classList.contains("book");
+const search = bindSearch(
+  () => {
+    if (preferences.isOpen()) return false;
+    drawer.close();
+    return true;
+  },
+  (url) => !inBook || url.startsWith("book"),
+);
+bindBook(() => preferences.toggle("large"));
 bindHome();
 bindDemo();
 bindReference();

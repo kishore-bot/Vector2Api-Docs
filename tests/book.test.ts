@@ -4,6 +4,7 @@ import { cp, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { book } from "../src/features/book/model/book";
+import { captions } from "../src/features/book/model/listings";
 
 const SAMPLE = "tests/sample-book/";
 
@@ -72,4 +73,22 @@ test("the book of the site", async () => {
   const words = (id: string) => pages.find((p) => p.id === id)!.text.split(/\s+/).filter(Boolean).length;
   expect(words("book-01-start")).toBeGreaterThanOrEqual(1200);
   expect(words("book-01-start")).toBeLessThanOrEqual(2500);
+});
+
+test("listings are numbered by the build, and code that is wrong on purpose says so", async () => {
+  const chapter = (await book()).find((p) => p.id === "book-04-engine")!;
+  expect(chapter.number).toBe("4");
+  expect(chapter.listings!.map((l) => [l.file, l.mark])).toEqual([
+    ["app.py", undefined], ["app.py", undefined], ["app.py", "does not start"], ["app.py", "does not start"], ["app.py", "does not start"],
+  ]);
+});
+
+test("a file and its code become one listing with a caption", () => {
+  const block = '<div class="code"><div class="bar"></div><pre><code>x</code></pre></div>';
+  const article = `<p><code>app.py</code></p>\n${block}<p><code>app.py</code>, lines 2 to 3</p>\n${block}<p><code>other</code></p>`;
+  const made = captions(article, "4", [{ file: "app.py" }, { file: "app.py", mark: "does not start" }]);
+  expect(made).toContain('<figure class="listing"><figcaption><span>Listing 4-1: <code>app.py</code></span></figcaption>' + block + "</figure>");
+  expect(made).toContain('<figure class="listing wrong"><figcaption><span>Listing 4-2: <code>app.py</code>, lines 2 to 3</span><em>does not start</em></figcaption>');
+  expect(made).toContain("<p><code>other</code></p>");
+  expect(() => captions("<p>none</p>", "4", [{ file: "app.py" }])).toThrow("app.py");
 });

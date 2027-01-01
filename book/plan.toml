@@ -18,7 +18,7 @@ number = "2"
 page = "02-shortener"
 title = "Project: a link shortener"
 ready = true
-introduces = ["modules and vector.toml", "Model and key()", "dataclasses as input and output", "Pattern", "@db, @repo", "allow=, public=True, Caller, tokens=", "Created, NoContent, Redirect", "@query only reads"]
+introduces = ["modules and vector.toml", "Model and key()", "dataclasses as input and output", "Pattern", "@db, @repo", "into=", "allow=, public=True, Caller, tokens=", "Created, NoContent, Redirect", "@query only reads"]
 
 [[chapter]]
 number = "3"
@@ -60,7 +60,7 @@ number = "8"
 page = "08-errors"
 title = "When things go wrong"
 ready = true
-introduces = ["VectorError subclasses", "check, lock=True", "once=True, Idempotency-Key", "@on_error", "500 and X-Request-Id", "provide="]
+introduces = ["VectorError subclasses", "check, lock=True", "once=True, Idempotency-Key", "@on_error", "errors=", "500 and X-Request-Id", "provide="]
 
 [[chapter]]
 number = "9"
@@ -74,7 +74,7 @@ number = "10"
 page = "10-growing"
 title = "Growing, and tests"
 ready = true
-introduces = ["Feature, needs=", "api.py, @contract", "border rules", "testing module, client, caller", "test database name", "vector2 new feature, install/remove/list"]
+introduces = ["Feature, needs=", "api.py, @contract", "Unique()", "border rules", "testing module, client, caller", "test database name", "vector2 new feature, install/remove/list"]
 
 [[chapter]]
 number = "11"

@@ -95,7 +95,7 @@ The engine looked at the file and not only at what the client said about it.
 
 ## The mistake with optional fields
 
-This is the most common surprise. You write a field that may be `None`:
+This one is a surprise. You write a field that may be `None`:
 
 {{file app_optional/app.py lines=6-9}}
 

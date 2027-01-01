@@ -16,6 +16,9 @@ For development, fixed tokens stand in `App(tokens=...)`. They work in `dev` onl
 
 Private notes. A member writes notes and reads her own. A lead reads all notes of her company.
 
+Install the modules that this chapter uses, in the folder of the app:
+`vector2 install db sqlite roles login`.
+
 The settings switch on the module `roles`:
 
 {{file app/vector.toml}}
@@ -89,8 +92,7 @@ And with no token:
 
 ## Mistakes
 
-**Trusting the client about who it is.** This is the most common security mistake in any service. The body
-has an `owner`:
+**Trusting the client about who it is.** The body has an `owner`:
 
 {{file app_trust/app.py lines=8-34}}
 

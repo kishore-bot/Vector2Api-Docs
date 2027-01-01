@@ -41,6 +41,8 @@ The loans feature names what it needs, and asks for the contract by type:
 
 {{file app/features/loans/unit.py}}
 
+`Unique()` on `book_id` says that only one loan may exist for a book.
+
 The rest of loans:
 
 {{file app/features/loans/model.py}}
@@ -77,6 +79,8 @@ The module `testing` runs the app inside the test process: no port and no networ
 the engine, so the login, the permissions, the validation and the database are checked as for a real
 request.
 
+Install the module and pytest first: `vector2 install testing` and `uv pip install pytest`.
+
 The settings add `testing` for `dev` and give the database another name:
 
 {{file app/vector.toml}}
@@ -98,8 +102,11 @@ another can be Eve of another company.
 The second test checks a rule that is easy to break: the same book can be lent only once. The third checks
 the tenant rule. Write such tests for the things that must never happen, not only for the happy path.
 
-Each run starts with empty databases, and you do not clean up by hand. The app also does not send mails or
-call other services while a test runs.
+With SQLite each test client starts with an empty database, and PostgreSQL gets a new one for the run, so
+you do not clean up by hand. MySQL, MongoDB and Neo4j are not made new. Mails are built and kept instead of
+sent, and calls that change something on another computer are stopped. Not everything is held back: a `GET`
+still leaves, and so do brokers, calls between services and a library of your own. Point those at your own
+computer.
 
 ## A mistake: testing on your real data
 

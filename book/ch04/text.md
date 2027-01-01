@@ -40,7 +40,9 @@ A notes app with two reads. One of them only passes on the database row, and the
 {{seen "explain"}}
 
 Look at the part called `routes`. `GET /notes/{id}` is answered **without Python**. The other two are
-answered **through Python**, and the reason is given: their body does more than pass on one call.
+answered **through Python**, and the reason is given: their body is not only one call that passes on the
+parameters. `loud` changes the result. `add` looks like one call, but it takes `text` out of `new` first: the
+engine hands parameters on as they came, and does not reach into them.
 
 ## The way of one request
 

@@ -11,7 +11,9 @@ Make a folder `golinks` with the files of this chapter.
 
 `[modules]` lists the parts of the engine that this app uses on top of the core. `db` is the part that
 works with tables, and `sqlite` is the driver for SQLite, a database in a single file that needs no server.
-Both have to be installed in your environment first: `vector2 install db sqlite`.
+Install both first, in the folder `golinks` and with the environment of chapter 1 active:
+`vector2 install db sqlite`. It also writes a `pyproject.toml` that records what was installed, and leaves the
+`[modules]` line as it is.
 
 The last table, `[answers]`, names the web sites that this app may send a browser to. It has an effect that
 you might not expect, and we come back to it.
@@ -40,6 +42,8 @@ rows, `get` one row by its key, `save` some fields of a row, `remove` rows. The 
 not run for each request. The engine reads it once when the app starts, and turns it into a plan that it
 then runs itself. Two things follow. You cannot use `if` or a loop in these functions as you would in
 Python. And a mistake in one of them is found at the start, not at the first request.
+
+`into=LinkOut` in `find` says which class the rows become: only the columns that `LinkOut` has are read.
 
 `@repo` marks the class that holds them, so that the engine can hand it to the classes that need it.
 

@@ -29,6 +29,9 @@ client gets its status and your message.
 A subclass gives the error a code of its own, which a program can act on. `OutOfStock` is a `Conflict`, so it
 answers 409, with the code `E_OUT_OF_STOCK`.
 
+`errors=[OutOfStock]` on a route names the errors that it may raise, for the API description and for
+`vector2 explain`.
+
 `@on_error`, which comes below, sits on a class that no route asks for. `App(..., provide=[Faults])` tells
 the app about such a class.
 

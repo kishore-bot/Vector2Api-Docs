@@ -157,33 +157,40 @@ introduces = []
 number = "A"
 page = "a-markers"
 title = "Decorators, markers and types"
+ready = true
 
 [[chapter]]
 number = "B"
 page = "b-settings"
 title = "Every table of vector.toml"
+ready = true
 
 [[chapter]]
 number = "C"
 page = "c-errors"
 title = "Error codes"
+ready = true
 
 [[chapter]]
 number = "D"
 page = "d-fastapi"
 title = "Coming from FastAPI"
+ready = true
 
 [[chapter]]
 number = "E"
 page = "e-one-to-two"
 title = "From 1.0 to 2.0"
+ready = true
 
 [[chapter]]
 number = "F"
 page = "f-stable"
 title = "What is stable, what is trial"
+ready = true
 
 [[chapter]]
 number = "G"
 page = "g-words"
 title = "Words"
+ready = true

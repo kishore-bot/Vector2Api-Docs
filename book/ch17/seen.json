@@ -1,0 +1,45 @@
+[
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 0,
+  "out": "POST    /orders/{id}/cancel -> Orders.cancel\nGET     /orders/{id} -> Orders.get\nok",
+  "name": "check"
+ },
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 1,
+  "out": "POST    /orders/{id}/cancel -> Orders.cancel\nGET     /orders/{id} -> Orders.get\nvector.toml:18: error: [mcp] names Orders.find, but the app has no route of that name. Write Unit.method of a route.\n1 problem(s)",
+  "name": "name"
+ },
+ {
+  "say": "",
+  "run": "python doors.py openapi",
+  "status": 0,
+  "out": "openapi 3.2.1\nGET /orders/{id} - One order of the shop, by its number.\nPOST /orders/{id}/cancel - Cancels an order.",
+  "name": "openapi"
+ },
+ {
+  "say": "",
+  "run": "python doors.py graphql",
+  "status": 0,
+  "out": "{\"data\": {\"ordersGet\": {\"id\": 3, \"state\": \"open\"}}}\n{\"errors\": [{\"message\": \"send one valid bearer token\", \"extensions\": {\"code\": \"E_UNAUTHORIZED\"}}]}",
+  "name": "graphql"
+ },
+ {
+  "say": "",
+  "run": "python doors.py mcp",
+  "status": 0,
+  "out": "tool Orders.cancel - Cancels an order.\ntool Orders.get - One order of the shop, by its number.\nresult {\"id\": 3, \"state\": \"open\"}",
+  "name": "mcp"
+ },
+ {
+  "say": "",
+  "run": "GET /orders/3",
+  "status": 200,
+  "out": "{\"id\":3,\"state\":\"open\"}",
+  "name": "http",
+  "token": "ann-token"
+ }
+]

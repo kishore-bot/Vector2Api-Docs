@@ -122,6 +122,8 @@ introduces = ["module local, Storage", "Download, File, [answers] folders", "upl
 number = "17"
 page = "17-doors"
 title = "Other doors"
+ready = true
+introduces = ["module openapi", "graphql", "mcp tools and writes", "grpc and a2a (named)"]
 
 [[chapter]]
 number = "18"

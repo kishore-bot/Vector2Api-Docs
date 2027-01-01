@@ -1,0 +1,29 @@
+hashes = true
+
+[[before]]
+name = "check"
+run = "vector2 check"
+has = ["ok"]
+
+[[before]]
+name = "name"
+app = "app_name"
+run = "vector2 check"
+code = 1
+
+[[call]]
+name = "openapi"
+run = "python doors.py openapi"
+
+[[call]]
+name = "graphql"
+run = "python doors.py graphql"
+
+[[call]]
+name = "mcp"
+run = "python doors.py mcp"
+
+[[call]]
+name = "http"
+path = "/orders/3"
+token = "ann-token"

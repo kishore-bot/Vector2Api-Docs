@@ -1,0 +1,19 @@
+[app]
+name = "orders"
+
+[server]
+http_tcp = true
+
+[modules]
+use = ["openapi", "graphql", "mcp"]
+
+[openapi]
+title = "Orders"
+version = "1.0.0"
+
+[graphql]
+path = "/graphql"
+
+[mcp]
+tools = ["Orders.get"]
+writes = ["Orders.cancel"]

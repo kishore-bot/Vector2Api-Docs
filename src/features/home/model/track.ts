@@ -38,7 +38,7 @@ export const wide: Layout = {
 export const tall: Layout = {
   name: "tall",
   width: 340,
-  height: 612,
+  height: 632,
   stations: {
     route: [36, 26], caller: [36, 98], rights: [36, 170], limits: [36, 242], types: [36, 314],
     python: [188, 496], database: [36, 496], answer: [36, 588],

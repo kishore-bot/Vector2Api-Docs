@@ -18,11 +18,11 @@
 .contents li > a[aria-current] { color: var(--text); font-weight: 800; background: var(--solid); box-shadow: inset 5px 0 var(--c); }
 /* The sections of the open chapter hang on its line. The dot goes along with the reading. */
 .contents .sections { position: static; width: auto; max-height: none; margin: 4px 0 12px 22px; overflow: visible; }
-.contents .sections nav::before { width: 6px; left: 3px; background: var(--c); border-radius: 3px; }
+.contents .sections nav::before { width: 6px; left: 3px; background: var(--c); border-radius: 3px; opacity: 0.3; }
 .contents .sections a { display: grid; grid-template-columns: 38px 1fr; padding: 5px 6px 3px 22px; font-size: 14.5px; }
 .contents .sections a b { font-weight: 400; color: var(--muted); }
 .contents .sections a.active b { color: var(--text); font-weight: 800; }
-.contents .sections .gone { left: 3px; width: 6px; border-radius: 3px; background: var(--text); opacity: 0.45; }
+.contents .sections .gone { left: 3px; width: 6px; border-radius: 3px; }
 .contents .sections .dot { width: 14px; height: 14px; left: -1px; margin-top: -1px; border-color: var(--c); }
 
 .book .reader { padding: 48px 84px 104px; }

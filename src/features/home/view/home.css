@@ -161,6 +161,8 @@
   /* Beside each station its name, and the number of a refusal after it. */
   .tall .station b { top: -11px; left: 28px; transform: none; font-size: 16px; }
   .tall .station em { bottom: auto; top: -13px; left: 112px; transform: none; }
+  /* The train comes in beside the last station: its name stands below, out of the way. */
+  .tall .station[data-station="answer"] b { top: 20px; left: 0; transform: translateX(-50%); }
   .tall .station[data-station="database"] b { left: 26px; }
   .tall .station[data-station="python"] b { left: 24px; }
   .tall .station[data-station="database"] em { left: 26px; top: 16px; }

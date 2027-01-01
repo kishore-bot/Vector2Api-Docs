@@ -1,0 +1,80 @@
+[
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 0,
+  "out": "POST    /notes -> Notes.add\nGET     /notes/{id}/loud -> Notes.loud\nGET     /notes/{id} -> Notes.one\napp.py:43: info: GET /notes/{id} (Notes.one) is open to everybody: public=True\napp.py:47: info: GET /notes/{id}/loud (Notes.loud) is open to everybody: public=True\napp.py:39: info: POST /notes (Notes.add) is open to everybody: public=True\nok",
+  "name": "check"
+ },
+ {
+  "say": "",
+  "run": "vector2 explain",
+  "status": 0,
+  "out": "app notes (monolith)\n\nways into the app (3):\n  route    GET /notes/{id} -> Notes.one\n           everybody (public=True)  (app.py:43)\n  route    GET /notes/{id}/loud -> Notes.loud\n           everybody (public=True)  (app.py:47)\n  route    POST /notes -> Notes.add\n           everybody (public=True)  (app.py:39)\n\nroutes:\n  POST /notes: through Python: Notes.add: its body is not only `return await self.a.b(parameters)`\n  GET /notes/{id}/loud: through Python: Notes.loud: its body is not only `return await self.a.b(parameters)`\n  GET /notes/{id}: without Python\n\ntables:\n  notes: NoteRepo.create, NoteRepo.one",
+  "name": "explain"
+ },
+ {
+  "say": "",
+  "run": "vector2 explain",
+  "status": 0,
+  "out": "app notes (monolith)\n\nways into the app (3):\n  route    GET /notes/{id} -> Notes.one\n           everybody (public=True)  (app.py:43)\n  route    GET /notes/{id}/loud -> Notes.loud\n           everybody (public=True)  (app.py:48)\n  route    POST /notes -> Notes.add\n           everybody (public=True)  (app.py:39)\n\nroutes:\n  POST /notes: through Python: Notes.add: its body is not only `return await self.a.b(parameters)`\n  GET /notes/{id}/loud: through Python: Notes.loud: its body is not only `return await self.a.b(parameters)`\n  GET /notes/{id}: through Python: Notes.one: its body is not only `return await self.a.b(parameters)`\n\ntables:\n  notes: NoteRepo.create, NoteRepo.one",
+  "name": "explain-print"
+ },
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 1,
+  "out": "POST    /notes -> Notes.add\nGET     /notes/{id}/loud -> Notes.loud\nGET     /notes/{id} -> Notes.one\napp.py:26: error: vector2: app.py:27 in NoteRepo.create: \"if\" is not allowed in an @db function.\n  A branch, a loop, or a retry that depends on a request value cannot be a plan. Keep the route `async def`, and call the @db functions in it with `await self.name(...)`; they join its transaction.\n  Write instead: check(cond, Error(...)) for an error; where=[...] for a filter; optional(...) for an optional filter\n  Rule: plan-if\napp.py:45: info: GET /notes/{id} (Notes.one) is open to everybody: public=True\napp.py:49: info: GET /notes/{id}/loud (Notes.loud) is open to everybody: public=True\napp.py:41: info: POST /notes (Notes.add) is open to everybody: public=True\n1 problem(s)",
+  "name": "if"
+ },
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 1,
+  "out": "POST    /notes -> Notes.add\nGET     /notes/{id}/loud -> Notes.loud\nGET     /notes/{id} -> Notes.one\napp.py:26: error: vector2: app.py:27 in NoteRepo.create: \".upper()\" is not allowed in an @db function.\n  this method is not allowed in a plan.\n  Write instead: Column.desc(), Column.asc(), Column.in_(...), Column.contains(...), or a word\n  Rule: plan-call\napp.py:43: info: GET /notes/{id} (Notes.one) is open to everybody: public=True\napp.py:47: info: GET /notes/{id}/loud (Notes.loud) is open to everybody: public=True\napp.py:39: info: POST /notes (Notes.add) is open to everybody: public=True\n1 problem(s)",
+  "name": "upper"
+ },
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 1,
+  "out": "error: Notes.repo needs NoteRepo, but nothing provides it. Mark it with @service, @repo or @provider, or pass provide=[...].\n   app.py:35\n   |\n35 |     repo: NoteRepo\n   |           ^^^^^^^^",
+  "name": "missing"
+ },
+ {
+  "say": "",
+  "run": "POST /notes",
+  "status": 200,
+  "out": "{\"id\":1,\"text\":\"buy milk\"}",
+  "name": "add",
+  "body": "{\"text\":\"buy milk\"}"
+ },
+ {
+  "say": "",
+  "run": "GET /notes/1",
+  "status": 200,
+  "out": "{\"id\":1,\"text\":\"buy milk\"}",
+  "name": "one"
+ },
+ {
+  "say": "",
+  "run": "GET /notes/1/loud",
+  "status": 200,
+  "out": "{\"id\":1,\"text\":\"BUY MILK\"}",
+  "name": "loud"
+ },
+ {
+  "say": "",
+  "run": "GET /notes/9",
+  "status": 404,
+  "out": "{\"error\":{\"code\":\"E_NOT_FOUND\",\"message\":\"Note not found\"}}",
+  "name": "none"
+ },
+ {
+  "say": "",
+  "run": "GET /notes/x",
+  "status": 422,
+  "out": "{\"error\":{\"code\":\"E_VALIDATION\",\"message\":\"the request is not valid\",\"fields\":[{\"in\":\"path\",\"field\":\"id\",\"rule\":\"type\",\"message\":\"must be a whole number\"}]}}",
+  "name": "bad"
+ }
+]

@@ -1,0 +1,12 @@
+[app]
+name = "notes"
+
+[server]
+http_tcp = true
+
+[modules]
+use = ["db", "sqlite"]
+
+[db]
+kind = "sqlite"
+name = "notes.db"

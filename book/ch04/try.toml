@@ -1,0 +1,63 @@
+hashes = true
+
+[[before]]
+name = "check"
+run = "vector2 check"
+has = ["ok"]
+
+[[before]]
+name = "explain"
+run = "vector2 explain"
+has = ["without Python", "through Python"]
+
+[[before]]
+name = "explain-print"
+app = "app_print"
+run = "vector2 explain"
+has = ["through Python"]
+not = ["without Python"]
+
+[[before]]
+name = "if"
+app = "app_if"
+run = "vector2 check"
+code = 1
+has = ['"if" is not allowed']
+
+[[before]]
+name = "upper"
+app = "app_upper"
+run = "vector2 check"
+code = 1
+has = ['".upper()" is not allowed']
+
+[[before]]
+name = "missing"
+app = "app_missing"
+run = "vector2 check"
+code = 1
+has = ["nothing provides it"]
+
+[[call]]
+name = "add"
+method = "POST"
+path = "/notes"
+body = '{"text":"buy milk"}'
+
+[[call]]
+name = "one"
+path = "/notes/1"
+
+[[call]]
+name = "loud"
+path = "/notes/1/loud"
+
+[[call]]
+name = "none"
+path = "/notes/9"
+status = 404
+
+[[call]]
+name = "bad"
+path = "/notes/x"
+status = 422

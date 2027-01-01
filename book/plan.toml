@@ -31,6 +31,8 @@ introduces = ["unit paths, path=", "@command method=", "success=, Ok/Created/NoC
 number = "4"
 page = "04-engine"
 title = "Say what, not how: the engine and your code"
+ready = true
+introduces = ["start-time reading", "order of checks", "route without Python", "vector2 explain", "GIL, Python thread, workers", "@db restrictions", "providers must be marked"]
 
 [[chapter]]
 number = "5"

@@ -26,8 +26,9 @@ COLOURS = re.compile(r"\x1b\[[0-9;]*m")
 
 
 def clean(text: str) -> str:
-    """What a reader sees: no colours, and the port of `vector2 dev`."""
-    return COLOURS.sub("", text).replace(f":{PORT}", ":8443").strip()
+    """What a reader sees: no colours, the port of `vector2 dev`, and file names without the folder of this run."""
+    text = re.sub(re.escape(str(HERE)) + r"/app[^/\s]*/", "", COLOURS.sub("", text))
+    return text.replace(f":{PORT}", ":8443").strip()
 
 
 def command(line: str, app: str = "app", seconds: int = 300) -> tuple[int, str]:

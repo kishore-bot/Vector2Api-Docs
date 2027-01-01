@@ -49,6 +49,13 @@
 .train span::before { content: ""; position: absolute; top: 4px; left: 6px; width: 9px; height: 7px; border-radius: 2px; background: var(--bg); box-shadow: 13px 0 var(--bg), 26px 0 var(--bg); }
 .train span::after { content: ""; position: absolute; right: 0; bottom: 2px; left: 0; height: 4px; background: var(--c); }
 
+/* With the 3D scene the flat drawing is not seen, but its names and numbers are. */
+.stage.three :is(svg, .station i, .train) { visibility: hidden; }
+.three .station { z-index: 1; }
+.three .station b { text-shadow: 0 0 4px var(--bg), 0 0 4px var(--bg); }
+.three .station em { bottom: 54px; }
+.three.wide .station[data-station="python"] b { top: -9px; transform: none; }
+
 .sends { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .sends button { gap: 10px; min-height: 44px; padding: 3px 16px 0; border: 2px solid var(--line); border-radius: 4px; font-size: 16px; font-weight: 700; }
 .sends button:hover { border-color: var(--edge); }

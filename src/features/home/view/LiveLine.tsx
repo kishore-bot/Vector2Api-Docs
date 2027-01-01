@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Answered } from "../model/probes";
-import { halt, path, piecesOf, tall, wide, way, type Layout, type Piece, type Station } from "../model/track";
+import { halt, path, piecesOf, tall, wide, type Layout, type Piece, type Station } from "../model/track";
 
 const NAMES: Record<Station, string> = {
   route: "Route", caller: "Caller", rights: "Rights", limits: "Limits", types: "Types",
@@ -11,22 +11,14 @@ const share = (value: number, of: number) => `${+((100 * value) / of).toFixed(3)
 const at = ([x, y]: [number, number], layout: Layout) => ({ left: share(x, layout.width), top: share(y, layout.height) });
 
 /** One drawing of the line, as it stands after `shown` came by. The script moves the train and the marks. */
-function Drawing({ layout, probes, shown }: { layout: Layout; probes: Answered[]; shown: Answered }) {
+function Drawing({ layout, shown }: { layout: Layout; shown: Answered }) {
   const gone = piecesOf(shown.stations);
   const refused = shown.status >= 400;
   const end = halt(layout, shown.stations);
-  const ways = Object.fromEntries(
-    probes.map((p) => {
-      const stop = halt(layout, p.stations);
-      const points = [...way(layout, p.stations).slice(0, -1), stop.at];
-      return [p.id, { d: path(points), stations: p.stations.map((s) => layout.stations[s]) }];
-    }),
-  );
   return (
     <div
       className={"stage " + layout.name}
       style={{ aspectRatio: `${layout.width} / ${layout.height}`, "--units": layout.width } as CSSProperties}
-      data-ways={JSON.stringify(ways)}
       aria-hidden="true"
     >
       <svg viewBox={`0 0 ${layout.width} ${layout.height}`}>
@@ -85,12 +77,12 @@ function Result({ probe, hidden }: { probe: Answered; hidden: boolean }) {
   );
 }
 
-export function LiveLine({ probes }: { probes: Answered[] }) {
+export function LiveLine({ probes, scene }: { probes: Answered[]; scene: string }) {
   const [first] = probes;
   return (
-    <section className="live" aria-label="Send a request through the engine">
-      <Drawing layout={wide} probes={probes} shown={first} />
-      <Drawing layout={tall} probes={probes} shown={first} />
+    <section className="live" aria-label="Send a request through the engine" data-scene={scene}>
+      <Drawing layout={wide} shown={first} />
+      <Drawing layout={tall} shown={first} />
       <div className="sends" role="group" aria-label="Send a request">
         {probes.map((p, i) => (
           <button

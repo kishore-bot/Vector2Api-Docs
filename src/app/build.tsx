@@ -62,7 +62,7 @@ async function assets() {
       `<g fill="none" stroke-width="${mark.width}" stroke-linecap="round">` +
       `<path opacity=".5" d="${mark.right}"/><path opacity=".85" d="${mark.left}"/></g></svg>`,
   );
-  const browser = ["client", "editor", "graphs"];
+  const browser = ["client", "editor", "graphs", "scene"];
   await bundle({
     entrypoints: browser.map((name) => `./src/app/browser/${name}.ts`),
     outdir: "dist",
@@ -73,11 +73,11 @@ async function assets() {
 }
 
 /** The home page: the install command and the first app of the first guide, the recorded answers, the map. */
-async function home(pages: Page[]) {
+async function home(pages: Page[], scene: string) {
   const text = await read("start");
   const start = quickstart(text);
   const snippets = [code(start.install, "bash"), code(firstPython(text), "python")];
-  return <HomeView start={start} snippets={snippets} probes={await probes()} pages={pages} />;
+  return <HomeView start={start} snippets={snippets} probes={await probes()} pages={pages} scene={scene} />;
 }
 
 /** What other features add below the article of a guide. */
@@ -102,7 +102,7 @@ async function build() {
   const sections: Section[] = [];
   // The name of a file says what is in it, so a browser may keep it for good.
   const marks = new Map<string, string>();
-  for (const name of [...Object.keys(copies), "client.js", "graphs.js"].filter((name) => /\.(css|js)$/.test(name)))
+  for (const name of [...Object.keys(copies), "client.js", "graphs.js", "scene.js"].filter((name) => /\.(css|js)$/.test(name)))
     marks.set(name, Bun.hash(await Bun.file(OUT + name).bytes()).toString(36));
   const version = (name: string) => `${name}?v=${marks.get(name)}`;
   for (const [i, page] of pages.entries()) {
@@ -121,7 +121,7 @@ async function build() {
     const view = (
       <PageView page={page} pages={pages} chart={chart} version={version} contents={contents}>
         {isHome ? (
-          await home(pages)
+          await home(pages, version("scene.js"))
         ) : chapter ? (
           <Chapter page={page.id} chapters={chapters} article={drawn.article} />
         ) : (

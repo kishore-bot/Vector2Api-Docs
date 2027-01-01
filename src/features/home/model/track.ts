@@ -69,17 +69,24 @@ export function piecesOf(stations: Station[]): Piece[] {
 
 const round = (n: number) => +n.toFixed(1);
 
+/** The corner at `b` of a way from `a` to `c`: where the round begins and where it ends. */
+export function corner(a: Point, b: Point, c: Point, radius = 22): [Point, Point] {
+  const toward = ([tx, ty]: Point): Point => {
+    const long = Math.hypot(tx - b[0], ty - b[1]) || 1;
+    const share = Math.min(radius, long / 2) / long;
+    return [b[0] + (tx - b[0]) * share, b[1] + (ty - b[1]) * share];
+  };
+  return [toward(a), toward(c)];
+}
+
 /** An SVG path along the points, its corners rounded. */
 export function path(points: Point[], radius = 22) {
-  const toward = ([x, y]: Point, [tx, ty]: Point): Point => {
-    const long = Math.hypot(tx - x, ty - y) || 1;
-    const share = Math.min(radius, long / 2) / long;
-    return [x + (tx - x) * share, y + (ty - y) * share];
-  };
   const p = ([x, y]: Point) => `${round(x)} ${round(y)}`;
   let d = `M${p(points[0])}`;
-  for (let i = 1; i < points.length - 1; i++)
-    d += `L${p(toward(points[i], points[i - 1]))}Q${p(points[i])} ${p(toward(points[i], points[i + 1]))}`;
+  for (let i = 1; i < points.length - 1; i++) {
+    const [from, to] = corner(points[i - 1], points[i], points[i + 1], radius);
+    d += `L${p(from)}Q${p(points[i])} ${p(to)}`;
+  }
   return d + `L${p(points.at(-1)!)}`;
 }
 

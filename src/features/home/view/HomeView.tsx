@@ -39,11 +39,14 @@ export function HomeView({
   snippets: [install, app],
   probes,
   pages,
+  scene = "scene.js",
 }: {
   start: Quickstart;
   snippets: string[];
   probes: Answered[];
   pages: Stop[];
+  /** The file of the 3D line. */
+  scene?: string;
 }) {
   return (
     <>
@@ -68,7 +71,7 @@ export function HomeView({
           </p>
         </div>
       </section>
-      <LiveLine probes={probes} />
+      <LiveLine probes={probes} scene={scene} />
       <section className="network">
         <h2>Every guide, on one map</h2>
         <NetworkMap pages={pages} />

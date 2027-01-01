@@ -136,6 +136,8 @@ introduces = ["module ai, [ai]", "@agent, tools", "approval", "memory, rag, eval
 number = "19"
 page = "19-fast"
 title = "Fast"
+ready = true
+introduces = ["@cached", "measuring", "profiler, replicas, shared cache (named)"]
 
 [[chapter]]
 number = "20"

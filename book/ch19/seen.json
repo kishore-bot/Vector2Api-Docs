@@ -1,0 +1,65 @@
+[
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 0,
+  "out": "POST    /poll/{choice} -> Poll.cast\nGET     /poll/slow -> Poll.slow\nGET     /poll -> Poll.tally\napp.py:45: info: GET /poll (Poll.tally) is open to everybody: public=True\napp.py:49: info: GET /poll/slow (Poll.slow) is open to everybody: public=True\napp.py:41: info: POST /poll/{choice} (Poll.cast) is open to everybody: public=True\nok",
+  "name": "check"
+ },
+ {
+  "say": "",
+  "run": "POST /poll/yes",
+  "status": 200,
+  "out": "1",
+  "name": "vote"
+ },
+ {
+  "say": "",
+  "run": "vector2 explain | sed -n '/^routes:/,/^$/p'",
+  "status": 0,
+  "out": "routes:\n  POST /poll/{choice}: through Python: Poll.cast: its body is not only `return await self.a.b(parameters)`\n  GET /poll/slow: through Python: Poll.slow: its body is not only `return await self.a.b(parameters)`\n  GET /poll: without Python",
+  "name": "explain"
+ },
+ {
+  "say": "",
+  "run": "python measure.py",
+  "status": 0,
+  "out": "very first request: about 7 ms\na new connection each time, middle of 200: about 1.8 ms\none connection kept, middle of 200: about 0.5 ms",
+  "name": "measure"
+ },
+ {
+  "say": "",
+  "run": "python outside.py",
+  "status": 0,
+  "out": "one vote written by another program",
+  "name": "outside"
+ },
+ {
+  "say": "",
+  "run": "GET /poll",
+  "status": 200,
+  "out": "{\"yes\":1}",
+  "name": "stale"
+ },
+ {
+  "say": "",
+  "run": "GET /poll",
+  "status": 200,
+  "out": "{\"yes\":2}",
+  "name": "fresh"
+ },
+ {
+  "say": "",
+  "run": "POST /poll/yes",
+  "status": 200,
+  "out": "3",
+  "name": "own"
+ },
+ {
+  "say": "",
+  "run": "GET /poll",
+  "status": 200,
+  "out": "{\"yes\":3}",
+  "name": "own-read"
+ }
+]

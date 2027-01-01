@@ -1,0 +1,41 @@
+hashes = true
+
+[[before]]
+name = "check"
+run = "vector2 check"
+has = ["ok"]
+
+[[call]]
+name = "vote"
+method = "POST"
+path = "/poll/yes"
+
+[[call]]
+name = "explain"
+run = "vector2 explain | sed -n '/^routes:/,/^$/p'"
+
+[[call]]
+name = "measure"
+run = "python measure.py"
+
+[[call]]
+name = "outside"
+run = "python outside.py"
+
+[[call]]
+name = "stale"
+path = "/poll"
+
+[[call]]
+name = "fresh"
+wait = 6
+path = "/poll"
+
+[[call]]
+name = "own"
+method = "POST"
+path = "/poll/yes"
+
+[[call]]
+name = "own-read"
+path = "/poll"

@@ -45,6 +45,7 @@ export function GuideView({
         <aside className="toc">
           <p>On this page</p>
           <nav aria-label="On this page">
+            <i className="gone" aria-hidden="true" />
             <i className="dot" aria-hidden="true" />
             {guide.toc.map(({ slug, name }) => (
               <a key={slug} href={"#" + slug}>

@@ -31,17 +31,20 @@ function bindContents() {
   if (!links.length) return;
   const dot = document.querySelector<HTMLElement>(".toc .dot")!;
   const parts = links.map((a) => document.getElementById(a.hash.slice(1)));
-  let shown = -1;
+  const gone = document.querySelector<HTMLElement>(".toc .gone")!;
+  let shown = -2;
   const show = () => {
     const active = activeSection(parts.map((part) => part?.getBoundingClientRect().top));
     if (active === shown) return;
     links[shown]?.classList.remove("active");
     links[active]?.classList.add("active");
     shown = active;
-    dot.classList.toggle("on", active >= 0);
-    if (active < 0) return;
-    const at = links[active].offsetTop;
-    dot.style.transform = `translateY(${at + 8}px)`;
+    dot.classList.add("on");
+    // Before the first heading the dot waits at the top of the line.
+    const at = active < 0 ? 0 : links[active].offsetTop;
+    const down = active < 0 ? 0 : at + 8;
+    dot.style.transform = `translateY(${down}px)`;
+    gone.style.transform = `scaleY(${down / gone.parentElement!.offsetHeight})`;
     // A long list scrolls along, so the dot stays in sight.
     const box = dot.closest<HTMLElement>(".toc")!;
     if (at < box.scrollTop || at > box.scrollTop + box.clientHeight - 90) box.scrollTop = at - box.clientHeight / 2;

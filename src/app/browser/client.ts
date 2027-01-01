@@ -25,6 +25,9 @@ bindDemo();
 bindReference();
 bindGuide();
 
+// A list of stations unfolds when the reader opens it, not when the page does.
+document.addEventListener("click", (e) => (e.target as Element).closest("summary")?.parentElement!.classList.add("clicked"));
+
 document.addEventListener("keydown", (e) => {
   if (document.getElementById("workbench")?.hasAttribute("open")) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {

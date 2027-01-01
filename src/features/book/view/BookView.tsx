@@ -35,6 +35,7 @@ export function Contents({
               {id === page && sections.length > 0 && (
                 <div className="toc sections">
                   <nav aria-label="Sections of this chapter">
+                    <i className="gone" aria-hidden="true" />
                     <i className="dot" aria-hidden="true" />
                     {sections.map(({ slug, name }, i) => (
                       <a key={slug} href={"#" + slug}>

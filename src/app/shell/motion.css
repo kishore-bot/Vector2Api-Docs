@@ -14,9 +14,10 @@
     .primary a::after { transition: transform 0.18s cubic-bezier(0.3, 1.4, 0.5, 1); }
     .track a::before { transition: transform 0.14s cubic-bezier(0.3, 1.8, 0.5, 1); }
     .track a:hover::before { transform: scale(1.3); }
-    .route[open] .track { animation: unfold 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .route.clicked[open] .track { animation: unfold 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
     .route summary::after { transition: transform 0.16s; }
     .toc .dot { transition: transform 0.24s cubic-bezier(0.3, 1.35, 0.5, 1), opacity 0.16s; }
+    .toc .gone { transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
     .primary-button, .second-button { transition: transform 0.12s; }
     :is(.primary-button, .second-button):active { transform: translateY(2px); }
     dialog[open] { animation: open 0.18s cubic-bezier(0.2, 0.9, 0.2, 1); }

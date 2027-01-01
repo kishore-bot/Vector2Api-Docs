@@ -63,17 +63,39 @@ export async function probes(list: Probe[] = PROBES, folder = "book/"): Promise<
   );
 }
 
-/** One field on each line, as long as it does not fit on one. */
+/** Set out over short lines: what fits stays on one line, and the plain fields of an object that
+ *  does not fit share lines. */
 function pretty(text: string): string {
-  const write = (v: unknown, pad: string): string => {
-    const short = JSON.stringify(v);
-    if (v === null || typeof v !== "object" || short.length + pad.length <= 84) return short;
+  const WIDE = 66;
+  const line = (v: unknown): string =>
+    v === null || typeof v !== "object"
+      ? JSON.stringify(v)
+      : Array.isArray(v)
+        ? `[${v.map(line).join(", ")}]`
+        : `{${Object.entries(v).map(([key, item]) => JSON.stringify(key) + ": " + line(item)).join(", ")}}`;
+  const write = (v: unknown, pad: string, before = 0): string => {
+    const short = line(v);
+    if (v === null || typeof v !== "object" || pad.length + before + short.length < WIDE) return short;
     const inner = pad + "  ";
-    const list = Array.isArray(v);
-    const parts = list
-      ? (v as unknown[]).map((item) => write(item, inner))
-      : Object.entries(v).map(([key, item]) => JSON.stringify(key) + ": " + write(item, inner));
-    return `${list ? "[" : "{"}\n${parts.map((part) => inner + part).join(",\n")}\n${pad}${list ? "]" : "}"}`;
+    if (Array.isArray(v)) return `[\n${v.map((item) => inner + write(item, inner)).join(",\n")}\n${pad}]`;
+    const fields = Object.entries(v);
+    if (fields.every(([, item]) => item === null || typeof item !== "object")) {
+      const rows: string[] = [];
+      for (const [key, item] of fields) {
+        const field = JSON.stringify(key) + ": " + line(item);
+        const row = rows.at(-1);
+        // Room for the brace or the comma at the end of the row.
+        if (row !== undefined && inner.length + row.length + field.length + 3 < WIDE) rows[rows.length - 1] += ", " + field;
+        else rows.push(field);
+      }
+      // An object of the answer itself keeps one field on a line; only one inside a list is packed.
+      if (rows.length > 1 && fields.length > 3) return `{${rows.join(",\n" + pad + " ")}}`;
+    }
+    const parts = fields.map(([key, item]) => {
+      const name = JSON.stringify(key) + ": ";
+      return inner + name + write(item, inner, name.length);
+    });
+    return `{\n${parts.join(",\n")}\n${pad}}`;
   };
   return write(JSON.parse(text), "");
 }

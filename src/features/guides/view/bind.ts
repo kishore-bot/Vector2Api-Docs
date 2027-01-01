@@ -33,22 +33,31 @@ function bindContents() {
   const parts = links.map((a) => document.getElementById(a.hash.slice(1)));
   const gone = document.querySelector<HTMLElement>(".toc .gone")!;
   let shown = -2;
+  /** Puts the dot and the read part of the line where they belong. A list that is put away has no size: then it waits
+   *  until it is seen. */
+  const place = () => {
+    const height = gone.parentElement!.offsetHeight;
+    if (!height || shown < -1) return;
+    // Before the first heading the dot waits at the top of the line.
+    const at = shown < 0 ? 0 : links[shown].offsetTop;
+    const down = shown < 0 ? 0 : at + 8;
+    dot.classList.add("on");
+    dot.style.transform = `translateY(${down}px)`;
+    gone.style.transform = `scaleY(${down / height})`;
+    // A long list scrolls along, so the dot stays in sight.
+    const box = dot.closest<HTMLElement>(".toc")!;
+    if (at < box.scrollTop || at > box.scrollTop + box.clientHeight - 90) box.scrollTop = at - box.clientHeight / 2;
+  };
   const show = () => {
     const active = activeSection(parts.map((part) => part?.getBoundingClientRect().top));
     if (active === shown) return;
     links[shown]?.classList.remove("active");
     links[active]?.classList.add("active");
     shown = active;
-    dot.classList.add("on");
-    // Before the first heading the dot waits at the top of the line.
-    const at = active < 0 ? 0 : links[active].offsetTop;
-    const down = active < 0 ? 0 : at + 8;
-    dot.style.transform = `translateY(${down}px)`;
-    gone.style.transform = `scaleY(${down / gone.parentElement!.offsetHeight})`;
-    // A long list scrolls along, so the dot stays in sight.
-    const box = dot.closest<HTMLElement>(".toc")!;
-    if (at < box.scrollTop || at > box.scrollTop + box.clientHeight - 90) box.scrollTop = at - box.clientHeight / 2;
+    place();
   };
+  // Also when the list is opened, and when its lines wrap anew.
+  new ResizeObserver(place).observe(gone.parentElement!);
   // Everything above the reading line counts as seen, so a heading that is jumped over changes state too.
   let watcher: IntersectionObserver | undefined;
   const watch = () => {

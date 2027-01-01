@@ -68,7 +68,7 @@
 .got { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 26px; }
 .status { margin-top: -6px; font-size: 64px; font-weight: 850; line-height: 1.1; letter-spacing: -0.03em; color: var(--ok); font-variant-numeric: tabular-nums; }
 .result.refused .status { color: var(--no); }
-.got pre { padding: 12px 16px; border-radius: 4px; background: var(--solid); font-size: 13px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.got pre { padding: 12px 16px; border-radius: 4px; background: var(--solid); font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* The map */
 .network { margin-top: 64px; }
@@ -170,7 +170,9 @@
   .tall .train span::before { top: 4px; left: 5px; width: 7px; height: 10px; box-shadow: 10px 0 var(--bg), 20px 0 var(--bg); }
   .tall .train span::after { display: none; }
 
-  .network, .request, .strip { margin-top: 84px; }
+  .request, .strip { margin-top: 84px; }
+  /* The room of the longest answer already lies above the map. */
+  .network { margin-top: 24px; }
   .hub, .fan { display: none; }
   .columns { grid-template-columns: minmax(0, 1fr); margin-top: -12px; }
   .map-line, .map-line + .map-line { margin: 0; border-bottom: 1px solid var(--line); }

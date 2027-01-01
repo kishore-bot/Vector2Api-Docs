@@ -35,8 +35,12 @@ test("the six requests of the live line are answered by the runs of the book", a
 });
 
 // The room under the line is that of the tallest answer: one long answer would leave a hole under all the others.
-test("no answer of the live line is more than a few lines", async () => {
-  for (const one of await probes()) expect([one.id, one.body.split("\n").length <= 8]).toEqual([one.id, true]);
+test("no answer of the live line is more than a few lines, and none so wide that it breaks", async () => {
+  for (const one of await probes()) {
+    const lines = one.body.split("\n");
+    expect([one.id, lines.length <= 10, Math.max(...lines.map((l) => l.length)) <= 68]).toEqual([one.id, true, true]);
+    expect(() => JSON.parse(one.body)).not.toThrow();
+  }
 });
 
 test("the train stops before the last station, not on it", async () => {

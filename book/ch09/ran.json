@@ -7,7 +7,6 @@
  "app_login/app.py": "a47e88364e33b1af1c44294804e298cf223ee91c1b0f71407c8ded37a02f5187",
  "app_login/vector.toml": "82f8d76de89f7a8543a4e4678aeb20c5d1a301452d9e25832af3afc4393a582c",
  "app_oauth/app.py": "223c127e6abdf84972d5b890f7b1bcd68545800e599c16eaf52acd93a30677f3",
- "app_oauth/secrets.toml": "9858d709abdf5edd8566f3d8cd3b891c73fd30565b7245c5fbefb2cb3f36be0f",
  "app_oauth/vector.toml": "d1f2b6d8bf619c8abe5bfa58f828e59b55519ab96b09d9e25e7c864889f034b8",
  "app_oauth_http/app.py": "223c127e6abdf84972d5b890f7b1bcd68545800e599c16eaf52acd93a30677f3",
  "app_oauth_http/vector.toml": "75547cf37b503ed37165fb816353a20d03ed6a18821986cddeb8f789d1f80133",

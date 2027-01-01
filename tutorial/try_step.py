@@ -41,7 +41,7 @@ def command(line: str, app: str = "app", seconds: int = 300) -> tuple[int, str]:
 
 def sources() -> list[Path]:
     """The files of the apps, before anything ran: what a run makes is not one of them."""
-    made = {".vector", "migrations", "__pycache__"}  # what a run makes: keys, migrations, caches
+    made = {".vector", "migrations", "__pycache__", "secrets.toml"}  # what a run makes: keys, migrations, caches
     return [p for p in HERE.glob("app*/**/*") if p.is_file() and not made & set(p.parts) and p.suffix not in (".db", ".db-shm", ".db-wal")]
 
 

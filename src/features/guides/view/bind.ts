@@ -69,7 +69,27 @@ function bindContents() {
   watch();
 }
 
+/** A drawing that is made line by line waits until it is seen, and is made once. */
+function bindSeen() {
+  const watcher = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries)
+        if (isIntersecting) {
+          target.classList.add("seen");
+          watcher.unobserve(target);
+        }
+    },
+    { threshold: 0.2 },
+  );
+  // Without this script nothing waits: the drawing is whole.
+  for (const drawing of all(".releases table")) {
+    drawing.classList.add("waiting");
+    watcher.observe(drawing);
+  }
+}
+
 export function bindGuide() {
   bindCopy();
   bindContents();
+  bindSeen();
 }

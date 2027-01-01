@@ -43,6 +43,7 @@ export function PageView({
         {contents && <link rel="stylesheet" href={version("book.css")} />}
         {page.id === "book" && <link rel="stylesheet" href={version("title.css")} />}
         {page.id === "architecture" && <link rel="stylesheet" href={version("layers.css")} />}
+        {page.id === "releases" && <link rel="stylesheet" href={version("releases.css")} />}
         {home && <link rel="stylesheet" href={version("home.css")} />}
         {chart && (
           <>

@@ -1,0 +1,59 @@
+/* The year of releases: a line of twelve stations, and the versions as bars. Both are tables. */
+.releases { margin: 34px 0 52px; }
+.releases table { width: 100%; margin: 0; border-collapse: collapse; }
+article .releases table { display: block; overflow: visible; margin: 0; font-size: 1em; }
+.releases caption { display: block; margin-bottom: 14px; text-align: left; font-size: 18px; font-weight: 850; }
+.releases :is(thead, tbody) { display: block; }
+.releases :is(th, td) { min-width: 0; padding: 0; border: 0; }
+
+.year tr { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.year th { position: relative; display: grid; justify-items: center; padding-top: 38px; font-size: 14px; font-weight: 700; color: var(--muted); }
+.year th abbr { text-decoration: none; }
+.year th.large { color: var(--text); font-weight: 850; }
+/* The line, piece by piece, and on it the station. */
+.year th::before { content: ""; position: absolute; top: 12px; right: 0; left: 0; height: 7px; background: var(--c); transform-origin: left; }
+.year th:first-child::before { left: 50%; border-radius: 4px 0 0 4px; }
+.year th:last-child::before { right: 50%; border-radius: 0 4px 4px 0; }
+.year th::after { content: ""; position: absolute; top: 7px; left: calc(50% - 9px); width: 18px; height: 18px; border: 4px solid var(--c); border-radius: 50%; background: var(--bg); }
+.year th.large::after { top: 0; left: calc(50% - 16px); width: 32px; height: 32px; border-width: 7px; border-color: var(--text); }
+.year td { text-align: center; }
+/* The name of a monthly update is said by the key; on the picture only the two large ones have words. */
+.year td:not(.large) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.year td.large span { display: block; width: 62px; margin: 4px 0 0 calc(50% - 31px); font-size: 13px; font-weight: 750; line-height: 1.2; color: var(--text); }
+article .releases .key { margin: 16px 0 38px; font-size: 14.5px; color: var(--muted); }
+
+.overlap thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.overlap tr { display: grid; grid-template-columns: repeat(18, minmax(0, 1fr)); row-gap: 5px; margin-top: 16px; }
+.overlap th { grid-column: 1 / -1; text-align: left; font-size: 15px; font-weight: 750; color: var(--soft); }
+.overlap td { grid-row: 2; position: relative; display: grid; align-content: center; min-height: 52px; padding: 6px 10px 3px; line-height: 1.2; }
+.overlap td.none { display: none; }
+.overlap td::before { content: ""; position: absolute; inset: 0 1px; border-radius: 4px; transform-origin: left; }
+.overlap td.all::before { background: var(--text); }
+.overlap td.security::before { border: 3px solid var(--text); }
+.overlap td :is(span, small) { position: relative; font-size: 14px; font-weight: 800; color: var(--text); }
+.overlap td small { font-size: 12.5px; font-weight: 400; color: var(--muted); }
+.overlap td.all :is(span, small) { color: var(--bg); }
+
+/* Drawn once, when it is first seen. Only lines, stations and bars move: the words are there from the start. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.still) .releases .waiting {
+    th::before, td::before { animation: draw 0.24s linear both paused; animation-delay: calc(var(--i, 0) * 60ms); }
+    &.year th::after { animation: station 0.22s ease-out both paused; animation-delay: calc(var(--i) * 60ms + 60ms); }
+    &.overlap td::before { animation-duration: 0.3s; animation-delay: calc(0.5s + var(--i) * 0.18s); }
+    &.overlap td.security::before { animation-delay: calc(0.74s + var(--i) * 0.18s); }
+    &.seen *::before, &.seen *::after { animation-play-state: running !important; }
+  }
+}
+@keyframes draw { from { transform: scaleX(0); } }
+@keyframes station { from { opacity: 0; transform: scale(0.4); } }
+
+@media (max-width: 620px) {
+  .year th { font-size: 11px; }
+  .year th::after { width: 14px; height: 14px; top: 9px; left: calc(50% - 7px); border-width: 3px; }
+  .year th.large::after { width: 24px; height: 24px; top: 4px; left: calc(50% - 12px); border-width: 5px; }
+  .year td.large span { font-size: 11.5px; }
+  .overlap td { padding-inline: 7px; }
+  .overlap td span { font-size: 12.5px; }
+  .overlap td small { font-size: 11px; }
+}
+@media print { .releases *::before, .releases *::after { animation: none !important; } }

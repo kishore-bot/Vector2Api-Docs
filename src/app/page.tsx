@@ -42,6 +42,7 @@ export function PageView({
         <link rel="stylesheet" href={version("motion.css")} />
         {contents && <link rel="stylesheet" href={version("book.css")} />}
         {page.id === "book" && <link rel="stylesheet" href={version("title.css")} />}
+        {page.id === "architecture" && <link rel="stylesheet" href={version("layers.css")} />}
         {home && <link rel="stylesheet" href={version("home.css")} />}
         {chart && (
           <>

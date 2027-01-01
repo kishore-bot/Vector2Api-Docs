@@ -12,6 +12,7 @@ import { files, firstPython, read } from "../features/guides/model/content";
 import { code } from "../features/guides/view/code";
 import { block } from "../features/guides/view/diagram";
 import { GuideView } from "../features/guides/view/GuideView";
+import { Layers } from "../features/guides/view/Layers";
 import { guide } from "../features/guides/viewmodel/guide";
 import { quickstart } from "../features/home/model/home";
 import { probes } from "../features/home/model/probes";
@@ -35,6 +36,7 @@ const copies = {
   "home.css": "src/features/home/view/home.css",
   "book.css": "src/features/book/view/book.css",
   "title.css": "src/features/book/view/title.css",
+  "layers.css": "src/features/guides/view/layers.css",
   "workspace.css": "src/app/shell/workspace.css",
   "motion.css": "src/app/shell/motion.css",
   "plot.css": "src/features/performance/view/plot.css",
@@ -117,6 +119,7 @@ async function build() {
     const chart = page.id === "performance";
     if (chart)
       drawn.article = drawn.article.replace("<h2", html(<ChartView />) + "<h2");
+    if (page.id === "architecture") drawn.article = drawn.article.replace("<h2", html(<Layers />) + "<h2");
     const chapter = chapters.find((one) => one.id === page.id);
     if (chapter?.listings) drawn.article = captions(drawn.article, chapter.number!, chapter.listings);
     const contents = chapter && <Contents page={page.id} chapters={chapters} sections={drawn.toc} />;

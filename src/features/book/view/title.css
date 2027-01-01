@@ -1,0 +1,60 @@
+/* The title page of the book: the book as a thing, and its contents in parts. */
+.cover-page #nav.contents, .cover-page .edge, .cover-page .head :is(.fold, .size, .print) { display: none; }
+.title { width: 100%; max-width: 1040px; margin: auto; }
+.front { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 56px; align-items: center; min-height: 430px; }
+.front h1 { font-size: clamp(54px, 7vw, 88px); font-weight: 850; line-height: 1; letter-spacing: -0.035em; }
+.front p { max-width: 28em; margin-top: 18px; color: var(--soft); font-size: 19px; }
+.front .links { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; min-height: 104px; margin-top: 28px; }
+.resume { visibility: hidden; }
+.resume.known { visibility: visible; }
+
+/* The book, 250 by 340 and 46 thick, seen a little from the side. Only `transform` moves. */
+.tome { display: block; justify-self: center; width: 250px; height: 340px; perspective: 1500px; }
+.tome > .body { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateX(4deg) rotateY(-30deg); }
+.tome :is(.back, .fore, .head-edge, .foot-edge, .leaf, .cover, .face, .inside) { position: absolute; display: block; }
+.tome .back { inset: 0; border-radius: 3px 10px 10px 3px; background: color-mix(in srgb, var(--c) 58%, #000); box-shadow: 26px 22px 0 rgb(0 0 0 / 0.22); transform: translateZ(-23px); }
+.light .tome .back { box-shadow: 26px 22px 0 rgb(20 32 43 / 0.06); }
+/* The edges of the pages: fine lines, drawn once. */
+.tome :is(.fore, .head-edge, .foot-edge) { background: repeating-linear-gradient(var(--to, 90deg), #f4f1ea 0 2px, #c9c5bb 2px 3px); }
+.tome .fore { top: 5px; left: 220px; width: 44px; height: 330px; transform: rotateY(90deg); }
+.tome :is(.head-edge, .foot-edge) { left: 0; width: 242px; height: 44px; --to: 0deg; }
+.tome .head-edge { top: -17px; transform: rotateX(90deg); }
+.tome .foot-edge { top: 313px; transform: rotateX(-90deg); }
+.tome .leaf { top: 5px; left: 0; width: 242px; height: 330px; border-radius: 0 3px 3px 0; background: #fbfaf7; color: #14202b; transform-origin: left; }
+.tome :is(.under, .turning) { padding: 40px 26px; font-size: 27px; line-height: 1.2; }
+.tome .under { transform: translateZ(20px); }
+.tome .turning { transform: translateZ(21px); backface-visibility: hidden; }
+.tome .cover { inset: 0; transform-origin: left; transform-style: preserve-3d; transform: translateZ(23px); }
+.tome .face, .tome .inside { inset: 0; border-radius: 3px 10px 10px 3px; backface-visibility: hidden; }
+.tome .face { display: flex; flex-direction: column; justify-content: space-between; padding: 30px 24px 34px 30px; background: var(--c); color: #14202b; box-shadow: inset 12px 0 0 color-mix(in srgb, var(--c) 78%, #000); }
+.light .tome .face { color: #fff; }
+.tome strong { font-size: 34px; font-weight: 850; line-height: 1.05; letter-spacing: -0.02em; }
+.tome svg { width: 100%; height: auto; fill: var(--c); stroke: currentColor; stroke-width: 7px; stroke-linecap: round; stroke-linejoin: round; }
+.tome svg path { fill: none; }
+.tome .inside { background: color-mix(in srgb, var(--c) 30%, #fbfaf7); transform: rotateY(180deg); }
+
+.parts { columns: 3 280px; column-gap: 44px; margin-top: 40px; }
+.part { break-inside: avoid; margin-bottom: 36px; }
+.part h2 { padding-bottom: 8px; border-bottom: 6px solid var(--c); border-radius: 3px; font-size: 22px; font-weight: 850; }
+.part ol { margin: 8px 0 0; padding: 0; list-style: none; }
+.part li > * { display: grid; grid-template-columns: 34px 1fr; padding: 8px 6px 5px 2px; border-radius: 4px; line-height: 1.35; text-decoration: none; }
+.part li > span { color: var(--muted); }
+.part a:hover { background: var(--solid); color: var(--text); }
+.part b { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--ink); }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.still) {
+    .tome .cover { transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .tome:hover .cover, .tome:focus-visible .cover { transform: translateZ(23px) rotateY(-26deg); }
+    .tome.opening .cover { transform: translateZ(23px) rotateY(-158deg); transition-duration: 0.34s; }
+    .tome.opening .turning { transform: translateZ(22px) rotateY(-148deg); transition: transform 0.26s 0.1s cubic-bezier(0.4, 0, 0.2, 1); }
+  }
+}
+
+@media (max-width: 860px) {
+  .front { grid-template-columns: minmax(0, 1fr); gap: 34px; padding-top: 16px; }
+  .front .tome { width: 188px; height: 256px; }
+  .tome > .body { width: 250px; height: 340px; transform-origin: top left; transform: scale(0.75) rotateX(4deg) rotateY(-30deg); }
+  .front .links { min-height: 104px; margin-top: 20px; }
+  .parts { margin-top: 20px; }
+}

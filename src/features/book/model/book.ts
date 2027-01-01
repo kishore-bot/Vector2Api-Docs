@@ -6,9 +6,10 @@
 import { createHash } from "node:crypto";
 import { block, entry, LANGUAGES, read as fileOf, type Seen } from "../../../core/seen";
 import type { Listing } from "./listings";
+import type { Planned } from "./parts";
 
-/** `number` and `listings` belong to a chapter; the page of the contents has neither. */
-export type BookPage = { id: string; title: string; text: string; number?: string; listings?: Listing[] };
+/** `number` and `listings` belong to a chapter; the page of the contents has the plan of all and its opening words. */
+export type BookPage = { id: string; title: string; text: string; number?: string; listings?: Listing[]; planned?: Planned[]; intro?: string };
 /** `number` is "0" to "21" or a letter for an appendix. A chapter without `ready` is only named in the contents. */
 type Chapter = { number: string; page: string; title: string; menu?: string; ready?: boolean };
 
@@ -122,5 +123,6 @@ export async function book(folder = "book/"): Promise<BookPage[]> {
       }),
   );
   const intro = (await Bun.file(folder + "contents.md").exists()) ? await read(folder + "contents.md") : "";
-  return [{ id: "book", title: "Contents", text: contents(plan.chapter, intro) } as BookPage, ...ready];
+  const front: BookPage = { id: "book", title: "Contents", text: contents(plan.chapter, intro), planned: plan.chapter, intro: intro.trim() };
+  return [front, ...ready];
 }

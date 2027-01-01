@@ -41,6 +41,7 @@ export function PageView({
         <link rel="stylesheet" href={version("workspace.css")} />
         <link rel="stylesheet" href={version("motion.css")} />
         {contents && <link rel="stylesheet" href={version("book.css")} />}
+        {page.id === "book" && <link rel="stylesheet" href={version("title.css")} />}
         {home && <link rel="stylesheet" href={version("home.css")} />}
         {chart && (
           <>
@@ -57,7 +58,7 @@ export function PageView({
           }}
         />
       </head>
-      <body className={(home ? "landing line-start" : (contents ? "book" : "document") + " line-" + lineOf(page.group))}>
+      <body className={(home ? "landing line-start" : (contents ? (page.id === "book" ? "book cover-page" : "book") : "document") + " line-" + lineOf(page.group))}>
         <a className="skip" href="#main">
           Skip to content
         </a>

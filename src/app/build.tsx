@@ -5,6 +5,7 @@ import { mark } from "../core/brand";
 import { book } from "../features/book/model/book";
 import { captions } from "../features/book/model/listings";
 import { Chapter, Contents } from "../features/book/view/BookView";
+import { TitleView } from "../features/book/view/TitleView";
 import { write as sectionsFile, type Section } from "../core/sections";
 import { catalog, type Page } from "../features/guides/model/catalog";
 import { files, firstPython, read } from "../features/guides/model/content";
@@ -33,6 +34,7 @@ const copies = {
   "style.css": "src/core/theme/style.css",
   "home.css": "src/features/home/view/home.css",
   "book.css": "src/features/book/view/book.css",
+  "title.css": "src/features/book/view/title.css",
   "workspace.css": "src/app/shell/workspace.css",
   "motion.css": "src/app/shell/motion.css",
   "plot.css": "src/features/performance/view/plot.css",
@@ -122,6 +124,8 @@ async function build() {
       <PageView page={page} pages={pages} chart={chart} version={version} contents={contents}>
         {isHome ? (
           await home(pages, version("scene.js"))
+        ) : chapter?.planned ? (
+          <TitleView chapters={chapter.planned} intro={chapter.intro!} />
         ) : chapter ? (
           <Chapter page={page.id} chapters={chapters} article={drawn.article} />
         ) : (

@@ -1,10 +1,44 @@
 import { all } from "../../../core/dom";
 
+/** A chapter keeps its place; the title page offers to go on there. Its button has its room from the start. */
+function bindPlace() {
+  const page = location.pathname.split("/").pop()!.replace(".html", "");
+  const resume = document.querySelector<HTMLAnchorElement>("[data-resume]");
+  try {
+    if (page.startsWith("book-")) localStorage.reading = page;
+    if (!resume) return;
+    const last = document.querySelector<HTMLAnchorElement>(`a[data-on][href="${localStorage.reading}.html"]`);
+    if (!last) return;
+    resume.href = last.getAttribute("href")!;
+    resume.textContent = last.dataset.on!;
+    resume.classList.add("known");
+  } catch {
+    // Storage is off: there is no place to go on from.
+  }
+}
+
+/** A click on the book opens its cover and turns the first page; then the chapter opens. */
+function bindTome() {
+  const tome = document.querySelector<HTMLAnchorElement>(".tome");
+  if (!tome) return;
+  tome.addEventListener("click", (e) => {
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("still");
+    if (still || e.button || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    tome.classList.add("opening");
+    setTimeout(() => location.assign(tome.href), 370);
+  });
+  // Back from the chapter the book is shut again.
+  addEventListener("pageshow", () => tome.classList.remove("opening"));
+}
+
 /** The reader of the book: the contents can be put away, the arrow keys and a swipe turn the page, and the text can be
  *  made larger. */
 export function bindBook(larger: () => void) {
   if (!document.body.classList.contains("book")) return;
   const root = document.documentElement;
+  bindPlace();
+  bindTome();
   const turn = (side: "before" | "after") => document.querySelector<HTMLAnchorElement>(".edge." + side)?.click();
   /** Keys and swipes on these mean something else. */
   const taken = (target: EventTarget | null) =>

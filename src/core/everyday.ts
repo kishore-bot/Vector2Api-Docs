@@ -22,6 +22,7 @@ const SAYINGS: Record<string, string> = {
   "feature toggle experiment": "flag feature",
   "github gitlab": "webhook",
   "google facebook oauth sso": "oidc outside provider login",
+  "partner third-party client app share access on behalf of": "oauth login",
   "hide exclude": "dto-out answer field",
   "image picture photo avatar": "file upload",
   "immediately realtime live push chat": "live websocket session message",

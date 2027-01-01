@@ -1,0 +1,11 @@
+[app]
+name = "many"
+
+[server]
+http_tcp = true
+
+[limits]
+request_deadline = 3
+
+[pools]
+blocking = 2

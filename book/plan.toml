@@ -94,6 +94,8 @@ introduces = ["@job, retries, dead jobs", "schedules", "durable @event, Send, @l
 number = "13"
 page = "13-together"
 title = "Many things at once"
+ready = true
+introduces = ["together, scope", "@on(blocking), @on(cpu), [pools]", "overload 503, deadline 504", "cancelling"]
 
 [[chapter]]
 number = "14"

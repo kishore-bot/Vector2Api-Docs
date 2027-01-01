@@ -1,0 +1,30 @@
+hashes = true
+output = "server"
+
+[[before]]
+name = "check"
+run = "vector2 check"
+has = ["ok"]
+
+[[before]]
+name = "asyncdef"
+app = "app_asyncdef"
+run = "vector2 check"
+code = 1
+
+[[call]]
+name = "together"
+run = "python timing.py together"
+
+[[call]]
+name = "beside"
+run = "python timing.py beside"
+
+[[call]]
+name = "many"
+run = "python timing.py many"
+
+[[call]]
+name = "forever"
+path = "/work/forever"
+status = 504

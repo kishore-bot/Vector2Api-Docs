@@ -1,0 +1,51 @@
+[
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 0,
+  "out": "GET     /items/both-at-once -> Items.both_at_once\nGET     /items/one-by-one -> Items.one_by_one\nGET     /work/forever -> Work.forever\nGET     /work/ping -> Work.ping\nGET     /work/right -> Work.right\nGET     /work/wrong -> Work.wrong\napp.py:44: info: GET /items/both-at-once (shop.Items.both_at_once) is open to everybody: public=True\napp.py:40: info: GET /items/one-by-one (shop.Items.one_by_one) is open to everybody: public=True\napp.py:70: info: GET /work/forever (Work.forever) is open to everybody: public=True\napp.py:52: info: GET /work/ping (Work.ping) is open to everybody: public=True\napp.py:66: info: GET /work/right (Work.right) is open to everybody: public=True\napp.py:56: info: GET /work/wrong (Work.wrong) is open to everybody: public=True\nok",
+  "name": "check"
+ },
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 1,
+  "out": "error: Work.read is an async def, so it does not need @on(blocking). Remove it, or make the slow part a normal def of its own.\n  app.py:7\n  |\n7 |     async def read(self) -> str:\n  |               ^^^^",
+  "name": "asyncdef"
+ },
+ {
+  "say": "",
+  "run": "python timing.py together",
+  "status": 0,
+  "out": "one by one: 200 after about 2 s\nat once: 200 after about 1 s",
+  "name": "together"
+ },
+ {
+  "say": "",
+  "run": "python timing.py beside",
+  "status": 0,
+  "out": "ping while /work/wrong runs: 200 after about 1 s\nping while /work/right runs: 200 at once",
+  "name": "beside"
+ },
+ {
+  "say": "",
+  "run": "python timing.py many",
+  "status": 0,
+  "out": "6 answers with 200\n12 answers with 503\n12 answers with 504",
+  "name": "many"
+ },
+ {
+  "say": "",
+  "run": "GET /work/forever",
+  "status": 504,
+  "out": "{\"error\":{\"code\":\"E_DEADLINE\",\"message\":\"the answer took too long\"}}",
+  "name": "forever"
+ },
+ {
+  "say": "",
+  "run": "vector2 dev",
+  "status": 0,
+  "out": "ready  https://127.0.0.1:8443 in 0.16 s\nWork.wrong (app.py:57) held up all requests for at least 936 ms. Put the slow call into a method with @on(blocking), or @on(cpu) for a calculation, and await it.\nstopped",
+  "name": "server"
+ }
+]

@@ -1,0 +1,105 @@
+[
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 0,
+  "out": "POST    /links -> Links.add\nGET     /links -> Links.all\nPUT     /links/{name} -> Links.change\nDELETE  /links/{name} -> Links.delete\nGET     /go/{name} -> Go.open\napp.py:33: info: GET /go/{name} (Go.open) is open to everybody: public=True\napp.py:16: info: GET /links (Links.all) is open to everybody: public=True\nok",
+  "name": "check"
+ },
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 0,
+  "out": "POST    /links -> Links.add\nGET     /links -> Links.all\nPUT     /links/{name} -> Links.change\nDELETE  /links/{name} -> Links.delete\nGET     /go/{name} -> Go.open\napp.py:33: info: GET /go/{name} (Go.open) is open to everybody: public=True\napp.py:16: info: GET /links (Links.all) is open to everybody: public=True\nok",
+  "name": "check-counter"
+ },
+ {
+  "say": "",
+  "run": "POST /links",
+  "status": 201,
+  "out": "location: /go/venv\n{\"name\":\"venv\",\"url\":\"https://docs.python.org/3/library/venv.html\"}",
+  "name": "add",
+  "body": "{\"name\":\"venv\",\"url\":\"https://docs.python.org/3/library/venv.html\"}",
+  "token": "dev-token"
+ },
+ {
+  "say": "",
+  "run": "POST /links",
+  "status": 409,
+  "out": "{\"error\":{\"code\":\"E_CONFLICT\",\"message\":\"name is taken\",\"fields\":[{\"in\":\"body\",\"field\":\"name\",\"rule\":\"unique\",\"message\":\"is taken\"}]}}",
+  "name": "taken",
+  "body": "{\"name\":\"venv\",\"url\":\"https://github.com\"}",
+  "token": "dev-token"
+ },
+ {
+  "say": "",
+  "run": "POST /links",
+  "status": 401,
+  "out": "{\"error\":{\"code\":\"E_UNAUTHORIZED\",\"message\":\"send one valid bearer token\"}}",
+  "name": "nobody",
+  "body": "{\"name\":\"cpython\",\"url\":\"https://github.com/python/cpython\"}"
+ },
+ {
+  "say": "",
+  "run": "POST /links",
+  "status": 422,
+  "out": "{\"error\":{\"code\":\"E_VALIDATION\",\"message\":\"the request is not valid\",\"fields\":[{\"in\":\"body\",\"field\":\"name\",\"rule\":\"pattern\",\"message\":\"does not have the expected form\"},{\"in\":\"body\",\"field\":\"url\",\"rule\":\"pattern\",\"message\":\"does not have the expected form\"}]}}",
+  "name": "bad",
+  "body": "{\"name\":\"Bad Name\",\"url\":\"https://evil.example/\"}",
+  "token": "dev-token"
+ },
+ {
+  "say": "",
+  "run": "GET /go/venv",
+  "status": 303,
+  "out": "location: https://docs.python.org/3/library/venv.html",
+  "name": "go"
+ },
+ {
+  "say": "",
+  "run": "PUT /links/venv",
+  "status": 200,
+  "out": "{\"name\":\"venv\",\"url\":\"https://github.com/python/cpython\"}",
+  "name": "change",
+  "body": "{\"url\":\"https://github.com/python/cpython\"}",
+  "token": "dev-token"
+ },
+ {
+  "say": "",
+  "run": "GET /links",
+  "status": 200,
+  "out": "[{\"name\":\"venv\",\"url\":\"https://github.com/python/cpython\"}]",
+  "name": "list"
+ },
+ {
+  "say": "",
+  "run": "DELETE /links/venv",
+  "status": 204,
+  "out": "",
+  "name": "delete",
+  "token": "dev-token"
+ },
+ {
+  "say": "",
+  "run": "GET /go/venv",
+  "status": 404,
+  "out": "{\"error\":{\"code\":\"E_NOT_FOUND\",\"message\":\"Link not found\"}}",
+  "name": "gone"
+ },
+ {
+  "say": "",
+  "run": "POST /links",
+  "status": 201,
+  "out": "{\"name\":\"venv\",\"url\":\"https://docs.python.org/3/library/venv.html\"}",
+  "name": "counter-add",
+  "body": "{\"name\":\"venv\",\"url\":\"https://docs.python.org/3/library/venv.html\"}",
+  "token": "dev-token"
+ },
+ {
+  "say": "",
+  "run": "GET /go/venv",
+  "status": 500,
+  "out": "{\"error\":{\"code\":\"E_INTERNAL\",\"message\":\"LinkRepo.one writes, and it was called by a @query, which only reads: use @command\"}}",
+  "name": "counter-go"
+ }
+]

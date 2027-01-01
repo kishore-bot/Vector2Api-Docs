@@ -1,0 +1,89 @@
+hashes = true
+
+[[before]]
+name = "check"
+run = "vector2 check"
+has = ["ok"]
+
+[[before]]
+name = "check-counter"
+app = "app_counter"
+run = "vector2 check"
+has = ["ok"]
+
+[[call]]
+name = "add"
+method = "POST"
+path = "/links"
+token = "dev-token"
+body = '{"name":"venv","url":"https://docs.python.org/3/library/venv.html"}'
+answers = ["location"]
+status = 201
+
+[[call]]
+name = "taken"
+method = "POST"
+path = "/links"
+token = "dev-token"
+body = '{"name":"venv","url":"https://github.com"}'
+status = 409
+
+[[call]]
+name = "nobody"
+method = "POST"
+path = "/links"
+body = '{"name":"cpython","url":"https://github.com/python/cpython"}'
+status = 401
+
+[[call]]
+name = "bad"
+method = "POST"
+path = "/links"
+token = "dev-token"
+body = '{"name":"Bad Name","url":"https://evil.example/"}'
+status = 422
+
+[[call]]
+name = "go"
+path = "/go/venv"
+answers = ["location"]
+status = 303
+
+[[call]]
+name = "change"
+method = "PUT"
+path = "/links/venv"
+token = "dev-token"
+body = '{"url":"https://github.com/python/cpython"}'
+
+[[call]]
+name = "list"
+path = "/links"
+
+[[call]]
+name = "delete"
+method = "DELETE"
+path = "/links/venv"
+token = "dev-token"
+status = 204
+
+[[call]]
+name = "gone"
+path = "/go/venv"
+status = 404
+
+[[call]]
+app = "app_counter"
+name = "counter-add"
+method = "POST"
+path = "/links"
+token = "dev-token"
+body = '{"name":"venv","url":"https://docs.python.org/3/library/venv.html"}'
+status = 201
+
+[[call]]
+app = "app_counter"
+name = "counter-go"
+path = "/go/venv"
+status = 500
+has = ["only reads"]

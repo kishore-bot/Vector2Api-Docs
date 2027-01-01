@@ -1,0 +1,15 @@
+[app]
+name = "golinks"
+
+[server]
+http_tcp = true
+
+[modules]
+use = ["db", "sqlite"]
+
+[db]
+kind = "sqlite"
+name = "golinks.db"
+
+[answers]
+redirects = ["https://docs.python.org", "https://github.com"]

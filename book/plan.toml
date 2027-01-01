@@ -10,12 +10,15 @@ ready = true
 number = "1"
 page = "01-start"
 title = "Getting started"
+introduces = ["uv install", "App, @unit, @query", "dataclass answers", "public=True", "check, dev, new", "422 405 404", "features and services (first look)"]
 ready = true
 
 [[chapter]]
 number = "2"
 page = "02-shortener"
 title = "Project: a link shortener"
+ready = true
+introduces = ["modules and vector.toml", "Model and key()", "dataclasses as input and output", "Pattern", "@db, @repo", "allow=, public=True, Caller, tokens=", "Created, NoContent, Redirect", "@query only reads"]
 
 [[chapter]]
 number = "3"

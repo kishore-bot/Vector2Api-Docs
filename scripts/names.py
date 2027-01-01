@@ -1,12 +1,12 @@
 """Writes `src/core/names.json`: what each module of `vector2` offers. Vecto checks its answers with it.
-Only reads the files of the engine; runs none. Usage: python scripts/names.py ["../Vector2Api 2.0"]"""
+Only reads the files of the engine; runs none. Usage: python scripts/names.py ["../../Vector2Api 2.0"]"""
 
 import ast
 import json
 import sys
 from pathlib import Path
 
-root = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).parents[2] / "Vector2Api 2.0")
+root = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).parents[3] / "Vector2Api 2.0")
 tops = [root / "engine/python/python/vector2", *sorted((root / "modules").glob("**/python/vector2"))]
 
 

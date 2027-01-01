@@ -68,7 +68,7 @@
 .got { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 26px; }
 .status { margin-top: -6px; font-size: 64px; font-weight: 850; line-height: 1.1; letter-spacing: -0.03em; color: var(--ok); font-variant-numeric: tabular-nums; }
 .result.refused .status { color: var(--no); }
-.got pre { padding: 12px 16px; border-radius: 4px; background: var(--solid); font-size: 13px; line-height: 1.55; }
+.got pre { padding: 12px 16px; border-radius: 4px; background: var(--solid); font-size: 13px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* The map */
 .network { margin-top: 88px; }
@@ -133,7 +133,7 @@
     .strip a:hover b { transform: scale(1.18); }
     .sends button { transition: transform 0.12s; }
     .sends button:active { transform: translateY(2px); }
-    .map-line[open] .track { animation: unfold 0.22s ease-out; }
+    .map-line.clicked[open] .track { animation: unfold 0.22s ease-out; }
   }
 }
 

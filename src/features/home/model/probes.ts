@@ -67,7 +67,7 @@ export async function probes(list: Probe[] = PROBES, folder = "book/"): Promise<
 function pretty(text: string): string {
   const write = (v: unknown, pad: string): string => {
     const short = JSON.stringify(v);
-    if (v === null || typeof v !== "object" || short.length + pad.length <= 46) return short;
+    if (v === null || typeof v !== "object" || short.length + pad.length <= 84) return short;
     const inner = pad + "  ";
     const list = Array.isArray(v);
     const parts = list

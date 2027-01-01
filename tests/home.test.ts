@@ -4,6 +4,7 @@ import { renderToStaticMarkup as html } from "react-dom/server";
 import { read } from "../src/features/guides/model/content";
 import { quickstart } from "../src/features/home/model/home";
 import { PROBES, probes } from "../src/features/home/model/probes";
+import { halt, wide } from "../src/features/home/model/track";
 import { columns } from "../src/features/home/model/map";
 import { HomeView } from "../src/features/home/view/HomeView";
 
@@ -31,6 +32,19 @@ test("the six requests of the live line are answered by the runs of the book", a
   expect(six[0].stations).toContain("python");
   expect(six[1].stations).not.toContain("python");
   expect(JSON.parse(six[4].body).error.code).toBe("E_UNAUTHORIZED");
+});
+
+// The room under the line is that of the tallest answer: one long answer would leave a hole under all the others.
+test("no answer of the live line is more than a few lines", async () => {
+  for (const one of await probes()) expect([one.id, one.body.split("\n").length <= 8]).toEqual([one.id, true]);
+});
+
+test("the train stops before the last station, not on it", async () => {
+  for (const one of await probes()) {
+    const end = wide.stations[one.stations.at(-1)!];
+    const [x, y] = halt(wide, one.stations).at;
+    expect(Math.hypot(end[0] - x, end[1] - y)).toBeGreaterThanOrEqual(52);
+  }
 });
 
 test("a request that no run recorded, or with another number, stops the build", async () => {

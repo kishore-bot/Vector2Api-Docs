@@ -97,7 +97,7 @@ export function way(layout: Layout, stations: Station[]): Point[] {
 /** Where the train comes to stand: before the last station, turned along the line. At a station that refuses it stays
  *  clear of the sign. */
 export function halt(layout: Layout, stations: Station[]) {
-  const short = layout.name === "tall" ? 38 : stations.at(-1) === "answer" ? 40 : 54;
+  const short = layout.name === "tall" ? 38 : 54;
   const points = way(layout, stations);
   const [[ax, ay], [bx, by]] = [points.at(-2)!, points.at(-1)!];
   const long = Math.hypot(bx - ax, by - ay);

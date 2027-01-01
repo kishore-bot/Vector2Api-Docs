@@ -1,8 +1,14 @@
 """Runs one step of the tutorial for real: `try.toml` says which commands and calls, and what must come back.
 
-It writes `seen.json`, what a reader sees. The pages show that file, so they cannot promise something else."""
+It writes `seen.json`, what a reader sees. The pages show that file, so they cannot promise something else.
 
+The book uses it too: `try_step.py FOLDER` runs the `try.toml` of another folder. There an entry of `before` and
+`after` may name its app folder (`app = "app_wrong"`), and with `hashes = true` a run that ends well writes `ran.json`:
+which files and answers belong together. `TRY_PORT` is the port to serve on; what is written down says 8443."""
+
+import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -10,16 +16,37 @@ import time
 import tomllib
 from pathlib import Path
 
-HERE = Path(__file__).parent
+HERE = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).parent).resolve()
 APP = HERE / "app"
-URL = "https://127.0.0.1:8443"
+PORT = os.environ.get("TRY_PORT", "8443")
+URL = f"https://127.0.0.1:{PORT}"
 READY = re.compile(r"^\S*ready ", re.M)  # not the "already" of another line
 COLOURS = re.compile(r"\x1b\[[0-9;]*m")
 
 
-def command(line: str, seconds: int = 60) -> tuple[int, str]:
-    done = subprocess.run(["bash", "-c", line], cwd=APP, capture_output=True, text=True, timeout=seconds)
-    return done.returncode, COLOURS.sub("", done.stdout + done.stderr).strip()
+def clean(text: str) -> str:
+    """What a reader sees: no colours, and the port of `vector2 dev`."""
+    return COLOURS.sub("", text).replace(f":{PORT}", ":8443").strip()
+
+
+def command(line: str, app: str = "app", seconds: int = 300) -> tuple[int, str]:
+    # One pipe for both, so the lines stand in the order a terminal shows.
+    done = subprocess.run(["bash", "-c", line], cwd=HERE / app, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=seconds)
+    return done.returncode, clean(done.stdout)
+
+
+def sources() -> list[Path]:
+    """The files of the apps, before anything ran: what a run makes is not one of them."""
+    return [p for p in HERE.glob("app*/**/*") if p.is_file() and "__pycache__" not in p.parts]
+
+
+def digests(apps: list[Path]) -> dict[str, str]:
+    """A hash of each file of the apps, of the plan and of what was seen. Line ends do not count."""
+    files = [*apps, HERE / "seen.json", HERE / "try.toml"]
+    return {
+        p.relative_to(HERE).as_posix(): hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+        for p in sorted(files)
+    }
 
 
 def curl(call: dict) -> list[str]:
@@ -43,15 +70,24 @@ def wrong(call: dict, said: str) -> str:
 
 def main() -> int:
     plan, seen, bad = tomllib.loads((HERE / "try.toml").read_text()), [], []
+    apps = sources()
+
+    # An old proof must not stand beside new files: only a run that ends well writes it again.
+    if plan.get("hashes"):
+        (HERE / "ran.json").unlink(missing_ok=True)
 
     def note(what: dict, said: str, status: int, fault: str) -> None:
+        if (name := what.get("name")) and any(one.get("name") == name for one in seen):
+            bad.append(f"two entries are named {name}")
         seen.append({"say": what.get("say", ""), "run": what.get("show", ""), "status": status, "out": said})
+        if name:
+            seen[-1]["name"] = name
         if fault:
             bad.append(f"{what['show']}\n  {fault}\n  it gave ({status}): {said[-2500:]}")
 
     for one in plan.get("before", []):
         one.setdefault("show", one["run"])
-        code, said = command(one["run"])
+        code, said = command(one["run"], one.get("app", "app"))
         note(one, said, code, wrong(one, said) or ("" if code == one.get("code", 0) or one.get("any_code") else f"expected exit code {one.get('code', 0)}"))
     if bad:
         print("\n\n".join(bad))
@@ -62,7 +98,8 @@ def main() -> int:
     beside = subprocess.Popen(["bash", "-c", plan["serve"]], cwd=APP) if "serve" in plan else None
     if plan.get("call"):
         log = (HERE / "server.log").open("w+")
-        server = subprocess.Popen(["vector2", "dev"], cwd=APP, stdout=log, stderr=log)
+        port = ["--port", PORT] if "TRY_PORT" in os.environ else []
+        server = subprocess.Popen(["vector2", "dev", *port], cwd=APP, stdout=log, stderr=log)
         try:
             for _ in range(150):
                 text = (HERE / "server.log").read_text()
@@ -87,13 +124,17 @@ def main() -> int:
                     done = subprocess.run([*curl(call), "-w", "\n%{http_code}"], capture_output=True, text=True)
                     said, _, code = done.stdout.rpartition("\n")
                     status = int(code or 0)
+                said = clean(said)
                 call["show"] = f"{call.get('method', 'GET')} {call['path']}"
                 fault = wrong(call, said) or ("" if status == call.get("status", 200) else f"expected status {call.get('status', 200)}")
                 note(call, said, status, fault)
                 seen[-1] |= {key: call[key] for key in ("body", "token", "during") if key in call}
                 if found := call.get("keep") and re.search(call["keep"]["find"], said):
                     kept[call["keep"]["name"]] = found[1]
-            text = COLOURS.sub("", (HERE / "server.log").read_text())
+            text = clean((HERE / "server.log").read_text())
+            if name := plan.get("ready"):
+                lines = "\n".join(line for line in text.splitlines() if READY.match(line))
+                note({"name": name, "show": "vector2 dev"}, lines, 0, "")
             if fault := wrong(plan.get("log", {}), text):
                 bad.append(f"the output of the server: {fault}\n{text[-2500:]}")
             if bad:
@@ -109,9 +150,11 @@ def main() -> int:
         beside.kill()
     for one in plan.get("after", []):
         one.setdefault("show", one["run"])
-        code, said = command(one["run"])
+        code, said = command(one["run"], one.get("app", "app"))
         note(one, said, code, wrong(one, said) or ("" if code == one.get("code", 0) or one.get("any_code") else f"expected exit code {one.get('code', 0)}"))
     (HERE / "seen.json").write_text(json.dumps(seen, indent=1))
+    if plan.get("hashes") and not bad:
+        (HERE / "ran.json").write_text(json.dumps(digests(apps), indent=1) + "\n")
     print("\n\n".join(bad))
     return int(bool(bad))
 

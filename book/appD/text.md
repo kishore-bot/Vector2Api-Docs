@@ -18,10 +18,10 @@ compare speed or say that one is better; the ideas differ, and chapter 4 explain
 | `BackgroundTasks` or a task queue | `@job` | 12 |
 | Middleware | `@around` and `@guard` | [around.md](around.md) |
 | `lifespan` | `@on_start` and `@on_stop`, and providers with `yield` | 6 |
-| `StreamingResponse` | `@stream` and `Flow` | 14 |
+| `yield` in a path operation, `StreamingResponse`, server-sent events | `@stream` and `Flow` | 14 |
 | WebSocket routes | `@session` | 14 |
 | `TestClient` | the module `testing` | 10 |
-| The automatic docs page | the module `openapi` | 17 |
+| The automatic docs at `/docs` and `/redoc` | the module `openapi`, which serves `/docs` | 17 |
 
 ## Things that work differently
 
@@ -29,7 +29,8 @@ compare speed or say that one is better; the ideas differ, and chapter 4 explain
 - **Every method states its return type**, and only the fields of that type leave.
 - **A body must be a class.** A `dict` is refused at the start.
 - **A `@db` body is a description**, not code that runs per request. Do not write `if` in it.
-- **The server is part of it.** `vector2 dev` and `vector2 run` serve; there is no separate ASGI server.
+- **The server is part of it.** FastAPI is run by an ASGI server such as Uvicorn. Here `vector2 dev` and
+  `vector2 run` serve by themselves.
 - **An unknown field in a body is refused**, and the refused value is never sent back.
 
 ## Moving one app
@@ -37,3 +38,6 @@ compare speed or say that one is better; the ideas differ, and chapter 4 explain
 Move one group of routes at a time. Write the dataclasses first, then the unit, then the tables. Keep the old
 service running beside it and compare the answers for the same requests. Check who may call each route: where
 FastAPI was open by default, decide now, and write it down in the code.
+
+The left column was checked against the documentation at [fastapi.tiangolo.com](https://fastapi.tiangolo.com/),
+read on 1 January 2027, when its newest release was 0.170.9 of 31 December 2026.

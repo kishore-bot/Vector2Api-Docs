@@ -1,6 +1,6 @@
 /** What ran and what came back, as a page shows it. The tutorial and the book read the same files. */
 
-export type Call = { path: string; method?: string; token?: string; body?: string; headers?: string[] };
+export type Call = { path: string; method?: string; token?: string; body?: string; headers?: string[]; form?: string[] };
 /** One entry of `seen.json`, written by `tutorial/try_step.py`. */
 export type Seen = Omit<Call, "path"> & { say: string; run: string; status: number; out: string; during?: Call; name?: string };
 
@@ -19,13 +19,14 @@ export function block(language: string, text: string) {
   return `${fence}${language}\n${text.trimEnd()}\n${fence}`;
 }
 
-export function curl({ path, method = "GET", token, body, headers = [] }: Call) {
+export function curl({ path, method = "GET", token, body, headers = [], form = [] }: Call) {
   const words = ["curl -k"];
   // With a body curl sends POST by itself.
-  if (method !== "GET" && !(body && method === "POST")) words.push("-X " + method);
+  if (method !== "GET" && !((body || form.length) && method === "POST")) words.push("-X " + method);
   words.push(path.includes("?") ? `"${URL}${path}"` : URL + path);
   // A real token is long, and another one at each login.
   if (token) words.push(`-H "Authorization: Bearer ${token.length > 40 ? "$TOKEN" : token}"`);
+  for (const part of form) words.push(`-F ${part}`);
   for (const header of headers) words.push(`-H "${header}"`);
   if (body) words.push(`-H "Content-Type: application/json" -d '${body.replaceAll("'", "'\\''")}'`);
   return block("bash", words.join(" "));

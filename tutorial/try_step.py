@@ -57,6 +57,8 @@ def curl(call: dict) -> list[str]:
         line += ["-H", f"Authorization: Bearer {token}"]
     if "body" in call:
         line += ["-H", "Content-Type: application/json", "-d", call["body"]]
+    for part in call.get("form", []):
+        line += ["-F", part]
     for header in call.get("headers", []):
         line += ["-H", header]
     return [*line, URL + call["path"]]
@@ -99,7 +101,8 @@ def serve(app: str, calls: list, plan: dict, note, seen: list, bad: list) -> boo
                 said, status = stream.communicate()[0].strip(), 200
             else:
                 head = HERE / "head.txt"
-                done = subprocess.run([*curl(call), "-D", str(head), "-w", "\n%{http_code}"], capture_output=True, text=True)
+                # In the chapter folder: a form may name a file that a `before` command made there.
+                done = subprocess.run([*curl(call), "-D", str(head), "-w", "\n%{http_code}"], cwd=HERE, capture_output=True, text=True)
                 said, _, code = done.stdout.rpartition("\n")
                 status = int(code or 0)
                 # `answers = ["location"]`: headers of the answer that a reader should see, above the body.
@@ -110,7 +113,7 @@ def serve(app: str, calls: list, plan: dict, note, seen: list, bad: list) -> boo
             call["show"] = f"{call.get('method', 'GET')} {call['path']}"
             fault = wrong(call, said) or ("" if status == call.get("status", 200) else f"expected status {call.get('status', 200)}")
             note(call, said, status, fault)
-            seen[-1] |= {key: call[key] for key in ("body", "token", "during", "headers") if key in call}
+            seen[-1] |= {key: call[key] for key in ("body", "token", "during", "headers", "form") if key in call}
             if found := call.get("keep") and re.search(call["keep"]["find"], said):
                 kept[call["keep"]["name"]] = found[1]
         text = clean((HERE / "server.log").read_text())

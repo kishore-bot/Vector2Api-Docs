@@ -1,0 +1,62 @@
+[
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 0,
+  "out": "POST    /orders/{id}/cancel -> Orders.cancel\nGET     /orders/{id} -> Orders.get\nPOST    /help/approve -> Help.approve\nPOST    /help/ask -> Help.ask\nPOST    /help/shorten -> Help.shorten\nok",
+  "name": "check"
+ },
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 0,
+  "out": "POST    /orders/{id}/cancel -> Orders.cancel\nGET     /orders/{id} -> Orders.get\nPOST    /help/approve -> Help.approve\nPOST    /help/ask -> Help.ask\nPOST    /help/shorten -> Help.shorten\nok",
+  "name": "tool"
+ },
+ {
+  "say": "",
+  "run": "vector2 dev",
+  "status": 0,
+  "out": "module call failed: Failed (not_ready): agents: Help.ask: the app has no route Orders.remove. Write Class.method of a route, or rag:source.\nerror: the module agents cannot start: the module failed. The reason is in the log.\nNothing is running. Waiting for a change",
+  "name": "tool-dev"
+ },
+ {
+  "say": "A second program, in a terminal of its own. Leave it running",
+  "run": "python fake_model.py",
+  "status": 0,
+  "out": ""
+ },
+ {
+  "say": "",
+  "run": "POST /help/ask",
+  "status": 200,
+  "out": "{\"run\":\"01a2d162-e073-73e5-b399-46f27a752344\",\"agent\":\"Help.ask\",\"state\":\"done\",\"text\":\"The order is on its way.\",\"steps\":[{\"tool\":\"Orders.get\",\"status\":\"done\"}],\"usage\":{\"input\":20,\"output\":10,\"calls\":2},\"waiting\":null}",
+  "name": "where",
+  "body": "{\"question\":\"Where is order 7?\"}",
+  "token": "bob-token"
+ },
+ {
+  "say": "",
+  "run": "POST /help/ask",
+  "status": 200,
+  "out": "{\"run\":\"01a2d162-e0b7-7459-8a43-15f3c9f54a78\",\"agent\":\"Help.ask\",\"state\":\"done\",\"text\":\"I cannot do that. I was offered: Orders__get.\",\"steps\":[],\"usage\":{\"input\":10,\"output\":5,\"calls\":1},\"waiting\":null}",
+  "name": "bob-cancel",
+  "body": "{\"question\":\"Cancel order 7\"}",
+  "token": "bob-token"
+ },
+ {
+  "say": "",
+  "run": "python approve.py",
+  "status": 0,
+  "out": "state: waiting\nwants to call: Orders.cancel {\"id\": 7}\nstate: done\nanswer: The order is cancelled.",
+  "name": "ann-cancel"
+ },
+ {
+  "say": "",
+  "run": "POST /help/shorten?text=a%20long%20story",
+  "status": 200,
+  "out": "\"One line: this in one line: a long story\"",
+  "name": "shorten",
+  "token": "bob-token"
+ }
+]

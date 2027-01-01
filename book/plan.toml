@@ -129,6 +129,8 @@ introduces = ["module openapi", "graphql", "mcp tools and writes", "grpc and a2a
 number = "18"
 page = "18-ai"
 title = "AI in your app"
+ready = true
+introduces = ["module ai, [ai]", "@agent, tools", "approval", "memory, rag, evals, sandbox (named)"]
 
 [[chapter]]
 number = "19"

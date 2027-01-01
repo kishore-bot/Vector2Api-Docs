@@ -1,0 +1,22 @@
+[app]
+name = "help"
+
+[server]
+http_tcp = true
+
+[modules]
+use = ["db", "sqlite", "jobs", "ai", "agents"]
+
+[db]
+kind = "sqlite"
+name = "help.db"
+
+[jobs]
+poll = "200ms"
+
+[ai]
+# A stand-in model on this computer. A real provider needs its own address and
+# the secret ai.api_key.
+provider = "openai"
+model = "small"
+base_url = "http://127.0.0.1:18643/v1"

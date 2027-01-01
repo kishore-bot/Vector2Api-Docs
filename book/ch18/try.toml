@@ -1,0 +1,44 @@
+hashes = true
+serve = "python fake_model.py"
+
+[[before]]
+name = "check"
+run = "vector2 check"
+has = ["ok"]
+
+[[before]]
+name = "tool"
+app = "app_tool"
+run = "vector2 check"
+has = ["ok"]
+
+[[before]]
+name = "tool-dev"
+app = "app_tool"
+show = "vector2 dev"
+run = "rm -rf /tmp/vecto-book-ch18t && cp -r . /tmp/vecto-book-ch18t && cd /tmp/vecto-book-ch18t && (timeout 8 vector2 dev --port 18644 2>&1 | grep -E 'agents|Nothing')"
+any_code = true
+
+[[call]]
+name = "where"
+method = "POST"
+path = "/help/ask"
+token = "bob-token"
+body = '{"question":"Where is order 7?"}'
+
+[[call]]
+name = "bob-cancel"
+method = "POST"
+path = "/help/ask"
+token = "bob-token"
+body = '{"question":"Cancel order 7"}'
+
+[[call]]
+name = "ann-cancel"
+run = "python approve.py"
+
+[[call]]
+name = "shorten"
+method = "POST"
+path = "/help/shorten?text=a%20long%20story"
+token = "bob-token"

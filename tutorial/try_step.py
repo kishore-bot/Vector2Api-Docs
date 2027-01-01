@@ -130,6 +130,9 @@ def serve(app: str, calls: list, plan: dict, note, seen: list, bad: list) -> boo
             server.wait(10)
         except subprocess.TimeoutExpired:
             server.kill()
+    # `output = "name"`: all that the server printed, also while it stopped.
+    if app == "app" and (name := plan.get("output")):
+        note({"name": name, "show": "vector2 dev"}, clean((HERE / "server.log").read_text()), 0, "")
     return True
 
 

@@ -84,10 +84,24 @@
   :root:not(.still) .edge.before:hover { transform: translateX(-4px); }
   :root:not(.still) .edge.after:hover { transform: translateX(4px); }
 }
+/* The whole book on one page. */
+.sheet + .sheet { margin-top: 96px; padding-top: 48px; border-top: 6px solid var(--c); }
+.whole > h1 { font-size: 3.4em; }
 @media print {
-  header, #nav, .edge, .paper footer, .code .bar button, .reading { display: none !important; }
-  .book .reader { padding: 0; }
+  /* Paper is white, whatever the screen was. */
+  html:root { color-scheme: light; --bg: #fff; --solid: #eef2f5; --raise: #e2e8ed; --line: #cbd5dd; --edge: #74838f; --text: #14202b; --soft: #2b3a48; --muted: #4c5c6a; --ok: #227c39; --no: #d30a00; --syn-word: #1c52a8; --syn-text: #85500a; --syn-number: #77358f; }
+  html body [class*="line-"], html body { --ink: var(--text); }
+  header, #nav, .edge, .paper footer, .code .bar button, .reading, .lit { display: none !important; }
+  .book .reader { display: block; padding: 0; }
   .book .paper { max-width: none; }
-  .code, .listing { break-inside: avoid; }
-  pre { white-space: pre-wrap; }
+  .book article, .large.book article, .large .book article { font-size: 11.5pt; }
+  .book article h1 { font-size: 22pt; }
+  pre, .large pre { font-size: 8.8pt; white-space: pre-wrap; overflow: visible; overflow-wrap: anywhere; }
+  article table { display: table; width: 100%; overflow: visible; }
+  th, td { min-width: 0; overflow-wrap: break-word; }
+  .code { break-inside: auto; overflow: visible; border: 1px solid var(--line); }
+  .code .bar { position: static; }
+  .code.short, .listing:has(.short), tr { break-inside: avoid; }
+  article :is(h1, h2, h3, h4), .listing figcaption { break-after: avoid; }
+  .sheet, .sheet + .sheet { margin-top: 0; padding-top: 0; border: 0; break-before: page; }
 }

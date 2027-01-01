@@ -59,6 +59,9 @@ export function TitleView({ chapters = NOTHING, intro }: { chapters?: Planned[];
               Go on reading
             </a>
           </p>
+          <p className="onepage">
+            <a href="book-print.html">The whole book on one page, for paper and PDF</a>
+          </p>
         </div>
       </section>
       <div className="parts" id="chapters">

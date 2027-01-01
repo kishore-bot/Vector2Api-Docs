@@ -2,8 +2,10 @@ import { copyFile, mkdir } from "node:fs/promises";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup as html } from "react-dom/server";
 import { mark } from "../core/brand";
-import { book } from "../features/book/model/book";
+import { book, type BookPage } from "../features/book/model/book";
 import { captions } from "../features/book/model/listings";
+import { whole } from "../features/book/model/print";
+import { Whole } from "../features/book/view/WholeView";
 import { Chapter, Contents } from "../features/book/view/BookView";
 import { TitleView } from "../features/book/view/TitleView";
 import { write as sectionsFile, type Section } from "../core/sections";
@@ -118,6 +120,8 @@ async function build() {
   // The pages that are not a file of `content/`: made from the folders of `tutorial/` and `book/`.
   const made = new Map([...steps, ...chapters].map((one) => [one.id, one.text]));
   const sections: Section[] = [];
+  // The articles of the chapters, for the page that has the whole book.
+  const sheets: { id: string; article: string }[] = [];
   // The name of a file says what is in it, so a browser may keep it for good.
   const marks = new Map<string, string>();
   for (const name of [...Object.keys(copies), "client.js", "graphs.js", "scene.js"].filter((name) => /\.(css|js)$/.test(name)))
@@ -138,6 +142,7 @@ async function build() {
     drawn.article = await sized(drawn.article);
     const chapter = chapters.find((one) => one.id === page.id);
     if (chapter?.listings) drawn.article = captions(drawn.article, chapter.number!, chapter.listings);
+    if (chapter && !chapter.planned) sheets.push({ id: page.id, article: drawn.article });
     const contents = chapter && <Contents page={page.id} chapters={chapters} sections={drawn.toc} />;
     const view = (
       <PageView page={page} pages={pages} chart={chart} diagrams={drawn.article.includes('class="diagram"')} version={version} contents={contents}>
@@ -161,6 +166,7 @@ async function build() {
     );
     await Bun.write(OUT + url, "<!doctype html>" + html(view));
   }
+  await wholeBook(whole(sheets), chapters, pages, version);
   await notFound(pages, version);
   await Bun.write(OUT + "search.js", sectionsFile(sections));
   await bundle({
@@ -176,6 +182,17 @@ async function build() {
     target: "node",
   });
   console.log(pages.length, "pages,", sections.length, "search entries");
+}
+
+/** The whole book on one page, for paper and PDF. It is no station of the site: search and the arrows leave it out. */
+async function wholeBook(sheets: { id: string; article: string }[], chapters: BookPage[], pages: Page[], version: (name: string) => string) {
+  const page = { id: "book-print", title: "The book on one page", group: "The book" };
+  const view = (
+    <PageView page={page} pages={pages} chart={false} diagrams={false} version={version} contents={<Contents page={page.id} chapters={chapters} sections={[]} />}>
+      <Whole sheets={sheets} intro={chapters[0].intro!} />
+    </PageView>
+  );
+  await Bun.write(OUT + "book-print.html", "<!doctype html>" + html(view));
 }
 
 /** The page for an address that has none. It is asked for from any folder, so its links start at the top. */

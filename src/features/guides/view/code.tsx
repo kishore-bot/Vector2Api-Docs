@@ -9,7 +9,7 @@ export function code(text: string, lang = "text") {
   const status = Number(/^HTTP (\d{3})/.exec(text)?.[1]);
   const came = status ? (status < 400 ? " came" : " came refused") : "";
   return html(
-    <div className={"code" + came}>
+    <div className={"code" + came + (text.split("\n").length <= 30 ? " short" : "")}>
       <div className="bar">
         <span className="language">{lang}</span>
         <button data-edit="" aria-label="Edit example">

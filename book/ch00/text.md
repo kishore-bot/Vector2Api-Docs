@@ -35,8 +35,8 @@ or 11. This book uses Python 3.15.
 
 ## What is trial
 
-The version that this book was run with is `2.0.0b2`. The letter b means beta: a test version. Names and
-behaviour may still change before 2.0.0. Keep the exact number in your install command and in your project,
+Chapter 1 installs `2.0.0b2`. The letter b means beta: a test version. Names and behaviour may still change
+before 2.0.0. Keep the exact number in your install command and in your project,
 so that an update never happens without your knowledge.
 
 The Windows packages are not signed yet, so the Windows feature Smart App Control may block them.

@@ -89,7 +89,8 @@ The tests:
 
 {{file app/test_library.py}}
 
-`client` is a fixture that the module gives. `caller(...)` makes a caller by hand, so a test can be Ann, and
+The line in `conftest.py` loads the fixtures of the module for pytest, and `pyproject.toml` says which app
+they start. `client` is such a fixture. `caller(...)` makes a caller by hand, so a test can be Ann, and
 another can be Eve of another company.
 
 {{seen "tests"}}

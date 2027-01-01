@@ -43,6 +43,9 @@ Who has no token gets 401. Both are decided in Rust before any Python runs.
 **Rows.** `@rule(NoteCan.MINE)` with an `only` method says which rows that permission sees. It is not run for
 a request. It is read once and becomes part of every statement, so it cannot be forgotten in one route.
 
+`Access` is not asked for by any route either, so it is named in `provide=`. A route that every caller with a
+token may use says `allow=SIGNED_IN`.
+
 A role is a set of permissions under a name. A token carries the role, and `Access` says what the role may do.
 
 {{seen "check"}}

@@ -30,7 +30,8 @@ async function ranIn(folder: string) {
     names.set(one.name, one);
   }
   const apps = await Array.fromAsync(new Bun.Glob("app*/**/*").scan({ cwd: folder, dot: true }));
-  const found = apps.map((p) => p.replaceAll("\\", "/")).filter((p) => !p.includes("__pycache__/"));
+  // What a run makes (keys, databases, migrations) is not a source: only the files a reader could write.
+  const found = apps.map((p) => p.replaceAll("\\", "/")).filter((p) => !/__pycache__\/|(^|\/)(\.vector|migrations)\/|\.db(-shm|-wal)?$/.test(p));
   const ran: Record<string, string> = JSON.parse(await read(folder + "ran.json"));
   const here = [...found, "seen.json", "try.toml"].sort();
   const changed = [...new Set([...here, ...Object.keys(ran)])].filter(

@@ -41,7 +41,8 @@ def command(line: str, app: str = "app", seconds: int = 300) -> tuple[int, str]:
 
 def sources() -> list[Path]:
     """The files of the apps, before anything ran: what a run makes is not one of them."""
-    return [p for p in HERE.glob("app*/**/*") if p.is_file() and "__pycache__" not in p.parts]
+    made = {".vector", "migrations", "__pycache__"}  # what a run makes: keys, migrations, caches
+    return [p for p in HERE.glob("app*/**/*") if p.is_file() and not made & set(p.parts) and p.suffix not in (".db", ".db-shm", ".db-wal")]
 
 
 def digests(apps: list[Path]) -> dict[str, str]:
@@ -150,6 +151,9 @@ def serve(app: str, calls: list, plan: dict, note, seen: list, bad: list) -> boo
 def main() -> int:
     plan, seen, bad = tomllib.loads((HERE / "try.toml").read_text()), [], []
     apps = sources()
+    # A run starts with empty databases: a user of the last run would make the sign-up of this run fail.
+    for db in HERE.glob("app*/**/*.db*"):
+        db.unlink(missing_ok=True)
 
     # An old proof must not stand beside new files: only a run that ends well writes it again.
     if plan.get("hashes"):

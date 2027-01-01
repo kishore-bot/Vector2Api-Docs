@@ -72,6 +72,7 @@ src/
 agent/                   Vecto as a LangGraph agent (Python), see agent/README.md
 agent/builder/           a second LangGraph agent that writes parts of this site, checked in a sandbox
 tutorial/                the 14 steps: the app of each step, its text, what must happen and what did
+book/                    the book: plan.toml, and for each chapter its text, its apps, try.toml and what ran
 scripts/sync.ts          brings the guides over from the backend
 tests/                   view models, assistant, and the rules below
 docs/screenshots/
@@ -88,6 +89,14 @@ Features never import each other. When one needs another, `src/app` connects the
 A new feature: make `src/features/NAME/` with the parts that it needs, put its view into `src/app/build.tsx` or `page.tsx`, and call its `bind` in `src/app/browser/client.ts`.
 
 Run all tests with `bun test` after a build.
+
+## The book
+
+`book/plan.toml` lists the chapters; `ready = true` once one is written. `chNN/text.md` brings in real files and
+answers with a line of its own: `{{file app/app.py}}`, `{{file app/app.py lines=3-12}}`, `{{seen "name"}}`. Paths are
+relative to the folder of the chapter. The build stops when a file, a line or a call is missing, and when a file
+changed after its run. Run a chapter on Linux, in a copy of its folder, with the tested `vector2` on the path:
+`TRY_PORT=18610 python try_step.py ch01`, then bring `seen.json` and `ran.json` back. The page always says 8443.
 
 ## Gemini and code editor
 

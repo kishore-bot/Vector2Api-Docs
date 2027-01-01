@@ -1,0 +1,5 @@
+[
+ {"name": "check", "say": "", "run": "vector2 check", "status": 0, "out": "ok"},
+ {"name": "wrong", "say": "", "run": "vector2 check", "status": 1, "out": "error: no"},
+ {"name": "call", "say": "The first answer", "run": "GET /hello", "status": 200, "out": "{\"a\":1}"}
+]

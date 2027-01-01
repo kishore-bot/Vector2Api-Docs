@@ -1,0 +1,22 @@
+[[chapter]]
+number = "0"
+page = "00-intro"
+title = "Introduction"
+ready = true
+
+[[chapter]]
+number = "1"
+page = "01-start"
+title = "Getting started"
+menu = "Start"
+ready = true
+
+[[chapter]]
+number = "2"
+page = "02-project"
+title = "Project: a link shortener"
+
+[[chapter]]
+number = "A"
+page = "a-markers"
+title = "Markers"

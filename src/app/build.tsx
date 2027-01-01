@@ -2,6 +2,7 @@ import { copyFile, mkdir } from "node:fs/promises";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup as html } from "react-dom/server";
 import { mark } from "../core/brand";
+import { book } from "../features/book/model/book";
 import { write as sectionsFile, type Section } from "../core/sections";
 import { catalog, type Page } from "../features/guides/model/catalog";
 import { files, firstPython, read } from "../features/guides/model/content";
@@ -92,7 +93,10 @@ async function build() {
   await mkdir(OUT, { recursive: true });
   await assets();
   const steps = await tutorial();
-  const pages = catalog(await files(), steps);
+  const chapters = await book();
+  const pages = catalog(await files(), steps, chapters);
+  // The pages that are not a file of `content/`: made from the folders of `tutorial/` and `book/`.
+  const made = new Map([...steps, ...chapters].map((one) => [one.id, one.text]));
   const sections: Section[] = [];
   // The name of a file says what is in it, so a browser may keep it for good.
   const marks = new Map<string, string>();
@@ -102,14 +106,13 @@ async function build() {
   for (const [i, page] of pages.entries()) {
     const isHome = page.id === "index";
     const url = page.id + ".html";
-    const step = steps.find((one) => one.id === page.id);
-    const text = isHome ? "" : (step?.text ?? (await read(page.id)));
-    const made = guide({ title: page.title, url }, text, block);
-    sections.push(...made.sections);
+    const text = isHome ? "" : (made.get(page.id) ?? (await read(page.id)));
+    const drawn = guide({ title: page.title, url }, text, block);
+    sections.push(...drawn.sections);
     if (page.id === "reference") sections.push(symbolSection(page, url));
     const chart = page.id === "performance";
     if (chart)
-      made.article = made.article.replace("<h2", html(<ChartView />) + "<h2");
+      drawn.article = drawn.article.replace("<h2", html(<ChartView />) + "<h2");
     const view = (
       <PageView page={page} pages={pages} chart={chart} version={version}>
         {isHome ? (
@@ -117,7 +120,7 @@ async function build() {
         ) : (
           <GuideView
             page={page}
-            guide={made}
+            guide={drawn}
             prev={pages[i - 1]}
             next={pages[i + 1]}
           >

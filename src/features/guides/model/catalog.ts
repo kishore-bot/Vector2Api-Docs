@@ -127,6 +127,7 @@ export type Page = { id: string; title: string; group: string };
 export function catalog(
   files: string[],
   tutorial: { id: string; title: string }[] = [],
+  book: { id: string; title: string }[] = [],
 ): Page[] {
   const named = new Set(Object.values(groups).flat().map(([id]) => id));
   const others = files
@@ -136,10 +137,10 @@ export function catalog(
     .sort();
   for (const id of others)
     if (!/^[\w-]+$/.test(id)) throw Error("Invalid slug " + id);
-  const steps = tutorial.map(({ id, title }): Item => [id, title]);
+  const items = (made: { id: string; title: string }[]) => made.map(({ id, title }): Item => [id, title]);
   const menu: [string, Item[]][] = Object.entries(groups);
   // Right after the first group: a new reader looks there.
-  menu.splice(1, 0, ["Tutorial", steps]);
+  menu.splice(1, 0, ["Tutorial", items(tutorial)], ["The book", items(book)]);
   menu.push([
     "More guides",
     others.map((id): Item => [id, id.replace(/[_-]/g, " ")]),

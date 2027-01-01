@@ -26,7 +26,7 @@ export function curl({ path, method = "GET", token, body, headers = [], form = [
   words.push(path.includes("?") ? `"${URL}${path}"` : URL + path);
   // A real token is long, and another one at each login.
   if (token) words.push(`-H "Authorization: Bearer ${token.length > 40 ? "$TOKEN" : token}"`);
-  for (const part of form) words.push(`-F ${part}`);
+  for (const part of form) words.push(/[;\s]/.test(part) ? `-F "${part}"` : `-F ${part}`);
   for (const header of headers) words.push(`-H "${header}"`);
   if (body) words.push(`-H "Content-Type: application/json" -d '${body.replaceAll("'", "'\\''")}'`);
   return block("bash", words.join(" "));

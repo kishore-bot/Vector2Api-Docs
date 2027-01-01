@@ -83,6 +83,8 @@ A body that a web page sends is not JSON. Mark the class with `Form()`:
 
 `Upload` is a file. `MaxSize` limits its size, and `Types` lists the kinds that you accept.
 
+`cat.png` in the command is any small PNG file.
+
 {{seen "photo"}}
 
 Now send a text file that claims to be a PNG. The `type=` in the command tells curl what to claim:

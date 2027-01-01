@@ -28,6 +28,27 @@
   "name": "tenant"
  },
  {
+  "say": "Keys for this computer, and the secret of the program without a person",
+  "run": "test -f .vector/keys/dev.key || vector2 secrets init --flavor dev > /dev/null; printf 'book-only-nightly-secret-not-for-real-use' | vector2 secrets set oauth.nightly.secret --flavor dev",
+  "status": 0,
+  "out": "stored oauth.nightly.secret for dev in secrets.toml",
+  "name": "keys"
+ },
+ {
+  "say": "",
+  "run": "vector2 check",
+  "status": 0,
+  "out": "POST    /orders/cancel -> Orders.cancel\nGET     /orders/login -> Orders.login_page\nGET     /orders/mine -> Orders.mine\napp.py:11: info: GET /orders/login (Orders.login_page) is open to everybody: public=True\nok",
+  "name": "check-oauth"
+ },
+ {
+  "say": "A partner address with http, not on this computer",
+  "run": "vector2 check",
+  "status": 1,
+  "out": "error: the module oauth refused: [oauth.clients.partner] redirect must be https, or http on 127.0.0.1 or [::1]",
+  "name": "partner-http"
+ },
+ {
   "say": "",
   "run": "POST /notes",
   "status": 200,
@@ -113,7 +134,7 @@
   "say": "",
   "run": "POST /auth/sign-up",
   "status": 200,
-  "out": "{\"expires_in\":900,\"access_token\":\"eyJhbGciOiJFUzI1NiIsInR5cCI6ImF0K2p3dCIsImtpZCI6IjAzMjA4OWY3MWM0ZWRiMzIifQ.eyJpc3MiOiJ2ZWN0b3IyLWxvZ2luIiwiYXVkIjoidmVjdG9yMiIsInN1YiI6Ijg0ZjQzYjMxODhjNzhmZjYzZjY4MGIyNTEyZTAyYWQ3IiwidGVuYW50IjoiaG9tZSIsImVwb2NoIjowLCJzaWQiOiI3MTRjNTU1ZGNmZmE3NWEwMDFjN2QwZmY2ZWViMDdlZCIsImlhdCI6MTc5ODgxMDM1NCwiZXhwIjoxNzk4ODExMjU0LCJhdXRoX3RpbWUiOjE3OTg4MTAzNTQsInBlcm1pc3Npb25zIjpbImRpYXJ5OnJlYWQiXX0.vPLLWiJjDfhVl1K8pk19AK5UcrGXEAQ34gIXEFPZMhk9dU5FZ4_ubm2RKx4tBK-DH36h8Y0Tq-jFUNU99rRL4g\",\"refresh_token\":\"7f358f4316603b7f2b0f05ddabd1df1a.Hv7452h-koX28CYZRldYRhbctgtFnQRiJHp_63Hst8Y\"}",
+  "out": "{\"expires_in\":900,\"access_token\":\"eyJhbGciOiJFUzI1NiIsInR5cCI6ImF0K2p3dCIsImtpZCI6ImUwYjQ2MWI5MDFiMzU5ZWQifQ.eyJpc3MiOiJ2ZWN0b3IyLWxvZ2luIiwiYXVkIjoidmVjdG9yMiIsInN1YiI6ImYyZmNhNDRkOGVmZTg3ZGVmMmVhYmRkZTQzOThmOGNiIiwidGVuYW50IjoiaG9tZSIsImVwb2NoIjowLCJzaWQiOiI2N2JhODkwNWE5MTUzODU1YmYzZTRhZmE3ZTM5ODZkNCIsImlhdCI6MTc5ODgzMjYzNCwiZXhwIjoxNzk4ODMzNTM0LCJhdXRoX3RpbWUiOjE3OTg4MzI2MzQsInBlcm1pc3Npb25zIjpbImRpYXJ5OnJlYWQiXX0.TMx5KotcbGEVteX06lzI_rc-4oxK4Hm-9edfH1bvTGfmM2Ts77ykA-LJt-g9q8qxdP58ONLOthp8eVONo_X71A\",\"refresh_token\":\"edaf6316670303ff318c41df5ba49163.PnnWtkrtKt8tGav4Dj3RaUfKxi7_QEWnIpLHN7hifac\"}",
   "name": "sign-up",
   "body": "{\"username\":\"ann\",\"password\":\"correct horse battery\"}"
  },
@@ -121,9 +142,9 @@
   "say": "",
   "run": "GET /diary/whoami",
   "status": 200,
-  "out": "[\"home\",\"84f43b3188c78ff63f680b2512e02ad7\"]",
+  "out": "[\"home\",\"f2fca44d8efe87def2eabdde4398f8cb\"]",
   "name": "me",
-  "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6ImF0K2p3dCIsImtpZCI6IjAzMjA4OWY3MWM0ZWRiMzIifQ.eyJpc3MiOiJ2ZWN0b3IyLWxvZ2luIiwiYXVkIjoidmVjdG9yMiIsInN1YiI6Ijg0ZjQzYjMxODhjNzhmZjYzZjY4MGIyNTEyZTAyYWQ3IiwidGVuYW50IjoiaG9tZSIsImVwb2NoIjowLCJzaWQiOiI3MTRjNTU1ZGNmZmE3NWEwMDFjN2QwZmY2ZWViMDdlZCIsImlhdCI6MTc5ODgxMDM1NCwiZXhwIjoxNzk4ODExMjU0LCJhdXRoX3RpbWUiOjE3OTg4MTAzNTQsInBlcm1pc3Npb25zIjpbImRpYXJ5OnJlYWQiXX0.vPLLWiJjDfhVl1K8pk19AK5UcrGXEAQ34gIXEFPZMhk9dU5FZ4_ubm2RKx4tBK-DH36h8Y0Tq-jFUNU99rRL4g"
+  "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6ImF0K2p3dCIsImtpZCI6ImUwYjQ2MWI5MDFiMzU5ZWQifQ.eyJpc3MiOiJ2ZWN0b3IyLWxvZ2luIiwiYXVkIjoidmVjdG9yMiIsInN1YiI6ImYyZmNhNDRkOGVmZTg3ZGVmMmVhYmRkZTQzOThmOGNiIiwidGVuYW50IjoiaG9tZSIsImVwb2NoIjowLCJzaWQiOiI2N2JhODkwNWE5MTUzODU1YmYzZTRhZmE3ZTM5ODZkNCIsImlhdCI6MTc5ODgzMjYzNCwiZXhwIjoxNzk4ODMzNTM0LCJhdXRoX3RpbWUiOjE3OTg4MzI2MzQsInBlcm1pc3Npb25zIjpbImRpYXJ5OnJlYWQiXX0.TMx5KotcbGEVteX06lzI_rc-4oxK4Hm-9edfH1bvTGfmM2Ts77ykA-LJt-g9q8qxdP58ONLOthp8eVONo_X71A"
  },
  {
   "say": "",
@@ -137,8 +158,71 @@
   "say": "",
   "run": "POST /auth/login",
   "status": 200,
-  "out": "{\"expires_in\":900,\"access_token\":\"eyJhbGciOiJFUzI1NiIsInR5cCI6ImF0K2p3dCIsImtpZCI6IjAzMjA4OWY3MWM0ZWRiMzIifQ.eyJpc3MiOiJ2ZWN0b3IyLWxvZ2luIiwiYXVkIjoidmVjdG9yMiIsInN1YiI6Ijg0ZjQzYjMxODhjNzhmZjYzZjY4MGIyNTEyZTAyYWQ3IiwidGVuYW50IjoiaG9tZSIsImVwb2NoIjowLCJzaWQiOiI5MDEzMzY4ZTA0NjUyYjM1NzI2NGYwZGM0MGE3ZGU2NiIsImlhdCI6MTc5ODgxMDM1NSwiZXhwIjoxNzk4ODExMjU1LCJhdXRoX3RpbWUiOjE3OTg4MTAzNTUsInBlcm1pc3Npb25zIjpbImRpYXJ5OnJlYWQiXX0.oJdWjwLJGZJpo8brpeZ19-h5Berj9NV9pc49w0Z53TADRVqJ-HtHwW_PDlQlgFXr83L4FCpl410qVeUbdQvz5Q\",\"refresh_token\":\"c8ffcea079f2eddd3d190d095bf574b7.Y88zwOGvDIM3Rf_cADmo914MwS-067chV_RJHR3Azlo\"}",
+  "out": "{\"expires_in\":900,\"access_token\":\"eyJhbGciOiJFUzI1NiIsInR5cCI6ImF0K2p3dCIsImtpZCI6ImUwYjQ2MWI5MDFiMzU5ZWQifQ.eyJpc3MiOiJ2ZWN0b3IyLWxvZ2luIiwiYXVkIjoidmVjdG9yMiIsInN1YiI6ImYyZmNhNDRkOGVmZTg3ZGVmMmVhYmRkZTQzOThmOGNiIiwidGVuYW50IjoiaG9tZSIsImVwb2NoIjowLCJzaWQiOiI4NTJiMGE4MzQ5NjkwZjA5ZDM3NjI5NzdmMzY2OWNjNCIsImlhdCI6MTc5ODgzMjYzNSwiZXhwIjoxNzk4ODMzNTM1LCJhdXRoX3RpbWUiOjE3OTg4MzI2MzUsInBlcm1pc3Npb25zIjpbImRpYXJ5OnJlYWQiXX0.LDCG8qhHun_ThBqWPx5pP_JE-ipCHs-UglMw4w99dhHzhVQnQfq7vz8I71_klbxQLsO9JXwuqFvIW0LILPyg5g\",\"refresh_token\":\"e4ad17307ef5d72f96ad82219f53d62c.zfrnE55aztusvl14qebXrr5n0W6KJk9ng6Wkh17oQ5M\"}",
   "name": "login",
   "body": "{\"username\":\"ann\",\"password\":\"correct horse battery\"}"
+ },
+ {
+  "say": "What another program reads first: the addresses of this login server",
+  "run": "GET /.well-known/oauth-authorization-server",
+  "status": 200,
+  "out": "{\"authorization_endpoint\":\"https://127.0.0.1:8443/oauth/authorize\",\"authorization_response_iss_parameter_supported\":true,\"claims_supported\":[\"iss\",\"sub\",\"aud\",\"iat\",\"exp\",\"auth_time\",\"nonce\",\"tenant\",\"preferred_username\"],\"code_challenge_methods_supported\":[\"S256\"],\"grant_types_supported\":[\"authorization_code\",\"refresh_token\",\"client_credentials\"],\"id_token_signing_alg_values_supported\":[\"ES256\"],\"issuer\":\"https://127.0.0.1:8443\",\"jwks_uri\":\"https://127.0.0.1:8443/.well-known/jwks.json\",\"prompt_values_supported\":[\"none\",\"login\",\"consent\"],\"response_modes_supported\":[\"query\"],\"response_types_supported\":[\"code\"],\"revocation_endpoint\":\"https://127.0.0.1:8443/oauth/revoke\",\"revocation_endpoint_auth_methods_supported\":[\"client_secret_basic\",\"client_secret_post\",\"none\"],\"scopes_supported\":[\"openid\",\"orders:read\"],\"subject_types_supported\":[\"public\"],\"token_endpoint\":\"https://127.0.0.1:8443/oauth/token\",\"token_endpoint_auth_methods_supported\":[\"client_secret_basic\",\"client_secret_post\",\"none\"]}",
+  "name": "metadata"
+ },
+ {
+  "say": "A partner's app sends a person to the login, with PKCE, and a redirect that is on the list",
+  "run": "curl -sk -i \"$BASE/oauth/authorize?client_id=partner&redirect_uri=https%3A%2F%2Fpartner.example%2Fcallback&response_type=code&scope=orders%3Aread&state=abc&code_challenge=E9pdxEKrhG9fIjVNVb1xDnVk3LrNRWAZ0QTfR0ow-2g&code_challenge_method=S256\" | grep -i \"^HTTP\\|^location\" | cut -c1-60",
+  "status": 0,
+  "out": "HTTP/2 303 \nlocation: /orders/login?return_to=%2Foauth%2Fauthorize%3Fcli",
+  "name": "person"
+ },
+ {
+  "say": "An address that is not on the list is never used",
+  "run": "curl -sk -o /dev/null -w \"%{http_code}\\n\" \"$BASE/oauth/authorize?client_id=partner&redirect_uri=https%3A%2F%2Fevil.example%2Fcallback&response_type=code&scope=orders%3Aread&code_challenge=E9pdxEKrhG9fIjVNVb1xDnVk3LrNRWAZ0QTfR0ow-2g&code_challenge_method=S256\"",
+  "status": 0,
+  "out": "400",
+  "name": "wrong-redirect"
+ },
+ {
+  "say": "A program without a person asks for its own token with its secret",
+  "run": "curl -sk -d grant_type=client_credentials -d client_id=nightly -d client_secret=book-only-nightly-secret-not-for-real-use \"$BASE/oauth/token\" | sed -E 's/\"access_token\":\"[^\"]+\"/\"access_token\":\"(hidden)\"/'; echo",
+  "status": 0,
+  "out": "{\"access_token\":\"(hidden)\",\"expires_in\":900,\"scope\":\"orders:read\",\"token_type\":\"Bearer\"}",
+  "name": "nightly-token"
+ },
+ {
+  "say": "With that token, the program reads the orders of its tenant. Its caller is client:nightly",
+  "run": "T=$(curl -sk -d grant_type=client_credentials -d client_id=nightly -d client_secret=book-only-nightly-secret-not-for-real-use \"$BASE/oauth/token\" | sed -E 's/.*\"access_token\":\"([^\"]+)\".*/\\1/'); curl -sk -H \"Authorization: Bearer $T\" \"$BASE/orders/mine\"; echo",
+  "status": 0,
+  "out": "[\"acme\",\"client:nightly\"]",
+  "name": "mine"
+ },
+ {
+  "say": "The same token may not write: it has orders:read only",
+  "run": "T=$(curl -sk -d grant_type=client_credentials -d client_id=nightly -d client_secret=book-only-nightly-secret-not-for-real-use \"$BASE/oauth/token\" | sed -E 's/.*\"access_token\":\"([^\"]+)\".*/\\1/'); curl -sk -w \"\\n%{http_code}\\n\" -X POST -H \"Authorization: Bearer $T\" \"$BASE/orders/cancel\"",
+  "status": 0,
+  "out": "{\"error\":{\"code\":\"E_FORBIDDEN\",\"message\":\"request the permission required for this operation\"}}\n403",
+  "name": "cancel"
+ },
+ {
+  "say": "A wrong secret gets no token",
+  "run": "curl -sk -w \"\\n%{http_code}\\n\" -d grant_type=client_credentials -d client_id=nightly -d client_secret=nope \"$BASE/oauth/token\"",
+  "status": 0,
+  "out": "{\"error\":\"invalid_client\",\"error_description\":\"the client or its secret is wrong\"}\n401",
+  "name": "wrong-secret"
+ },
+ {
+  "say": "A client with a browser does not get a token without a person",
+  "run": "curl -sk -w \"\\n%{http_code}\\n\" -d grant_type=client_credentials -d client_id=partner \"$BASE/oauth/token\"",
+  "status": 0,
+  "out": "{\"error\":\"unauthorized_client\",\"error_description\":\"this client does not get tokens in this way\"}\n400",
+  "name": "partner-no-secret"
+ },
+ {
+  "say": "",
+  "run": "GET /orders/mine",
+  "status": 401,
+  "out": "{\"error\":{\"code\":\"E_UNAUTHORIZED\",\"message\":\"send one valid bearer token\"}}",
+  "name": "no-token"
  }
 ]

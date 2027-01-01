@@ -1,0 +1,32 @@
+[app]
+name = "orders"
+
+[server]
+http_tcp = true
+
+[modules]
+use = ["db", "sqlite", "login", "oauth"]
+
+[db]
+kind = "sqlite"
+name = "orders.db"
+
+[login]
+issuer = "https://127.0.0.1:8443"
+sign_up = true
+cookie = true
+origins = ["https://127.0.0.1:8443"]
+tenant = "acme"
+permissions = ["orders:read", "orders:write"]
+
+[oauth]
+login_page = "/orders/login"
+
+[oauth.clients.partner]
+redirect = ["https://partner.example/callback"]
+permissions = ["orders:read"]
+
+[oauth.clients.nightly]
+secret = true
+tenant = "acme"
+permissions = ["orders:read"]

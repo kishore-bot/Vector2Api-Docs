@@ -150,8 +150,8 @@ A wrong password, and then a right one:
 
 The message does not say whether the user name or the password was wrong. In `dev` the server signs with a
 key that it makes for this run; a server needs its own key, which chapter 20 is about. Login also has API
-keys, two-step login and passkeys, described in [login.md](login.md). An API key carries only permissions that
-the account itself has, never what a role gives its owner.
+keys, two-step login and passkeys, described in [login.md](login.md). An API key holds the permissions that its
+owner has now, from the account or from a role; take the role away and the key loses them too.
 
 When the people already have accounts at Google, Entra or Keycloak, use `oidc` in place of `login`. On a
 website it needs no Python: `vector.toml` names the provider, and the module brings `/auth/oidc/login`, a
@@ -179,6 +179,91 @@ users are easier to check.
 The rules are fixed at the start. A rule that an administrator edits in a web page while the app runs is not
 this. You also cannot write any Python into `only`: it is a plan like a `@db` function.
 
+## Let another program in
+
+A partner's app wants to show Ann her orders. It must not ask Ann for her password. The partner would then hold
+the password for ever, and Ann could not take that back without changing it everywhere. Instead the partner
+sends Ann to a page of this app. Ann signs in there and says what the partner may do. The partner gets a token:
+it lasts 15 minutes, it has only the permissions of its client, and it can be taken back. That is OAuth 2.0.
+The module `oauth` gives the tokens; `login` keeps the accounts.
+
+Install it in the folder of the app: `vector2 install db sqlite login oauth`.
+
+The settings:
+
+{{file app_oauth/vector.toml}}
+
+Two kinds of client are in it. `partner` is a program with a person. Its `redirect` lists the only addresses
+that an answer may go to, and it gets tokens only after Ann has signed in. `nightly` is a program without a
+person. It has a `secret` and a `tenant`, and it asks for a token with the secret alone. `permissions` is the
+most that a client may ask for. `cookie` and `origins` let the sign-in page work in a browser.
+
+The app itself does not know about OAuth. Its routes say which permission they need, as in the rest of this
+chapter. The login page is a route of its own, and `login_page` names it. The real page has a form that posts
+to `/auth/login`; see [oauth.md](oauth.md). Here it only has to exist:
+
+{{file app_oauth/app.py}}
+
+The secret of the program without a person is stored with `vector2 secrets`, never in the file. The secret
+below is a dummy for this book; a real one comes from `openssl rand -base64 32`.
+
+{{seen "keys"}}
+
+The check knows the login page and the routes:
+
+{{seen "check-oauth"}}
+
+A partner that sends its people to a plain `http` address is refused. Nothing starts:
+
+{{seen "partner-http"}}
+
+The server of `app_oauth` is then started and asked. Another program first reads the addresses of this server:
+
+{{seen "metadata"}}
+
+Ann's browser part cannot be run here, so only the first step is shown. The partner sends Ann to `/oauth/authorize`
+with a code challenge (PKCE). Ann is not signed in, so the server sends her to the login page first:
+
+{{seen "person"}}
+
+An address that is not on the list gets no answer to that address at all. The page says the link does not work:
+
+{{seen "wrong-redirect"}}
+
+The program without a person asks for its own token, with its secret:
+
+{{seen "nightly-token"}}
+
+With that token it reads the orders of its tenant. Its caller is `client:nightly`, not a person:
+
+{{seen "mine"}}
+
+The same token may not write. It has `orders:read` only:
+
+{{seen "cancel"}}
+
+A wrong secret gets no token, and a client with a browser does not get one without a person:
+
+{{seen "wrong-secret"}}
+
+{{seen "partner-no-secret"}}
+
+And the orders need a token, as before:
+
+{{seen "no-token"}}
+
+What a token may do:
+
+- It never gives more than the client's `permissions`. For a person it never gives more than the person may do
+  at that moment, and a role counts inside those limits.
+- It is not the person. It cannot change a password, make API keys, or allow another program.
+- Take a permission away from a client, and the program loses it at its next refresh.
+- The refresh token works once. `POST /oauth/revoke` ends the access of a program.
+
+Only the answers above were run. The refresh and the revoke were not run here; the rules are in
+[oauth.md](oauth.md#what-a-token-may-do). Other clients were tried against this module outside this book: the
+official MCP Python client 2.4.1 and Authlib 1.10 both signed in. That was not run here either.
+
 ## Summary
 
 - The caller comes from a verified token, never from the body.
@@ -186,3 +271,4 @@ this. You also cannot write any Python into `only`: it is a plan like a `@db` fu
 - `allow=` says which permission a route needs; roles are sets of permissions.
 - `only` rules say which rows a permission sees; a row outside is a 404.
 - `login` gives real accounts; fixed tokens are for `dev`.
+- Another program gets a token of its own, with the permissions of its client. It never gets a password; `oauth` gives it.

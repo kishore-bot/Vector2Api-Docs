@@ -25,6 +25,26 @@ run = "vector2 check"
 code = 1
 has = ["tenant_id"]
 
+[[before]]
+name = "keys"
+app = "app_oauth"
+say = "Keys for this computer, and the secret of the program without a person"
+run = "test -f .vector/keys/dev.key || vector2 secrets init --flavor dev > /dev/null; printf 'book-only-nightly-secret-not-for-real-use' | vector2 secrets set oauth.nightly.secret --flavor dev"
+
+[[before]]
+name = "check-oauth"
+app = "app_oauth"
+run = "vector2 check"
+has = ["ok", "/orders/login"]
+
+[[before]]
+name = "partner-http"
+app = "app_oauth_http"
+say = "A partner address with http, not on this computer"
+run = "vector2 check"
+code = 1
+has = ["redirect must be https"]
+
 [[call]]
 name = "add-ann"
 method = "POST"
@@ -116,3 +136,64 @@ name = "login"
 method = "POST"
 path = "/auth/login"
 body = '{"username":"ann","password":"correct horse battery"}'
+
+[[call]]
+app = "app_oauth"
+name = "metadata"
+say = "What another program reads first: the addresses of this login server"
+path = "/.well-known/oauth-authorization-server"
+has = ["token_endpoint", "client_credentials"]
+
+[[call]]
+app = "app_oauth"
+name = "person"
+say = "A partner's app sends a person to the login, with PKCE, and a redirect that is on the list"
+run = '''curl -sk -i "$BASE/oauth/authorize?client_id=partner&redirect_uri=https%3A%2F%2Fpartner.example%2Fcallback&response_type=code&scope=orders%3Aread&state=abc&code_challenge=E9pdxEKrhG9fIjVNVb1xDnVk3LrNRWAZ0QTfR0ow-2g&code_challenge_method=S256" | grep -i "^HTTP\|^location" | cut -c1-60'''
+
+[[call]]
+app = "app_oauth"
+name = "wrong-redirect"
+say = "An address that is not on the list is never used"
+run = '''curl -sk -o /dev/null -w "%{http_code}\n" "$BASE/oauth/authorize?client_id=partner&redirect_uri=https%3A%2F%2Fevil.example%2Fcallback&response_type=code&scope=orders%3Aread&code_challenge=E9pdxEKrhG9fIjVNVb1xDnVk3LrNRWAZ0QTfR0ow-2g&code_challenge_method=S256"'''
+has = ["400"]
+
+[[call]]
+app = "app_oauth"
+name = "nightly-token"
+say = "A program without a person asks for its own token with its secret"
+run = '''curl -sk -d grant_type=client_credentials -d client_id=nightly -d client_secret=book-only-nightly-secret-not-for-real-use "$BASE/oauth/token" | sed -E 's/"access_token":"[^"]+"/"access_token":"(hidden)"/'; echo'''
+has = ["token_type"]
+
+[[call]]
+app = "app_oauth"
+name = "mine"
+say = "With that token, the program reads the orders of its tenant. Its caller is client:nightly"
+run = '''T=$(curl -sk -d grant_type=client_credentials -d client_id=nightly -d client_secret=book-only-nightly-secret-not-for-real-use "$BASE/oauth/token" | sed -E 's/.*"access_token":"([^"]+)".*/\1/'); curl -sk -H "Authorization: Bearer $T" "$BASE/orders/mine"; echo'''
+has = ["client:nightly"]
+
+[[call]]
+app = "app_oauth"
+name = "cancel"
+say = "The same token may not write: it has orders:read only"
+run = '''T=$(curl -sk -d grant_type=client_credentials -d client_id=nightly -d client_secret=book-only-nightly-secret-not-for-real-use "$BASE/oauth/token" | sed -E 's/.*"access_token":"([^"]+)".*/\1/'); curl -sk -w "\n%{http_code}\n" -X POST -H "Authorization: Bearer $T" "$BASE/orders/cancel"'''
+has = ["E_FORBIDDEN", "403"]
+
+[[call]]
+app = "app_oauth"
+name = "wrong-secret"
+say = "A wrong secret gets no token"
+run = '''curl -sk -w "\n%{http_code}\n" -d grant_type=client_credentials -d client_id=nightly -d client_secret=nope "$BASE/oauth/token"'''
+has = ["invalid_client", "401"]
+
+[[call]]
+app = "app_oauth"
+name = "partner-no-secret"
+say = "A client with a browser does not get a token without a person"
+run = '''curl -sk -w "\n%{http_code}\n" -d grant_type=client_credentials -d client_id=partner "$BASE/oauth/token"'''
+has = ["unauthorized_client", "400"]
+
+[[call]]
+app = "app_oauth"
+name = "no-token"
+path = "/orders/mine"
+status = 401

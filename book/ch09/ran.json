@@ -6,6 +6,11 @@
  "app/vector.toml": "2f33de1d2b7ab5c819fe5f14f4133dd572f240f266b9fc21ed162aef27603344",
  "app_login/app.py": "a47e88364e33b1af1c44294804e298cf223ee91c1b0f71407c8ded37a02f5187",
  "app_login/vector.toml": "82f8d76de89f7a8543a4e4678aeb20c5d1a301452d9e25832af3afc4393a582c",
+ "app_oauth/app.py": "223c127e6abdf84972d5b890f7b1bcd68545800e599c16eaf52acd93a30677f3",
+ "app_oauth/secrets.toml": "9858d709abdf5edd8566f3d8cd3b891c73fd30565b7245c5fbefb2cb3f36be0f",
+ "app_oauth/vector.toml": "d1f2b6d8bf619c8abe5bfa58f828e59b55519ab96b09d9e25e7c864889f034b8",
+ "app_oauth_http/app.py": "223c127e6abdf84972d5b890f7b1bcd68545800e599c16eaf52acd93a30677f3",
+ "app_oauth_http/vector.toml": "75547cf37b503ed37165fb816353a20d03ed6a18821986cddeb8f789d1f80133",
  "app_open/access.py": "e64317300d96a89cff4c9b7af2b84db23fb1f2f1d4295af9c4e0cca8e96a5888",
  "app_open/app.py": "4f6dd36f99633361da147032fe960b24fca7a252d5a9f269bcdca484ddd78102",
  "app_open/model.py": "751213c50c2b6290b48baadc412dc6cbbf52fd50afca0819830009506b340c99",
@@ -25,6 +30,6 @@
  "app_unlisted/model.py": "751213c50c2b6290b48baadc412dc6cbbf52fd50afca0819830009506b340c99",
  "app_unlisted/repo.py": "4bef1b5dd20f3ba12296f81e60cb7ec0f5f0ef43733063f28bbdf6a1b8521362",
  "app_unlisted/vector.toml": "2f33de1d2b7ab5c819fe5f14f4133dd572f240f266b9fc21ed162aef27603344",
- "seen.json": "342e09989fad1c809573fbc109a73a53e018436d2a2086115733949b9c2b7c24",
- "try.toml": "d32550d62af6335dd825976549a265a34e667fbe19da80257cd4ef76c82bc3eb"
+ "seen.json": "4f573d84e852dfcf50bbc5e348ddf0f753a992dcf826c5ae3ee00558339262d7",
+ "try.toml": "f38ab4a67d8f1ff04544bea99ff55abbe79a81981ae9e6fef805fac8cbba3999"
 }

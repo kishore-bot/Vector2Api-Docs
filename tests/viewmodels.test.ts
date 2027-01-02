@@ -55,13 +55,13 @@ test("a failed load of search can be tried again", async () => {
 
 test("the chart moves to work that was measured under the load", () => {
   const model = new ChartViewModel({ load: "1-32", work: "One task", metric: "rate" });
-  expect(model.shown.value.rows[1]).toMatchObject({ server: "Go", value: "7,693" });
-  expect(model.shown.value.against).toBe("2.0: 25,162. Go: 7,693. 2.0 is better here.");
+  expect(model.shown.value.rows[1]).toMatchObject({ server: "Go", value: "7,287" });
+  expect(model.shown.value.against).toBe("2.0: 23,962. Go: 7,287. 2.0 is better here.");
   const missing = chart({ load: "1-1", work: "not measured", metric: "latency" });
   expect(missing.works.has(missing.work)).toBe(true);
   model.choose({ metric: "memory" });
   expect(model.shown.value.hint).toContain("Smaller");
-  expect(model.shown.value.against).toBe("2.0: 30. Go: 13. Go is better here.");
+  expect(model.shown.value.against).toBe("2.0: 29. Go: 13. Go is better here.");
 });
 
 test("the simulation finds order 1 and no other", () => {

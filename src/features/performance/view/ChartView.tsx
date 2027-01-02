@@ -59,7 +59,7 @@ export function ChartView() {
         </div>
       </div>
       <div className="plotnote">
-        Measured in WSL2 on 29 Dec 2026. Each value is the median of three rounds.
+        Measured in WSL2 on 2 Jan 2027. Each value is the median of three rounds.
       </div>
     </section>
   );

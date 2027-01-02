@@ -8,10 +8,10 @@ name = "install"
 show = '''
 uv venv --python 3.15
 source .venv/bin/activate
-uv pip install "vector2api==2.0.0b3"
+uv pip install "vector2api==2.0.0b4"
 vector2 --version'''
-run = '''rm -rf /tmp/vecto-book-ch01 && mkdir -p /tmp/vecto-book-ch01 && cd /tmp/vecto-book-ch01 && uv venv -q --python 3.15 && . .venv/bin/activate && uv pip install -q "vector2api==2.0.0b3" && vector2 --version'''
-has = ["2.0.0-beta.3"]
+run = '''rm -rf /tmp/vecto-book-ch01 && mkdir -p /tmp/vecto-book-ch01 && cd /tmp/vecto-book-ch01 && uv venv -q --python 3.15 && . .venv/bin/activate && uv pip install -q "vector2api==2.0.0b4" && vector2 --version'''
+has = ["2.0.0-beta.4"]
 
 [[before]]
 name = "check-private"

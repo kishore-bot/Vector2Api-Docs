@@ -1,6 +1,6 @@
 # Performance
 
-The same todo API on four servers, measured on 2 January 2027. 2.0 was a trained build (PGO) of the commit `cb5b7e09`, which is **the coming 2.0.0b4**: 2.0.0b3 is slower in statistics and in creating. Three rounds, medians, no errors.
+The same todo API on four servers, measured on 2 January 2027. 2.0 was a trained build (PGO) of the commit `cb5b7e09`, which is part of 2.0.0b4: 2.0.0b3 is slower in statistics and in creating. Three rounds, medians, no errors.
 
 | Requests in a second, 32 clients | 2.0 | Go | Spring Boot | FastAPI |
 | --- | --- | --- | --- | --- |

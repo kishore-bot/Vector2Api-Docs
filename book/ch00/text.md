@@ -35,7 +35,7 @@ or 11. This book uses Python 3.15.
 
 ## What is trial
 
-Chapter 1 installs `2.0.0b3`. The letter b means beta: a test version. Names and behaviour may still change
+Chapter 1 installs `2.0.0b4`. The letter b means beta: a test version. Names and behaviour may still change
 before 2.0.0. Keep the exact number in your install command and in your project,
 so that an update never happens without your knowledge.
 

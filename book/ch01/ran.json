@@ -10,6 +10,6 @@
  "app_shop/features/greetings/service.py": "c7c2fcb66806bea570634a8b72eaf3971277d81bf19ed9d9357dd13e9afe3a4f",
  "app_shop/features/greetings/unit.py": "e84713957dc9de1532661435d462b7c7f46cb46e9fee282a544110aaa4c309a8",
  "app_shop/vector.toml": "a1cd41b61dc3bfa101cfcac12f6e0c6e0cf8837839b537a8018c9302779de054",
- "seen.json": "6b37d7fa570464c352f8da19ff2a5672f32e27c92e8d97331e51cc63d2eb50c9",
- "try.toml": "e5e2913b1b1660d4bedfeafd144a72ae01477af55cb20d98404594bd960e0bbd"
+ "seen.json": "14ae0766ebe648587ce2b323cb76d6e8ce4c25609f0395c0b33b7cb9572b2d80",
+ "try.toml": "123e4550bc078ba121653d054e8c8dd8204b2aac9e7465e8b02fcb444cafaaed"
 }

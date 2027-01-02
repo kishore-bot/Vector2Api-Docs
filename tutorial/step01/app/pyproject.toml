@@ -3,16 +3,16 @@ name = "todo"
 version = "0.1.0"
 requires-python = "==3.15.*"
 dependencies = [
-    "vector2api==2.0.0b2",
+    "vector2api==2.0.0b3",
 ]
 
 [dependency-groups]
 dev = [
-    "vector2api-testing @ https://github.com/kishore-bot/Vector2Api/releases/download/v2.0.0b2/vector2api_testing-2.0.0b2-py3-none-manylinux_2_28_x86_64.whl#sha256=f347ebf28fd326a77146deae99e7a62903ca1b0d3ccdbb9e3e24be618c665650 ; sys_platform == 'linux' and platform_machine == 'x86_64'",
-    "vector2api-testing @ https://github.com/kishore-bot/Vector2Api/releases/download/v2.0.0b2/vector2api_testing-2.0.0b2-py3-none-win_amd64.whl#sha256=a7216b8f72b015f2def5aedf845bea536b506e45512fa56cada123c4bd0740a2 ; sys_platform == 'win32' and platform_machine == 'AMD64'",
-    "pytest==9.0.3",
-    "vector2api-pulse @ https://github.com/kishore-bot/Vector2Api/releases/download/v2.0.0b2/vector2api_pulse-2.0.0b2-py3-none-manylinux_2_28_x86_64.whl#sha256=8e39d03ff38626c70f60dc27f6426727a666a12d749bbca7cdbae2d1abd5a9cd ; sys_platform == 'linux' and platform_machine == 'x86_64'",
-    "vector2api-pulse @ https://github.com/kishore-bot/Vector2Api/releases/download/v2.0.0b2/vector2api_pulse-2.0.0b2-py3-none-win_amd64.whl#sha256=b91fdb87ac965aa74915a7dd7cfca88427e0fb1f754b445ddaf504fbac884485 ; sys_platform == 'win32' and platform_machine == 'AMD64'",
+    "vector2api-testing @ https://github.com/kishore-bot/Vector2Api/releases/download/v2.0.0b3/vector2api_testing-2.0.0b3-py3-none-manylinux_2_28_x86_64.whl#sha256=440e35a63b6e11033624e7236686338cb8090da0a903d5c6e1e33ad0a0070dd7 ; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "vector2api-testing @ https://github.com/kishore-bot/Vector2Api/releases/download/v2.0.0b3/vector2api_testing-2.0.0b3-py3-none-win_amd64.whl#sha256=7126dc4e80b41314dd53d393fe6662f0ef83f2532402f79fb4f466e621f76785 ; sys_platform == 'win32' and platform_machine == 'AMD64'",
+    "pytest==9.2.0",
+    "vector2api-pulse @ https://github.com/kishore-bot/Vector2Api/releases/download/v2.0.0b3/vector2api_pulse-2.0.0b3-py3-none-manylinux_2_28_x86_64.whl#sha256=8cd8c3765620d41b21daa9e82e5958ee675e3cafe67c1a5dbee5b7d37acc4cbd ; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "vector2api-pulse @ https://github.com/kishore-bot/Vector2Api/releases/download/v2.0.0b3/vector2api_pulse-2.0.0b3-py3-none-win_amd64.whl#sha256=a3bbc5684b8846c80b455cc599f35e454d51ac8511511bb06322e8618d5dbce8 ; sys_platform == 'win32' and platform_machine == 'AMD64'",
 ]
 
 [tool.pytest.ini_options]

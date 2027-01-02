@@ -13,7 +13,7 @@ Make an empty folder, open a terminal in it, and run these commands:
 {{seen "install"}}
 
 The first line makes a virtual environment with Python 3.15, and the second one activates it. The third
-installs the engine. The exact version matters: `2.0.0b2` is a test version, and without the number uv and
+installs the engine. The exact version matters: `2.0.0b3` is a test version, and without the number uv and
 pip install an older release that works in another way. The last line shows that the program `vector2` is
 there. Everything else in this book is done with it.
 

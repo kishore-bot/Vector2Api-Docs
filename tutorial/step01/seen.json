@@ -3,7 +3,7 @@
   "say": "",
   "run": "vector2 check",
   "status": 0,
-  "out": "GET     /greetings/status -> Greetings.status\nok\nfeatures/greetings/unit.py:15: info: GET /greetings/status (greetings.Greetings.status) is open to everybody: public=True"
+  "out": "GET     /greetings/status -> Greetings.status\nfeatures/greetings/unit.py:15: info: GET /greetings/status (greetings.Greetings.status) is open to everybody: public=True\nok"
  },
  {
   "say": "The first answer",

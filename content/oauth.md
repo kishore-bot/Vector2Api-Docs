@@ -1,7 +1,5 @@
 # The module `oauth`: your app as the login server of other apps
 
-> **New in 2.0.0b3, which is not on PyPI yet.** With 2.0.0b2 this does not work.
-
 With `oauth` other programs get access to your app in the name of a person, without ever
 seeing a password: an app on a phone, a website of a partner, an AI agent, a television,
 or a script of your own. And another app can let people sign in with the account that

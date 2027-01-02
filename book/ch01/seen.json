@@ -1,23 +1,23 @@
 [
  {
   "say": "",
-  "run": "uv venv --python 3.15\nsource .venv/bin/activate\nuv pip install \"vector2api==2.0.0b2\"\nvector2 --version",
+  "run": "uv venv --python 3.15\nsource .venv/bin/activate\nuv pip install \"vector2api==2.0.0b3\"\nvector2 --version",
   "status": 0,
-  "out": "vector2 2.0.0-beta.2",
+  "out": "vector2 2.0.0-beta.3",
   "name": "install"
  },
  {
   "say": "",
   "run": "vector2 check",
   "status": 1,
-  "out": "error: Greetings.hello needs a known caller, but the app has no tokens and no module that says who calls. Pass tokens in dev, use such a module, or set public=True on it.",
+  "out": "error: Greetings.hello needs a known caller, but the app has no tokens and no module that says who calls. Pass tokens in dev, use such a module, or set public=True on it.\n  app.py:7\n  |\n7 |     def hello(self) -> str:\n  |         ^^^^^",
   "name": "check-private"
  },
  {
   "say": "",
   "run": "vector2 check",
   "status": 1,
-  "out": "app.py:7: error: Greetings.hello needs a return type, such as -> Order, or -> None. Return a dataclass, so the fields have names and types.\n1 problem(s)",
+  "out": "error: Greetings.hello needs a return type, such as -> Order, or -> None. Return a dataclass, so the fields have names and types.\n  app.py:7\n  |\n7 |     def hello(self):\n  |         ^^^^^\n1 problem(s)",
   "name": "check-noreturn"
  },
  {
@@ -66,7 +66,7 @@
   "say": "",
   "run": "vector2 dev",
   "status": 0,
-  "out": "ready  https://127.0.0.1:8443 in 0.16 s",
+  "out": "ready  https://127.0.0.1:8443 in 0.09 s",
   "name": "dev"
  },
  {
@@ -87,7 +87,7 @@
   "say": "",
   "run": "vector2 call GET /greetings/status",
   "status": 0,
-  "out": "200 in 125.5 ms\ncontent-type: application/json\nx-content-type-options: nosniff\nreferrer-policy: no-referrer\nx-frame-options: DENY\n\n{\"feature\":\"greetings\",\"ready\":true}",
+  "out": "200 in 110.9 ms\ncontent-type: application/json\nx-content-type-options: nosniff\nreferrer-policy: no-referrer\nx-frame-options: DENY\n\n{\"feature\":\"greetings\",\"ready\":true}",
   "name": "shop-call"
  }
 ]
